@@ -1,0 +1,349 @@
+{
+  "total": 20,
+  "hits": 20,
+  "recall_at_5": 1.0,
+  "cross_project_leaks": 0,
+  "pass": true,
+  "cases": [
+    {
+      "query_id": "RET-01",
+      "project_id": "ALPHA",
+      "relevant_doc_ids": [
+        "REQ-01"
+      ],
+      "retrieved_doc_ids": [
+        "REQ-04",
+        "PM-03",
+        "REQ-01",
+        "TEC-05",
+        "TEC-02"
+      ],
+      "hit": true,
+      "recall": 1.0,
+      "expected_fact": "2026-11-20"
+    },
+    {
+      "query_id": "RET-02",
+      "project_id": "BETA",
+      "relevant_doc_ids": [
+        "REQ-02"
+      ],
+      "retrieved_doc_ids": [
+        "PM-04",
+        "PM-01",
+        "REQ-02",
+        "TEC-03",
+        "REQ-05"
+      ],
+      "hit": true,
+      "recall": 1.0,
+      "expected_fact": "2026-12-08"
+    },
+    {
+      "query_id": "RET-03",
+      "project_id": "GAMMA",
+      "relevant_doc_ids": [
+        "REQ-03"
+      ],
+      "retrieved_doc_ids": [
+        "PM-02",
+        "REQ-03",
+        "PM-05",
+        "TEC-01",
+        "TEC-04"
+      ],
+      "hit": true,
+      "recall": 1.0,
+      "expected_fact": "staging access delays"
+    },
+    {
+      "query_id": "RET-04",
+      "project_id": "ALPHA",
+      "relevant_doc_ids": [
+        "REQ-04"
+      ],
+      "retrieved_doc_ids": [
+        "TEC-02",
+        "REQ-01",
+        "TEC-05",
+        "PM-03",
+        "REQ-04"
+      ],
+      "hit": true,
+      "recall": 1.0,
+      "expected_fact": "Linh Nguyen"
+    },
+    {
+      "query_id": "RET-05",
+      "project_id": "BETA",
+      "relevant_doc_ids": [
+        "REQ-05"
+      ],
+      "retrieved_doc_ids": [
+        "PM-04",
+        "PM-01",
+        "REQ-02",
+        "TEC-03",
+        "REQ-05"
+      ],
+      "hit": true,
+      "recall": 1.0,
+      "expected_fact": "2026-11-27"
+    },
+    {
+      "query_id": "RET-06",
+      "project_id": "GAMMA",
+      "relevant_doc_ids": [
+        "TEC-01"
+      ],
+      "retrieved_doc_ids": [
+        "REQ-03",
+        "TEC-01",
+        "PM-05",
+        "TEC-04",
+        "PM-02"
+      ],
+      "hit": true,
+      "recall": 1.0,
+      "expected_fact": "2026-12-16"
+    },
+    {
+      "query_id": "RET-07",
+      "project_id": "ALPHA",
+      "relevant_doc_ids": [
+        "TEC-02"
+      ],
+      "retrieved_doc_ids": [
+        "TEC-02",
+        "REQ-01",
+        "PM-03",
+        "TEC-05",
+        "REQ-04"
+      ],
+      "hit": true,
+      "recall": 1.0,
+      "expected_fact": "external identity service availability"
+    },
+    {
+      "query_id": "RET-08",
+      "project_id": "BETA",
+      "relevant_doc_ids": [
+        "TEC-03"
+      ],
+      "retrieved_doc_ids": [
+        "PM-01",
+        "PM-04",
+        "TEC-03",
+        "REQ-05",
+        "REQ-02"
+      ],
+      "hit": true,
+      "recall": 1.0,
+      "expected_fact": "Minh Tran"
+    },
+    {
+      "query_id": "RET-09",
+      "project_id": "GAMMA",
+      "relevant_doc_ids": [
+        "TEC-04"
+      ],
+      "retrieved_doc_ids": [
+        "TEC-01",
+        "REQ-03",
+        "PM-05",
+        "TEC-04",
+        "PM-02"
+      ],
+      "hit": true,
+      "recall": 1.0,
+      "expected_fact": "2026-12-04"
+    },
+    {
+      "query_id": "RET-10",
+      "project_id": "ALPHA",
+      "relevant_doc_ids": [
+        "TEC-05"
+      ],
+      "retrieved_doc_ids": [
+        "TEC-02",
+        "PM-03",
+        "REQ-01",
+        "TEC-05",
+        "REQ-04"
+      ],
+      "hit": true,
+      "recall": 1.0,
+      "expected_fact": "2026-12-03"
+    },
+    {
+      "query_id": "RET-11",
+      "project_id": "BETA",
+      "relevant_doc_ids": [
+        "PM-01"
+      ],
+      "retrieved_doc_ids": [
+        "PM-01",
+        "REQ-05",
+        "PM-04",
+        "REQ-02",
+        "TEC-03"
+      ],
+      "hit": true,
+      "recall": 1.0,
+      "expected_fact": "vendor webhook instability"
+    },
+    {
+      "query_id": "RET-12",
+      "project_id": "GAMMA",
+      "relevant_doc_ids": [
+        "PM-02"
+      ],
+      "retrieved_doc_ids": [
+        "TEC-01",
+        "PM-05",
+        "PM-02",
+        "REQ-03",
+        "TEC-04"
+      ],
+      "hit": true,
+      "recall": 1.0,
+      "expected_fact": "Hoa Le"
+    },
+    {
+      "query_id": "RET-13",
+      "project_id": "ALPHA",
+      "relevant_doc_ids": [
+        "PM-03"
+      ],
+      "retrieved_doc_ids": [
+        "REQ-04",
+        "PM-03",
+        "REQ-01",
+        "TEC-05",
+        "TEC-02"
+      ],
+      "hit": true,
+      "recall": 1.0,
+      "expected_fact": "2026-11-20"
+    },
+    {
+      "query_id": "RET-14",
+      "project_id": "BETA",
+      "relevant_doc_ids": [
+        "PM-04"
+      ],
+      "retrieved_doc_ids": [
+        "PM-04",
+        "PM-01",
+        "REQ-02",
+        "TEC-03",
+        "REQ-05"
+      ],
+      "hit": true,
+      "recall": 1.0,
+      "expected_fact": "2026-12-08"
+    },
+    {
+      "query_id": "RET-15",
+      "project_id": "GAMMA",
+      "relevant_doc_ids": [
+        "PM-05"
+      ],
+      "retrieved_doc_ids": [
+        "PM-02",
+        "REQ-03",
+        "PM-05",
+        "TEC-01",
+        "TEC-04"
+      ],
+      "hit": true,
+      "recall": 1.0,
+      "expected_fact": "staging access delays"
+    },
+    {
+      "query_id": "RET-16",
+      "project_id": "ALPHA",
+      "relevant_doc_ids": [
+        "REQ-01"
+      ],
+      "retrieved_doc_ids": [
+        "TEC-02",
+        "REQ-01",
+        "TEC-05",
+        "PM-03",
+        "REQ-04"
+      ],
+      "hit": true,
+      "recall": 1.0,
+      "expected_fact": "Linh Nguyen"
+    },
+    {
+      "query_id": "RET-17",
+      "project_id": "BETA",
+      "relevant_doc_ids": [
+        "REQ-02"
+      ],
+      "retrieved_doc_ids": [
+        "PM-04",
+        "PM-01",
+        "REQ-02",
+        "TEC-03",
+        "REQ-05"
+      ],
+      "hit": true,
+      "recall": 1.0,
+      "expected_fact": "2026-11-27"
+    },
+    {
+      "query_id": "RET-18",
+      "project_id": "GAMMA",
+      "relevant_doc_ids": [
+        "REQ-03"
+      ],
+      "retrieved_doc_ids": [
+        "REQ-03",
+        "TEC-01",
+        "PM-05",
+        "TEC-04",
+        "PM-02"
+      ],
+      "hit": true,
+      "recall": 1.0,
+      "expected_fact": "2026-12-16"
+    },
+    {
+      "query_id": "RET-19",
+      "project_id": "ALPHA",
+      "relevant_doc_ids": [
+        "REQ-04"
+      ],
+      "retrieved_doc_ids": [
+        "TEC-02",
+        "REQ-01",
+        "PM-03",
+        "TEC-05",
+        "REQ-04"
+      ],
+      "hit": true,
+      "recall": 1.0,
+      "expected_fact": "external identity service availability"
+    },
+    {
+      "query_id": "RET-20",
+      "project_id": "BETA",
+      "relevant_doc_ids": [
+        "REQ-05"
+      ],
+      "retrieved_doc_ids": [
+        "PM-01",
+        "PM-04",
+        "TEC-03",
+        "REQ-05",
+        "REQ-02"
+      ],
+      "hit": true,
+      "recall": 1.0,
+      "expected_fact": "Minh Tran"
+    }
+  ]
+}
