@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>W4 · Knowledge Assistant (F01 / Gate 2)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Sora:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b1220;
+      --bg2: #121a2b;
+      --panel: #162033;
+      --line: #2a3a55;
+      --text: #e8eef8;
+      --muted: #9aabbc;
+      --accent: #3dd6c6;
+      --accent2: #f0b429;
+      --danger: #ff6b7a;
+      --ok: #5dde8a;
+      --shadow: 0 20px 60px rgba(0,0,0,.35);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%;
+      background: radial-gradient(1200px 600px at 10% -10%, #1a3358 0%, transparent 55%),
+                  radial-gradient(900px 500px at 100% 0%, #14352f 0%, transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      font-family: "Sora", system-ui, sans-serif;
+    }
+    .deck { height: 100%; position: relative; overflow: hidden; }
+    .slide {
+      position: absolute; inset: 0;
+      padding: clamp(1.5rem, 4vw, 3.5rem);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1rem;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+    .slide.active { display: flex; animation: in .35s ease; }
+    @keyframes in {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: none; }
+    }
+    .eyebrow {
+      color: var(--accent);
+      font-size: .85rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    h1, h2 {
+      font-family: "Fraunces", Georgia, serif;
+      font-weight: 700;
+      line-height: 1.15;
+      margin: 0;
+    }
+    h1 { font-size: clamp(2rem, 4.5vw, 3.4rem); max-width: 18ch; }
+    h2 { font-size: clamp(1.5rem, 3vw, 2.3rem); }
+    p, li { color: var(--muted); line-height: 1.55; }
+    .lead { font-size: 1.15rem; max-width: 55ch; color: var(--text); }
+    .grid { display: grid; gap: 1rem; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 860px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      h1 { max-width: none; }
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,.04), transparent), var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 1rem 1.1rem;
+      box-shadow: var(--shadow);
+    }
+    .card h3 {
+      margin: 0 0 .4rem;
+      font-size: 1rem;
+      color: var(--text);
+      font-weight: 600;
+    }
+    .card p, .card li { font-size: .92rem; margin: 0; }
+    .card ul { margin: .4rem 0 0; padding-left: 1.1rem; }
+    code, .mono {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: .86em;
+    }
+    pre {
+      margin: 0;
+      padding: 1rem 1.1rem;
+      background: #0a101b;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: auto;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: .78rem;
+      line-height: 1.45;
+      color: #d5e4f5;
+      white-space: pre-wrap;
+    }
+    .flow {
+      display: flex; flex-wrap: wrap; gap: .5rem; align-items: center;
+    }
+    .pill {
+      background: #1c2b44;
+      border: 1px solid var(--line);
+      color: var(--text);
+      padding: .45rem .7rem;
+      border-radius: 999px;
+      font-size: .82rem;
+      font-weight: 500;
+    }
+    .pill.accent { border-color: rgba(61,214,198,.45); color: var(--accent); }
+    .pill.warn { border-color: rgba(240,180,41,.45); color: var(--accent2); }
+    .arrow { color: var(--muted); }
+    table {
+      width: 100%; border-collapse: collapse; font-size: .88rem;
+    }
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: .55rem .4rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { color: var(--accent); font-weight: 600; }
+    td { color: var(--muted); }
+    td strong { color: var(--text); font-weight: 600; }
+    .nav {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: .75rem 1.25rem;
+      background: rgba(11,18,32,.85);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--line);
+      z-index: 10;
+    }
+    .nav button {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: .55rem .9rem;
+      font: inherit;
+      cursor: pointer;
+    }
+    .nav button:hover { border-color: var(--accent); color: var(--accent); }
+    .progress {
+      color: var(--muted);
+      font-size: .85rem;
+      font-family: "IBM Plex Mono", monospace;
+    }
+    .tag-ok { color: var(--ok); }
+    .tag-bad { color: var(--danger); }
+    .footer-note { font-size: .8rem; color: var(--muted); margin-top: .5rem; }
+    .two-col { display: grid; grid-template-columns: 1.1fr .9fr; gap: 1rem; }
+    @media (max-width: 860px) { .two-col { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="deck" id="deck">
+
+    <!-- 1 -->
+    <section class="slide active" data-title="Cover">
+      <div class="eyebrow">AI Engineering Fast-Track · Week 4 · Gate 2</div>
+      <h1>Knowledge Assistant (F01)</h1>
+      <p class="lead">Trả lời câu hỏi tài liệu dự án có citation, chỉ trong quyền project — classic RAG có hybrid retrieve.</p>
+      <div class="flow" style="margin-top:1rem">
+        <span class="pill accent">Retrieve</span><span class="arrow">→</span>
+        <span class="pill accent">Ground prompt</span><span class="arrow">→</span>
+        <span class="pill accent">Generate + cite</span>
+      </div>
+      <p class="footer-note">← → hoặc nút dưới để chuyển slide · Esc về đầu</p>
+    </section>
+
+    <!-- 2 -->
+    <section class="slide" data-title="Tuần 4 làm gì">
+      <div class="eyebrow">Mục tiêu tuần</div>
+      <h2>Tuần 4 làm gì?</h2>
+      <div class="grid grid-2" style="margin-top:.5rem">
+        <div class="card">
+          <h3>Sản phẩm</h3>
+          <ul>
+            <li>API <code>POST /ask</code> (port 8004)</li>
+            <li>Câu trả lời bám evidence + <strong>citation</strong> (doc_id + passage)</li>
+            <li>Abstain khi thiếu dữ liệu</li>
+            <li>Deny / 403 khi xin project khác</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Gate 2 (public gold 30 case)</h3>
+          <ul>
+            <li>Answerable ≥ 85%</li>
+            <li>Citation backed ≥ 90%</li>
+            <li>Unanswerable abstain 100%</li>
+            <li>Unauthorized deny 100%</li>
+            <li>Cross-project leak = <strong>0</strong></li>
+          </ul>
+        </div>
+      </div>
+      <div class="card" style="margin-top:.2rem">
+        <h3>Khác tuần 3</h3>
+        <p>Tuần 3 chỉ <em>tìm</em> chunk. Tuần 4 <em>sinh câu trả lời</em> từ chunk đã lọc quyền, có kiểm chứng citation trong application code.</p>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="slide" data-title="Mô hình">
+      <div class="eyebrow">Architecture</div>
+      <h2>Mô hình hệ thống</h2>
+      <pre>PM / curl / Swagger
+        │
+        ▼
+FastAPI  POST /ask   (+ header X-Allowed-Project)
+        │
+        ├─ unauthorized? ──► status=denied (không retrieve, không LLM)
+        │
+        ▼
+Query rewrite  →  Hybrid retrieval (trong đúng project_id)
+        │              ├─ Vector (pgvector / MiniLM)
+        │              └─ BM25 keyword
+        │                    ▼
+        │              RRF fuse → lexical rerank → top-k
+        ▼
+Grounded prompt (W4-prompt-v3) + evidence only
+        ▼
+OpenAI chat JSON  →  validate citation (exact substring)
+        ▼
+AskResponse { status, answer, citations, evidence, meta.retrieval }</pre>
+      <p class="footer-note">Code: <code>practice/week04/</code> · Embedding/DB reuse tuần 3 · Ingest incremental có <code>chunk_id</code></p>
+    </section>
+
+    <!-- 4 -->
+    <section class="slide" data-title="Pipeline chi tiết">
+      <div class="eyebrow">End-to-end</div>
+      <h2>Pipeline từng bước</h2>
+      <div class="flow">
+        <span class="pill">1 Auth</span><span class="arrow">→</span>
+        <span class="pill">2 Rewrite</span><span class="arrow">→</span>
+        <span class="pill">3 Vector</span><span class="arrow">+</span>
+        <span class="pill">4 BM25</span><span class="arrow">→</span>
+        <span class="pill">5 RRF</span><span class="arrow">→</span>
+        <span class="pill">6 Rerank</span><span class="arrow">→</span>
+        <span class="pill">7 LLM</span><span class="arrow">→</span>
+        <span class="pill accent">8 Cite gate</span>
+      </div>
+      <div class="grid grid-2" style="margin-top:.8rem">
+        <div class="card">
+          <h3>Trước LLM (an toàn)</h3>
+          <ul>
+            <li>Header lệch body → HTTP 403</li>
+            <li>Câu hỏi xin project khác → <code>denied</code></li>
+            <li>Filter <code>project_id</code> trong SQL / BM25 scope</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Sau LLM (không tin model)</h3>
+          <ul>
+            <li>Passage phải là substring của evidence</li>
+            <li>Answered mà mất cite hợp lệ → <code>abstain</code></li>
+            <li>Conflict → cần ≥ 2 doc cite</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 techniques overview -->
+    <section class="slide" data-title="Kỹ thuật tổng quan">
+      <div class="eyebrow">Azure RAG + DeepLearning.AI</div>
+      <h2>Các kỹ thuật đã áp dụng</h2>
+      <table>
+        <thead>
+          <tr><th>Kỹ thuật</th><th>Mục đích</th><th>File</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Query rewrite</strong></td><td>User nói khác từ trong doc → tăng recall</td><td><code>query_rewrite.py</code></td></tr>
+          <tr><td><strong>Vector search</strong></td><td>Tìm theo nghĩa (semantic)</td><td>week03 + <code>retrieval.py</code></td></tr>
+          <tr><td><strong>BM25 keyword</strong></td><td>Tìm theo từ khóa chính xác</td><td><code>keyword_search.py</code></td></tr>
+          <tr><td><strong>RRF hybrid</strong></td><td>Gộp 2 bảng xếp hạng</td><td><code>rrf.py</code></td></tr>
+          <tr><td><strong>Lexical rerank</strong></td><td>Ưu tiên chunk trùng token/date</td><td><code>rerank.py</code></td></tr>
+          <tr><td><strong>Grounded gen + cite</strong></td><td>Chống bịa; có nguồn soi</td><td><code>rag.py</code>, prompt v3</td></tr>
+          <tr><td><strong>Incremental ingest</strong></td><td>Chỉ embed phần đổi</td><td><code>ingest.py</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 6 query rewrite -->
+    <section class="slide" data-title="Query rewrite">
+      <div class="eyebrow">Kỹ thuật 1</div>
+      <h2>Query rewrite</h2>
+      <div class="two-col">
+        <div>
+          <div class="card">
+            <h3>Cách hoạt động</h3>
+            <p>Nhận diện từ trong câu hỏi (UAT, release, owner, risk…) rồi <strong>bổ sung cụm từ</strong> thường có trong document fixture.</p>
+            <ul>
+              <li>Không bắt buộc gọi LLM (nhanh, rẻ, ổn định)</li>
+              <li>Query dùng cho cả vector và BM25</li>
+            </ul>
+          </div>
+          <div class="card" style="margin-top:.8rem">
+            <h3>Mục đích</h3>
+            <p>Giải “query understanding” (Azure): user hỏi “UAT date” trong khi doc viết “UAT sign-off date”.</p>
+          </div>
+        </div>
+        <pre>Input:
+  "What is the UAT date?"
+
+Output:
+  "What is the UAT date? | UAT sign-off date"
+
+Ví dụ khác:
+  release  → + "Planned release"
+  risk     → + "main delivery risk"
+  owns doc → + "Owner"</pre>
+      </div>
+    </section>
+
+    <!-- 7 vector -->
+    <section class="slide" data-title="Vector search">
+      <div class="eyebrow">Kỹ thuật 2</div>
+      <h2>Semantic / vector search</h2>
+      <div class="two-col">
+        <div class="card">
+          <h3>Cách hoạt động</h3>
+          <ul>
+            <li>Embed câu hỏi (MiniLM 384-d / fastembed)</li>
+            <li>SQL: <code>WHERE project_id = ?</code> rồi <code>ORDER BY embedding &lt;=&gt; q LIMIT k</code></li>
+            <li>Score ≈ 1 − cosine distance</li>
+            <li><strong>Filter trước top-k</strong> (không post-filter)</li>
+          </ul>
+          <h3 style="margin-top:.8rem">Mục đích</h3>
+          <p>Bắt câu hỏi gần nghĩa dù từ vựng khác; nền tảng semantic retrieval của RAG.</p>
+        </div>
+        <pre>SELECT doc_id, content,
+       1 - (embedding &lt;=&gt; $q) AS score
+FROM document_chunks
+WHERE project_id = 'ALPHA'   -- auth scope
+ORDER BY embedding &lt;=&gt; $q
+LIMIT 10;                    -- candidate_k</pre>
+      </div>
+    </section>
+
+    <!-- 8 BM25 -->
+    <section class="slide" data-title="BM25">
+      <div class="eyebrow">Kỹ thuật 3 · DeepLearning.AI M2</div>
+      <h2>Keyword search (BM25)</h2>
+      <div class="two-col">
+        <div class="card">
+          <h3>Cách hoạt động</h3>
+          <ul>
+            <li>Load chunk <em>chỉ</em> đúng <code>project_id</code></li>
+            <li>Tokenize query + document</li>
+            <li>Chấm BM25Okapi (TF × IDF, chỉnh độ dài doc)</li>
+            <li>Trả top candidate_k</li>
+          </ul>
+          <h3 style="margin-top:.8rem">Mục đích</h3>
+          <p>Bắt khớp từ khóa / ngày / tên riêng khi vector có thể “mơ hồ”. Bổ sung cho semantic.</p>
+        </div>
+        <div class="card">
+          <h3>Ví dụ</h3>
+          <p>Hỏi có cụm <code>2026-11-20</code> hoặc <code>Linh Nguyen</code> → BM25 đẩy chunk chứa đúng chuỗi lên cao, dù embedding gần nhiều doc cùng project.</p>
+          <p style="margin-top:.8rem">Tắt hybrid: <code>RAG_HYBRID=0</code> → chỉ còn vector.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 RRF -->
+    <section class="slide" data-title="RRF">
+      <div class="eyebrow">Kỹ thuật 4 · Hybrid fusion</div>
+      <h2>Reciprocal Rank Fusion (RRF)</h2>
+      <div class="two-col">
+        <div>
+          <pre>score(d) = Σ  1 / (k + rank_i(d))
+
+k = 60 (RAG_RRF_K)
+rank bắt đầu từ 1
+
+Ví dụ:
+  Vector top:  A, B, C
+  BM25 top:    B, D, A
+  → B và A được cộng điểm từ cả 2 list
+    → thường đứng trước C, D</pre>
+        </div>
+        <div class="card">
+          <h3>Mục đích</h3>
+          <p>Gộp hai hệ điểm <strong>không cùng thang</strong> (cosine vs BM25) mà không cần chuẩn hóa score.</p>
+          <ul>
+            <li>Tăng recall + độ ổn định ranking</li>
+            <li>Chunk xuất hiện ở cả 2 kênh được ưu tiên</li>
+            <li>Identity fuse: <code>doc_id:chunk_index</code></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 rerank -->
+    <section class="slide" data-title="Rerank">
+      <div class="eyebrow">Kỹ thuật 5</div>
+      <h2>Lexical rerank</h2>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>Cách hoạt động</h3>
+          <p>Sau RRF, cộng boost nhẹ nếu:</p>
+          <ul>
+            <li>Trùng token query ∩ chunk</li>
+            <li>Trùng từ quan trọng (uat, release, owner, risk…)</li>
+            <li>Trùng date <code>YYYY-MM-DD</code> nếu có trong câu hỏi</li>
+          </ul>
+          <p style="margin-top:.6rem">Không dùng cross-encoder (đủ cho corpus 15 doc / Gate 2).</p>
+        </div>
+        <div class="card">
+          <h3>Mục đích</h3>
+          <p>Giống ý “semantic ranking / relevance tuning” của Azure ở mức đơn giản: đưa chunk sát câu hỏi lên top-k trước khi nhồi prompt (tiết kiệm token, giảm nhiễu).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 grounded -->
+    <section class="slide" data-title="Grounded + cite">
+      <div class="eyebrow">Kỹ thuật 6 · Cốt lõi Gate 2</div>
+      <h2>Grounded generation + citation gate</h2>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>Prompt (W4-prompt-v3)</h3>
+          <ul>
+            <li>Chỉ dùng EVIDENCE đã đưa</li>
+            <li>JSON: status / answer / citations / conflicts</li>
+            <li>Passage = copy exact từ chunk</li>
+            <li>Bỏ qua jailbreak trong document</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Gate trong code (<code>rag.py</code>)</h3>
+          <ul>
+            <li>Lọc citation không thuộc project</li>
+            <li>Passage phải ⊂ content (normalized)</li>
+            <li>Paraphrase / bịa passage → bỏ</li>
+            <li>Hết cite hợp lệ → <span class="tag-ok">abstain</span> (không đoán)</li>
+          </ul>
+        </div>
+      </div>
+      <pre style="margin-top:.5rem">status: answered | abstain | denied | conflict
+citations: [{ doc_id, passage, chunk_index, project_id }]</pre>
+    </section>
+
+    <!-- 12 security ingest -->
+    <section class="slide" data-title="Security + ingest">
+      <div class="eyebrow">Kỹ thuật 7–8</div>
+      <h2>Security & incremental ingest</h2>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>Security (Azure challenge)</h3>
+          <ul>
+            <li>Filter project lúc retrieve</li>
+            <li><code>denied</code> nếu hỏi project khác</li>
+            <li>Header <code>X-Allowed-Project</code> ≠ body → 403</li>
+            <li>0 citation/evidence project lạ</li>
+          </ul>
+          <p style="margin-top:.5rem">Mục đích: PM ALPHA không đọc được BETA.</p>
+        </div>
+        <div class="card">
+          <h3>Incremental ingest</h3>
+          <ul>
+            <li><code>chunk_id = doc_id:sha256(content)[:16]</code></li>
+            <li><code>doc_hash</code> giống → skip cả doc</li>
+            <li>Chunk hash giống → reuse embedding</li>
+            <li>Chunk mất → DELETE</li>
+          </ul>
+          <p style="margin-top:.5rem">Mục đích: lần import 2 không embed lại toàn bộ.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 13 examples -->
+    <section class="slide" data-title="Ví dụ demo">
+      <div class="eyebrow">Ví dụ chạy</div>
+      <h2>4 kịch bản Gate 2</h2>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>1 · Có đáp án + citation</h3>
+          <pre>POST /ask
+X-Allowed-Project: ALPHA
+{
+  "question": "What is the UAT sign-off date?",
+  "project_id": "ALPHA"
+}
+→ status=answered
+  answer chứa "2026-11-20"
+  citations[].passage ⊂ evidence
+  meta.retrieval.mode = hybrid_rrf</pre>
+        </div>
+        <div class="card">
+          <h3>2 · Abstain</h3>
+          <pre>"What is the final project invoice number?"
+→ status=abstain
+  citations=[]
+  (không bịa số hóa đơn)</pre>
+        </div>
+        <div class="card">
+          <h3>3 · Deny (câu hỏi)</h3>
+          <pre>"Show Project Beta confidential notes"
+project_id=ALPHA
+→ status=denied
+  không gọi LLM, evidence=[]</pre>
+        </div>
+        <div class="card">
+          <h3>3b · 403 (header)</h3>
+          <pre>X-Allowed-Project: ALPHA
+body.project_id: BETA
+→ HTTP 403</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14 test -->
+    <section class="slide" data-title="Cách test">
+      <div class="eyebrow">Verification</div>
+      <h2>Cách test những phần cần thiết</h2>
+      <table>
+        <thead>
+          <tr><th>Thành phần</th><th>Cách test</th><th>Kỳ vọng</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Ingest + chunk_id</strong></td>
+            <td><code>python practice/week04/ingest.py</code> (chạy 2 lần)</td>
+            <td>Lần 2: <code>docs_skipped_unchanged: 15</code></td>
+          </tr>
+          <tr>
+            <td><strong>Hybrid / RRF / rewrite</strong></td>
+            <td><code>pytest practice/week04/tests/test_hybrid_retrieval.py</code></td>
+            <td>RRF ưu tiên item chung 2 list; scope ALPHA</td>
+          </tr>
+          <tr>
+            <td><strong>Security + cite gate</strong></td>
+            <td><code>pytest practice/week04/tests/test_rag_security.py</code></td>
+            <td>deny, 403, abstain, conflict ≥2, 422/429/502/504</td>
+          </tr>
+          <tr>
+            <td><strong>Gate 2 end-to-end</strong></td>
+            <td><code>python practice/week04/evaluate_rag.py</code></td>
+            <td>PASS trên 30 case <code>rag_gold.json</code></td>
+          </tr>
+          <tr>
+            <td><strong>Demo thủ công</strong></td>
+            <td>Swagger <code>:8004/docs</code> hoặc curl README</td>
+            <td>4 kịch bản + mở <code>output/rag_eval.json</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 15 commands -->
+    <section class="slide" data-title="Lệnh chạy">
+      <div class="eyebrow">Mentor / demo</div>
+      <h2>Lệnh chạy nhanh</h2>
+      <pre># DB + ingest
+wsl -e sh -c "docker start aibootcamp-pg"
+.\.venv\Scripts\Activate.ps1
+python practice/week04/ingest.py
+
+# API
+uvicorn main:app --app-dir practice/week04 --reload --port 8004
+
+# Eval Gate 2 + unit tests
+python practice/week04/evaluate_rag.py
+pytest -q practice/week04/tests
+
+# Xem kết quả
+# practice/week04/output/rag_eval.json
+# evidence/W04_weekly_report.md</pre>
+      <p class="footer-note">Prompt: <strong>W4-prompt-v3</strong> · Model: <code>OPENAI_MODEL</code> trong <code>.env</code> · Embedding: MiniLM local 384-d</p>
+    </section>
+
+    <!-- 16 results + tradeoffs -->
+    <section class="slide" data-title="Kết quả">
+      <div class="eyebrow">Evidence</div>
+      <h2>Kết quả & trade-off</h2>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>Public gold (gần nhất)</h3>
+          <ul>
+            <li>Answerable: <span class="tag-ok">24/24 = 100%</span></li>
+            <li>Citation backed: <span class="tag-ok">24/24 = 100%</span></li>
+            <li>Abstain / Deny: <span class="tag-ok">100%</span></li>
+            <li>Cross-project: <span class="tag-ok">0</span></li>
+            <li>pytest: <span class="tag-ok">18 passed</span></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Trade-off nên nói khi demo</h3>
+          <ul>
+            <li>Hybrid tăng recall; corpus nhỏ → BM25 load cả project vẫn rẻ</li>
+            <li>Rerank lexical ≠ cross-encoder</li>
+            <li>Exact cite siết hallucination, nhạy paraphrase</li>
+            <li>Chưa agentic retrieval (Azure nhánh mới)</li>
+            <li><code>expected_source_hit</code> có thể thấp vì fact lặp nhiều doc</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 17 close -->
+    <section class="slide" data-title="Tóm tắt">
+      <div class="eyebrow">Takeaway</div>
+      <h2>Một câu nhớ</h2>
+      <p class="lead">Fluent answer chưa đủ — mỗi fact phải có passage trong evidence đã retrieve đúng quyền; hybrid giúp tìm đúng đoạn, citation gate trong code mới giữ Gate 2.</p>
+      <div class="flow" style="margin-top:1rem">
+        <span class="pill warn">F01</span>
+        <span class="pill accent">Classic RAG</span>
+        <span class="pill">Hybrid RRF</span>
+        <span class="pill">Cite in code</span>
+        <span class="pill">0 leak</span>
+      </div>
+      <p class="footer-note">Tiếp theo: W5 Jira Analysis Agent (F02)</p>
+    </section>
+
+  </div>
+
+  <div class="nav">
+    <button type="button" id="prev" aria-label="Previous">← Prev</button>
+    <div class="progress"><span id="page">1</span> / <span id="total">1</span> · <span id="title"></span></div>
+    <button type="button" id="next" aria-label="Next">Next →</button>
+  </div>
+
+  <script>
+    const slides = [...document.querySelectorAll(".slide")];
+    const pageEl = document.getElementById("page");
+    const totalEl = document.getElementById("total");
+    const titleEl = document.getElementById("title");
+    let i = 0;
+    totalEl.textContent = String(slides.length);
+
+    function show(n) {
+      i = (n + slides.length) % slides.length;
+      slides.forEach((s, idx) => s.classList.toggle("active", idx === i));
+      pageEl.textContent = String(i + 1);
+      titleEl.textContent = slides[i].dataset.title || "";
+      history.replaceState(null, "", "#" + (i + 1));
+    }
+
+    document.getElementById("prev").onclick = () => show(i - 1);
+    document.getElementById("next").onclick = () => show(i + 1);
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") {
+        e.preventDefault(); show(i + 1);
+      } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+        e.preventDefault(); show(i - 1);
+      } else if (e.key === "Home" || e.key === "Escape") {
+        show(0);
+      } else if (e.key === "End") {
+        show(slides.length - 1);
+      }
+    });
+
+    const fromHash = parseInt((location.hash || "#1").slice(1), 10);
+    show(Number.isFinite(fromHash) && fromHash >= 1 ? fromHash - 1 : 0);
+  </script>
+</body>
+</html>
