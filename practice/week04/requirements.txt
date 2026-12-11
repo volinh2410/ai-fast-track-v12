@@ -1,2 +1,0 @@
-# Week 4 dung chung root requirements.txt (+ week03 ingest da chay)
-# fastapi, uvicorn, openai, pydantic, python-dotenv, psycopg, pgvector, fastembed
