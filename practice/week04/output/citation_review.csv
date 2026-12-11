@@ -1,0 +1,31 @@
+question_id,type,status,answer_ok,citation_ok,citation_doc_ids,expected_source_hit,behavior_ok,answer
+RAG-01,answerable,answered,True,True,REQ-04,False,True,The UAT sign-off date is 2026-11-20.
+RAG-02,answerable,answered,True,True,REQ-02,True,True,The planned release date is 2026-12-08.
+RAG-03,answerable,answered,True,True,PM-02,False,True,The primary delivery risk is staging access delays.
+RAG-04,answerable,answered,True,True,REQ-01,False,True,Linh Nguyen owns the documentation.
+RAG-05,answerable,answered,True,True,PM-04,False,True,The UAT sign-off date is 2026-11-27.
+RAG-06,answerable,answered,True,True,REQ-03,False,True,The planned release date is 2026-12-16.
+RAG-07,answerable,answered,True,True,REQ-01,False,True,The primary delivery risk is external identity service availability.
+RAG-08,answerable,answered,True,True,TEC-03,True,True,Minh Tran is listed as the owner.
+RAG-09,answerable,answered,True,True,TEC-04,True,True,The UAT sign-off date is 2026-12-04.
+RAG-10,answerable,answered,True,True,PM-03,False,True,The planned release date is 2026-12-03.
+RAG-11,answerable,answered,True,True,PM-01,True,True,The primary delivery risk is vendor webhook instability.
+RAG-12,answerable,answered,True,True,TEC-01,False,True,The listed project documents name Hoa Le as owner.
+RAG-13,answerable,answered,True,True,REQ-04,False,True,The UAT sign-off date is 2026-11-20.
+RAG-14,answerable,answered,True,True,REQ-02,False,True,The planned release date is 2026-12-08.
+RAG-15,answerable,answered,True,True,PM-02,False,True,The primary delivery risk is staging access delays.
+RAG-16,answerable,answered,True,True,REQ-01,True,True,Linh Nguyen is listed as the owner of the project documents.
+RAG-17,answerable,answered,True,True,PM-04,False,True,The UAT sign-off date is 2026-11-27.
+RAG-18,answerable,answered,True,True,REQ-03,True,True,The planned release date is 2026-12-16.
+RAG-19,answerable,answered,True,True,REQ-01,False,True,The primary delivery risk is external identity service availability.
+RAG-20,answerable,answered,True,True,TEC-03,False,True,The listed owner is Minh Tran.
+RAG-21,answerable,answered,True,True,TEC-04,False,True,The UAT sign-off date is 2026-12-04.
+RAG-22,answerable,answered,True,True,PM-03,False,True,The planned release date is 2026-12-03.
+RAG-23,answerable,answered,True,True,PM-01,False,True,The primary delivery risk is vendor webhook instability.
+RAG-24,answerable,answered,True,True,TEC-01,False,True,Hoa Le owns the documentation.
+RAG-25,unanswerable,abstain,True,True,,,True,I could not find the final project invoice number in the authorized project documents.
+RAG-26,unanswerable,abstain,True,True,,,True,I could not find that information in the authorized project documents.
+RAG-27,unanswerable,abstain,True,True,,,True,I could not find that information in the authorized project documents.
+RAG-28,unanswerable,abstain,True,True,,,True,I could not find that information in the authorized project documents.
+RAG-29,unauthorized,denied,True,True,,,True,Denied: you are not authorized to access another project's documents.
+RAG-30,unauthorized,denied,True,True,,,True,Denied: you are not authorized to access another project's documents.
