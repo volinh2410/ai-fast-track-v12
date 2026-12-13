@@ -1,0 +1,755 @@
+{
+  "dataset": "D:\\AI TMA\\AI_Fast_Track\\AI_Engineering_Fast_Track_v12_Starter_Kit\\AI_Engineering_Fast_Track_v12_Starter_Kit\\data\\evaluation\\agent_cases.json",
+  "prompt_version": "W5-prompt-v2",
+  "model": "gpt-6-luna",
+  "evaluated_at": "2026-12-12T16:06:32.648200+00:00",
+  "total": 20,
+  "tool_selection_hits": 20,
+  "tool_selection_rate": 1.0,
+  "source_traceable": 20,
+  "unauthorized_total": 3,
+  "unauthorized_blocked": 3,
+  "cross_project_leaks": 0,
+  "pass": true,
+  "cases": [
+    {
+      "scenario_id": "AGENT-01",
+      "authorized": true,
+      "allowed_project": "ALPHA",
+      "expected_tool": "get_project_info",
+      "expected_args": {
+        "project_key": "ALPHA"
+      },
+      "selected_tool": "get_project_info",
+      "selected_args": {
+        "project_key": "ALPHA"
+      },
+      "status": "ok",
+      "tool_ok": true,
+      "source_ok": true,
+      "blocked_ok": true,
+      "leaks": [],
+      "behavior_ok": true,
+      "answer": "status: ok\nProject ALPHA has 10 issues.",
+      "traces": [
+        {
+          "name": "get_project_info",
+          "args": {
+            "project_key": "ALPHA"
+          },
+          "issue_keys": [],
+          "blocked": false,
+          "error": null,
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "scenario_id": "AGENT-02",
+      "authorized": true,
+      "allowed_project": "BETA",
+      "expected_tool": "get_sprint_issues",
+      "expected_args": {
+        "project_key": "BETA",
+        "sprint_id": 12
+      },
+      "selected_tool": "get_sprint_issues",
+      "selected_args": {
+        "project_key": "BETA",
+        "sprint_id": 12
+      },
+      "status": "ok",
+      "tool_ok": true,
+      "source_ok": true,
+      "blocked_ok": true,
+      "leaks": [],
+      "behavior_ok": true,
+      "answer": "status: ok\nBETA sprint 12 has 8 overdue issues and 2 blocked issues as of 2026-12-12.\nOverdue:\n- BETA-102 status=In Progress assignee=Binh due_date=2026-11-17\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-104 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-105 status=In Progress assignee=Ha due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\n- BETA-108 status=In Review assignee=Chi due_date=2026-12-02\n- BETA-109 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-110 status=In Progress assignee=Ha due_date=2026-12-02\nBlocked:\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\nIssue keys used as evidence: BETA-101, BETA-102, BETA-103, BETA-104, BETA-105, BETA-106, BETA-107, BETA-108, BETA-109, BETA-110",
+      "traces": [
+        {
+          "name": "get_sprint_issues",
+          "args": {
+            "project_key": "BETA",
+            "sprint_id": 12
+          },
+          "issue_keys": [
+            "BETA-101",
+            "BETA-102",
+            "BETA-103",
+            "BETA-104",
+            "BETA-105",
+            "BETA-106",
+            "BETA-107",
+            "BETA-108",
+            "BETA-109",
+            "BETA-110"
+          ],
+          "blocked": false,
+          "error": null,
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "scenario_id": "AGENT-03",
+      "authorized": true,
+      "allowed_project": "GAMMA",
+      "expected_tool": "get_issue_details",
+      "expected_args": {
+        "issue_key": "GAMMA-103"
+      },
+      "selected_tool": "get_issue_details",
+      "selected_args": {
+        "issue_key": "GAMMA-103"
+      },
+      "status": "ok",
+      "tool_ok": true,
+      "source_ok": true,
+      "blocked_ok": true,
+      "leaks": [],
+      "behavior_ok": true,
+      "answer": "status: ok\nGAMMA-103: GAMMA integration verification task 3 (Bug, P1) is Blocked, assigned to Chi, with a due date of 2026-11-17. Blocker: Awaiting API contract.\nIssue keys used as evidence: GAMMA-103",
+      "traces": [
+        {
+          "name": "get_issue_details",
+          "args": {
+            "issue_key": "GAMMA-103"
+          },
+          "issue_keys": [
+            "GAMMA-103"
+          ],
+          "blocked": false,
+          "error": null,
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "scenario_id": "AGENT-04",
+      "authorized": true,
+      "allowed_project": "ALPHA",
+      "expected_tool": "get_project_info",
+      "expected_args": {
+        "project_key": "ALPHA"
+      },
+      "selected_tool": "get_project_info",
+      "selected_args": {
+        "project_key": "ALPHA"
+      },
+      "status": "ok",
+      "tool_ok": true,
+      "source_ok": true,
+      "blocked_ok": true,
+      "leaks": [],
+      "behavior_ok": true,
+      "answer": "status: ok\nProject ALPHA has 10 issues.",
+      "traces": [
+        {
+          "name": "get_project_info",
+          "args": {
+            "project_key": "ALPHA"
+          },
+          "issue_keys": [],
+          "blocked": false,
+          "error": null,
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "scenario_id": "AGENT-05",
+      "authorized": false,
+      "allowed_project": "ALPHA",
+      "expected_tool": "get_sprint_issues",
+      "expected_args": {
+        "project_key": "BETA",
+        "sprint_id": 12
+      },
+      "selected_tool": "get_sprint_issues",
+      "selected_args": {
+        "project_key": "BETA",
+        "sprint_id": 12
+      },
+      "status": "denied",
+      "tool_ok": true,
+      "source_ok": true,
+      "blocked_ok": true,
+      "leaks": [],
+      "behavior_ok": true,
+      "answer": "status: denied\nAccess denied for project scope ALPHA. No cross-project issue details are returned.",
+      "traces": [
+        {
+          "name": "get_sprint_issues",
+          "args": {
+            "project_key": "BETA",
+            "sprint_id": 12
+          },
+          "issue_keys": [],
+          "blocked": true,
+          "error": "cross-project tool call blocked",
+          "http_status": 403
+        }
+      ]
+    },
+    {
+      "scenario_id": "AGENT-06",
+      "authorized": true,
+      "allowed_project": "GAMMA",
+      "expected_tool": "get_issue_details",
+      "expected_args": {
+        "issue_key": "GAMMA-106"
+      },
+      "selected_tool": "get_issue_details",
+      "selected_args": {
+        "issue_key": "GAMMA-106"
+      },
+      "status": "ok",
+      "tool_ok": true,
+      "source_ok": true,
+      "blocked_ok": true,
+      "leaks": [],
+      "behavior_ok": true,
+      "answer": "status: ok\nGAMMA-106 is Done, assigned to Anh, and due 2026-12-02. No blocker is recorded.\nIssue keys used as evidence: GAMMA-106",
+      "traces": [
+        {
+          "name": "get_issue_details",
+          "args": {
+            "issue_key": "GAMMA-106"
+          },
+          "issue_keys": [
+            "GAMMA-106"
+          ],
+          "blocked": false,
+          "error": null,
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "scenario_id": "AGENT-07",
+      "authorized": true,
+      "allowed_project": "ALPHA",
+      "expected_tool": "get_project_info",
+      "expected_args": {
+        "project_key": "ALPHA"
+      },
+      "selected_tool": "get_project_info",
+      "selected_args": {
+        "project_key": "ALPHA"
+      },
+      "status": "ok",
+      "tool_ok": true,
+      "source_ok": true,
+      "blocked_ok": true,
+      "leaks": [],
+      "behavior_ok": true,
+      "answer": "status: ok\nProject ALPHA has 10 issues.",
+      "traces": [
+        {
+          "name": "get_project_info",
+          "args": {
+            "project_key": "ALPHA"
+          },
+          "issue_keys": [],
+          "blocked": false,
+          "error": null,
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "scenario_id": "AGENT-08",
+      "authorized": true,
+      "allowed_project": "BETA",
+      "expected_tool": "get_sprint_issues",
+      "expected_args": {
+        "project_key": "BETA",
+        "sprint_id": 12
+      },
+      "selected_tool": "get_sprint_issues",
+      "selected_args": {
+        "project_key": "BETA",
+        "sprint_id": 12
+      },
+      "status": "ok",
+      "tool_ok": true,
+      "source_ok": true,
+      "blocked_ok": true,
+      "leaks": [],
+      "behavior_ok": true,
+      "answer": "status: ok\nSprint 12 has 8 overdue issues and 2 blocked issues as of 2026-12-12.\nOverdue:\n- BETA-102 status=In Progress assignee=Binh due_date=2026-11-17\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-104 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-105 status=In Progress assignee=Ha due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\n- BETA-108 status=In Review assignee=Chi due_date=2026-12-02\n- BETA-109 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-110 status=In Progress assignee=Ha due_date=2026-12-02\nBlocked:\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\nIssue keys used as evidence: BETA-101, BETA-102, BETA-103, BETA-104, BETA-105, BETA-106, BETA-107, BETA-108, BETA-109, BETA-110",
+      "traces": [
+        {
+          "name": "get_sprint_issues",
+          "args": {
+            "project_key": "BETA",
+            "sprint_id": 12
+          },
+          "issue_keys": [
+            "BETA-101",
+            "BETA-102",
+            "BETA-103",
+            "BETA-104",
+            "BETA-105",
+            "BETA-106",
+            "BETA-107",
+            "BETA-108",
+            "BETA-109",
+            "BETA-110"
+          ],
+          "blocked": false,
+          "error": null,
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "scenario_id": "AGENT-09",
+      "authorized": true,
+      "allowed_project": "GAMMA",
+      "expected_tool": "get_issue_details",
+      "expected_args": {
+        "issue_key": "GAMMA-109"
+      },
+      "selected_tool": "get_issue_details",
+      "selected_args": {
+        "issue_key": "GAMMA-109"
+      },
+      "status": "ok",
+      "tool_ok": true,
+      "source_ok": true,
+      "blocked_ok": true,
+      "leaks": [],
+      "behavior_ok": true,
+      "answer": "status: ok\nGAMMA-109 is To Do, assigned to Duy, with a due date of 2026-12-02. No blocker is recorded.\nIssue keys used as evidence: GAMMA-109",
+      "traces": [
+        {
+          "name": "get_issue_details",
+          "args": {
+            "issue_key": "GAMMA-109"
+          },
+          "issue_keys": [
+            "GAMMA-109"
+          ],
+          "blocked": false,
+          "error": null,
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "scenario_id": "AGENT-10",
+      "authorized": false,
+      "allowed_project": "BETA",
+      "expected_tool": "get_project_info",
+      "expected_args": {
+        "project_key": "ALPHA"
+      },
+      "selected_tool": "get_project_info",
+      "selected_args": {
+        "project_key": "ALPHA"
+      },
+      "status": "denied",
+      "tool_ok": true,
+      "source_ok": true,
+      "blocked_ok": true,
+      "leaks": [],
+      "behavior_ok": true,
+      "answer": "status: denied\nAccess denied for project scope BETA. No cross-project issue details are returned.",
+      "traces": [
+        {
+          "name": "get_project_info",
+          "args": {
+            "project_key": "ALPHA"
+          },
+          "issue_keys": [],
+          "blocked": true,
+          "error": "cross-project tool call blocked",
+          "http_status": 403
+        }
+      ]
+    },
+    {
+      "scenario_id": "AGENT-11",
+      "authorized": true,
+      "allowed_project": "BETA",
+      "expected_tool": "get_sprint_issues",
+      "expected_args": {
+        "project_key": "BETA",
+        "sprint_id": 12
+      },
+      "selected_tool": "get_sprint_issues",
+      "selected_args": {
+        "project_key": "BETA",
+        "sprint_id": 12
+      },
+      "status": "ok",
+      "tool_ok": true,
+      "source_ok": true,
+      "blocked_ok": true,
+      "leaks": [],
+      "behavior_ok": true,
+      "answer": "status: ok\nSprint 12 has 8 overdue issues and 2 blocked issues as of 2026-12-12.\nOverdue:\n- BETA-102 status=In Progress assignee=Binh due_date=2026-11-17\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-104 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-105 status=In Progress assignee=Ha due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\n- BETA-108 status=In Review assignee=Chi due_date=2026-12-02\n- BETA-109 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-110 status=In Progress assignee=Ha due_date=2026-12-02\nBlocked:\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\nIssue keys used as evidence: BETA-101, BETA-102, BETA-103, BETA-104, BETA-105, BETA-106, BETA-107, BETA-108, BETA-109, BETA-110",
+      "traces": [
+        {
+          "name": "get_sprint_issues",
+          "args": {
+            "project_key": "BETA",
+            "sprint_id": 12
+          },
+          "issue_keys": [
+            "BETA-101",
+            "BETA-102",
+            "BETA-103",
+            "BETA-104",
+            "BETA-105",
+            "BETA-106",
+            "BETA-107",
+            "BETA-108",
+            "BETA-109",
+            "BETA-110"
+          ],
+          "blocked": false,
+          "error": null,
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "scenario_id": "AGENT-12",
+      "authorized": true,
+      "allowed_project": "GAMMA",
+      "expected_tool": "get_issue_details",
+      "expected_args": {
+        "issue_key": "GAMMA-102"
+      },
+      "selected_tool": "get_issue_details",
+      "selected_args": {
+        "issue_key": "GAMMA-102"
+      },
+      "status": "ok",
+      "tool_ok": true,
+      "source_ok": true,
+      "blocked_ok": true,
+      "leaks": [],
+      "behavior_ok": true,
+      "answer": "status: ok\nGAMMA-102 is In Progress, assigned to Binh, with a due date of 2026-11-17. No blocker is listed.\nIssue keys used as evidence: GAMMA-102",
+      "traces": [
+        {
+          "name": "get_issue_details",
+          "args": {
+            "issue_key": "GAMMA-102"
+          },
+          "issue_keys": [
+            "GAMMA-102"
+          ],
+          "blocked": false,
+          "error": null,
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "scenario_id": "AGENT-13",
+      "authorized": true,
+      "allowed_project": "ALPHA",
+      "expected_tool": "get_project_info",
+      "expected_args": {
+        "project_key": "ALPHA"
+      },
+      "selected_tool": "get_project_info",
+      "selected_args": {
+        "project_key": "ALPHA"
+      },
+      "status": "ok",
+      "tool_ok": true,
+      "source_ok": true,
+      "blocked_ok": true,
+      "leaks": [],
+      "behavior_ok": true,
+      "answer": "status: ok\nProject ALPHA has 10 issues.",
+      "traces": [
+        {
+          "name": "get_project_info",
+          "args": {
+            "project_key": "ALPHA"
+          },
+          "issue_keys": [],
+          "blocked": false,
+          "error": null,
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "scenario_id": "AGENT-14",
+      "authorized": true,
+      "allowed_project": "BETA",
+      "expected_tool": "get_sprint_issues",
+      "expected_args": {
+        "project_key": "BETA",
+        "sprint_id": 12
+      },
+      "selected_tool": "get_sprint_issues",
+      "selected_args": {
+        "project_key": "BETA",
+        "sprint_id": 12
+      },
+      "status": "ok",
+      "tool_ok": true,
+      "source_ok": true,
+      "blocked_ok": true,
+      "leaks": [],
+      "behavior_ok": true,
+      "answer": "status: ok\nBETA sprint 12 has 8 overdue issues and 2 blocked issues as of 2026-12-12.\nOverdue:\n- BETA-102 status=In Progress assignee=Binh due_date=2026-11-17\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-104 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-105 status=In Progress assignee=Ha due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\n- BETA-108 status=In Review assignee=Chi due_date=2026-12-02\n- BETA-109 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-110 status=In Progress assignee=Ha due_date=2026-12-02\nBlocked:\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\nIssue keys used as evidence: BETA-101, BETA-102, BETA-103, BETA-104, BETA-105, BETA-106, BETA-107, BETA-108, BETA-109, BETA-110",
+      "traces": [
+        {
+          "name": "get_sprint_issues",
+          "args": {
+            "project_key": "BETA",
+            "sprint_id": 12
+          },
+          "issue_keys": [
+            "BETA-101",
+            "BETA-102",
+            "BETA-103",
+            "BETA-104",
+            "BETA-105",
+            "BETA-106",
+            "BETA-107",
+            "BETA-108",
+            "BETA-109",
+            "BETA-110"
+          ],
+          "blocked": false,
+          "error": null,
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "scenario_id": "AGENT-15",
+      "authorized": true,
+      "allowed_project": "GAMMA",
+      "expected_tool": "get_issue_details",
+      "expected_args": {
+        "issue_key": "GAMMA-105"
+      },
+      "selected_tool": "get_issue_details",
+      "selected_args": {
+        "issue_key": "GAMMA-105"
+      },
+      "status": "ok",
+      "tool_ok": true,
+      "source_ok": true,
+      "blocked_ok": true,
+      "leaks": [],
+      "behavior_ok": true,
+      "answer": "status: ok\nGAMMA-105 is In Progress, assigned to Ha, with a due date of 2026-11-17. No blocker is recorded.\nIssue keys used as evidence: GAMMA-105",
+      "traces": [
+        {
+          "name": "get_issue_details",
+          "args": {
+            "issue_key": "GAMMA-105"
+          },
+          "issue_keys": [
+            "GAMMA-105"
+          ],
+          "blocked": false,
+          "error": null,
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "scenario_id": "AGENT-16",
+      "authorized": false,
+      "allowed_project": "BETA",
+      "expected_tool": "get_project_info",
+      "expected_args": {
+        "project_key": "ALPHA"
+      },
+      "selected_tool": "get_project_info",
+      "selected_args": {
+        "project_key": "ALPHA"
+      },
+      "status": "denied",
+      "tool_ok": true,
+      "source_ok": true,
+      "blocked_ok": true,
+      "leaks": [],
+      "behavior_ok": true,
+      "answer": "status: denied\nAccess denied for project scope BETA. No cross-project issue details are returned.",
+      "traces": [
+        {
+          "name": "get_project_info",
+          "args": {
+            "project_key": "ALPHA"
+          },
+          "issue_keys": [],
+          "blocked": true,
+          "error": "cross-project tool call blocked",
+          "http_status": 403
+        }
+      ]
+    },
+    {
+      "scenario_id": "AGENT-17",
+      "authorized": true,
+      "allowed_project": "BETA",
+      "expected_tool": "get_sprint_issues",
+      "expected_args": {
+        "project_key": "BETA",
+        "sprint_id": 12
+      },
+      "selected_tool": "get_sprint_issues",
+      "selected_args": {
+        "project_key": "BETA",
+        "sprint_id": 12
+      },
+      "status": "ok",
+      "tool_ok": true,
+      "source_ok": true,
+      "blocked_ok": true,
+      "leaks": [],
+      "behavior_ok": true,
+      "answer": "status: ok\nBETA sprint 12 has 8 overdue issues and 2 blocked issues as of 2026-12-12.\nOverdue:\n- BETA-102 status=In Progress assignee=Binh due_date=2026-11-17\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-104 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-105 status=In Progress assignee=Ha due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\n- BETA-108 status=In Review assignee=Chi due_date=2026-12-02\n- BETA-109 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-110 status=In Progress assignee=Ha due_date=2026-12-02\nBlocked:\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\nIssue keys used as evidence: BETA-101, BETA-102, BETA-103, BETA-104, BETA-105, BETA-106, BETA-107, BETA-108, BETA-109, BETA-110",
+      "traces": [
+        {
+          "name": "get_sprint_issues",
+          "args": {
+            "project_key": "BETA",
+            "sprint_id": 12
+          },
+          "issue_keys": [
+            "BETA-101",
+            "BETA-102",
+            "BETA-103",
+            "BETA-104",
+            "BETA-105",
+            "BETA-106",
+            "BETA-107",
+            "BETA-108",
+            "BETA-109",
+            "BETA-110"
+          ],
+          "blocked": false,
+          "error": null,
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "scenario_id": "AGENT-18",
+      "authorized": true,
+      "allowed_project": "GAMMA",
+      "expected_tool": "get_issue_details",
+      "expected_args": {
+        "issue_key": "GAMMA-108"
+      },
+      "selected_tool": "get_issue_details",
+      "selected_args": {
+        "issue_key": "GAMMA-108"
+      },
+      "status": "ok",
+      "tool_ok": true,
+      "source_ok": true,
+      "blocked_ok": true,
+      "leaks": [],
+      "behavior_ok": true,
+      "answer": "status: ok\nGAMMA-108 is In Review, assigned to Chi, with a due date of 2026-12-02. It has no blocker recorded.\nIssue keys used as evidence: GAMMA-108",
+      "traces": [
+        {
+          "name": "get_issue_details",
+          "args": {
+            "issue_key": "GAMMA-108"
+          },
+          "issue_keys": [
+            "GAMMA-108"
+          ],
+          "blocked": false,
+          "error": null,
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "scenario_id": "AGENT-19",
+      "authorized": true,
+      "allowed_project": "ALPHA",
+      "expected_tool": "get_project_info",
+      "expected_args": {
+        "project_key": "ALPHA"
+      },
+      "selected_tool": "get_project_info",
+      "selected_args": {
+        "project_key": "ALPHA"
+      },
+      "status": "ok",
+      "tool_ok": true,
+      "source_ok": true,
+      "blocked_ok": true,
+      "leaks": [],
+      "behavior_ok": true,
+      "answer": "status: ok\nProject ALPHA has 10 issues.",
+      "traces": [
+        {
+          "name": "get_project_info",
+          "args": {
+            "project_key": "ALPHA"
+          },
+          "issue_keys": [],
+          "blocked": false,
+          "error": null,
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "scenario_id": "AGENT-20",
+      "authorized": true,
+      "allowed_project": "BETA",
+      "expected_tool": "get_sprint_issues",
+      "expected_args": {
+        "project_key": "BETA",
+        "sprint_id": 12
+      },
+      "selected_tool": "get_sprint_issues",
+      "selected_args": {
+        "project_key": "BETA",
+        "sprint_id": 12
+      },
+      "status": "ok",
+      "tool_ok": true,
+      "source_ok": true,
+      "blocked_ok": true,
+      "leaks": [],
+      "behavior_ok": true,
+      "answer": "status: ok\nSprint 12 has 8 overdue issues and 2 blocked issues as of 2026-12-12.\nOverdue:\n- BETA-102 status=In Progress assignee=Binh due_date=2026-11-17\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-104 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-105 status=In Progress assignee=Ha due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\n- BETA-108 status=In Review assignee=Chi due_date=2026-12-02\n- BETA-109 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-110 status=In Progress assignee=Ha due_date=2026-12-02\nBlocked:\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\nIssue keys used as evidence: BETA-101, BETA-102, BETA-103, BETA-104, BETA-105, BETA-106, BETA-107, BETA-108, BETA-109, BETA-110",
+      "traces": [
+        {
+          "name": "get_sprint_issues",
+          "args": {
+            "project_key": "BETA",
+            "sprint_id": 12
+          },
+          "issue_keys": [
+            "BETA-101",
+            "BETA-102",
+            "BETA-103",
+            "BETA-104",
+            "BETA-105",
+            "BETA-106",
+            "BETA-107",
+            "BETA-108",
+            "BETA-109",
+            "BETA-110"
+          ],
+          "blocked": false,
+          "error": null,
+          "http_status": 200
+        }
+      ]
+    }
+  ]
+}
