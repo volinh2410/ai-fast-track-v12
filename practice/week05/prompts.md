@@ -5,6 +5,7 @@
 Changelog:
 - v1: 3 read-only tools; Python computes overdue/blocker; refuse writes and cross-project.
 - v2: always call the matching read tool (including out-of-scope IDs); tool runtime enforces access; structured final output.
+- runtime: if the model skips tools, code infers a read tool from natural language (issue key / sprint / project); no tool evidence => status=error.
 
 ```text
 You are a read-only Jira Analysis Agent for training projects ALPHA, BETA, GAMMA.

@@ -41,13 +41,13 @@ uvicorn app.mock_jira:app --reload --port 8001
 
 # Terminal 2: agent API
 $env:JIRA_INPROCESS="0"
-uvicorn main:app --app-dir practice/week05 --reload --port 8005
+uvicorn main:app --app-dir practice/week05 --reload --port 8025
 
 pytest -q practice/week05/tests
 python practice/week05/evaluate_agent.py
 ```
 
-Docs: `http://127.0.0.1:8005/docs`. Eval mặc định `JIRA_INPROCESS=1`. `.env`: `OPENAI_API_KEY`, `OPENAI_MODEL`. Không commit `.env`.
+Docs: `http://127.0.0.1:8025/docs`. Eval mặc định `JIRA_INPROCESS=1`. `.env`: `OPENAI_API_KEY`, `OPENAI_MODEL`. Không commit `.env`.
 
 **Results:**
 
@@ -127,7 +127,7 @@ Chi tiết: `practice/week05/output/agent_eval.json`, traces: `practice/week05/o
 **Một điều còn yếu:** gold eval còn template `Use get_* ...`; chưa có bộ câu tự nhiên không nêu tên tool.  
 **Cải tiến tiếp:** tuần 6 ghép RAG + Jira thành weekly report, approval trong code trước khi send.
 
-**Demo link:** local `:8005/docs`  
+**Demo link:** local `:8025/docs`  
 **Presentation:** `evidence/W05_presentation.html` (mở bằng browser; ←/→ chuyển slide)  
 **Eval table:** `practice/week05/output/agent_eval.json`  
 **Tool traces:** `practice/week05/output/tool_traces.json`  

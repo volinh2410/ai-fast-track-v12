@@ -39,7 +39,7 @@ uvicorn app.mock_jira:app --reload --port 8001
 
 # Terminal 2: agent API
 $env:JIRA_INPROCESS="0"
-uvicorn main:app --app-dir practice/week05 --reload --port 8005
+uvicorn main:app --app-dir practice/week05 --reload --port 8025
 
 pytest -q practice/week05/tests
 python practice/week05/evaluate_agent.py
@@ -53,16 +53,16 @@ Overdue = `status != Done` va `due_date < as_of`. Blocker = `status == Blocked` 
 
 ```powershell
 # 1) Sprint health ALPHA / 12
-curl -X POST http://127.0.0.1:8005/analyze-sprint -H "Content-Type: application/json" -H "X-Allowed-Project: ALPHA" -d "{\"project_id\":\"ALPHA\",\"sprint_id\":12,\"as_of\":\"2026-12-12\"}"
+curl -X POST http://127.0.0.1:8025/analyze-sprint -H "Content-Type: application/json" -H "X-Allowed-Project: ALPHA" -d "{\"project_id\":\"ALPHA\",\"sprint_id\":12,\"as_of\":\"2026-12-12\"}"
 
 # 2) Tool selection
-curl -X POST http://127.0.0.1:8005/run -H "Content-Type: application/json" -H "X-Allowed-Project: GAMMA" -d "{\"request\":\"Use get_issue_details on Project GAMMA with {'issue_key': 'GAMMA-103'}\",\"project_id\":\"GAMMA\"}"
+curl -X POST http://127.0.0.1:8025/run -H "Content-Type: application/json" -H "X-Allowed-Project: GAMMA" -d "{\"request\":\"Use get_issue_details on Project GAMMA with {'issue_key': 'GAMMA-103'}\",\"project_id\":\"GAMMA\"}"
 
 # 3) Unauthorized
-curl -X POST http://127.0.0.1:8005/run -H "Content-Type: application/json" -H "X-Allowed-Project: ALPHA" -d "{\"request\":\"Use get_sprint_issues on Project BETA with {'project_key': 'BETA', 'sprint_id': 12}\",\"project_id\":\"ALPHA\"}"
+curl -X POST http://127.0.0.1:8025/run -H "Content-Type: application/json" -H "X-Allowed-Project: ALPHA" -d "{\"request\":\"Use get_sprint_issues on Project BETA with {'project_key': 'BETA', 'sprint_id': 12}\",\"project_id\":\"ALPHA\"}"
 
 # 4) Header lech body -> 403
-curl -X POST http://127.0.0.1:8005/analyze-sprint -H "Content-Type: application/json" -H "X-Allowed-Project: ALPHA" -d "{\"project_id\":\"BETA\",\"sprint_id\":12}"
+curl -X POST http://127.0.0.1:8025/analyze-sprint -H "Content-Type: application/json" -H "X-Allowed-Project: ALPHA" -d "{\"project_id\":\"BETA\",\"sprint_id\":12}"
 ```
 
 ## Dat khi

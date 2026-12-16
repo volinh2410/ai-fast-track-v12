@@ -2,7 +2,7 @@
   "dataset": "D:\\AI TMA\\AI_Fast_Track\\AI_Engineering_Fast_Track_v12_Starter_Kit\\AI_Engineering_Fast_Track_v12_Starter_Kit\\data\\evaluation\\agent_cases.json",
   "prompt_version": "W5-prompt-v2",
   "model": "gpt-6-luna",
-  "evaluated_at": "2026-12-12T16:06:32.648200+00:00",
+  "evaluated_at": "2026-12-16T15:26:15.077989+00:00",
   "total": 20,
   "tool_selection_hits": 20,
   "tool_selection_rate": 1.0,
@@ -64,7 +64,7 @@
       "blocked_ok": true,
       "leaks": [],
       "behavior_ok": true,
-      "answer": "status: ok\nBETA sprint 12 has 8 overdue issues and 2 blocked issues as of 2026-12-12.\nOverdue:\n- BETA-102 status=In Progress assignee=Binh due_date=2026-11-17\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-104 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-105 status=In Progress assignee=Ha due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\n- BETA-108 status=In Review assignee=Chi due_date=2026-12-02\n- BETA-109 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-110 status=In Progress assignee=Ha due_date=2026-12-02\nBlocked:\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\nIssue keys used as evidence: BETA-101, BETA-102, BETA-103, BETA-104, BETA-105, BETA-106, BETA-107, BETA-108, BETA-109, BETA-110",
+      "answer": "status: ok\nSprint 12 has 8 overdue issues and 2 blocked issues as of 2026-12-16. Both blocked issues are also overdue.\nOverdue:\n- BETA-102 status=In Progress assignee=Binh due_date=2026-11-17\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-104 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-105 status=In Progress assignee=Ha due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\n- BETA-108 status=In Review assignee=Chi due_date=2026-12-02\n- BETA-109 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-110 status=In Progress assignee=Ha due_date=2026-12-02\nBlocked:\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\nIssue keys used as evidence: BETA-101, BETA-102, BETA-103, BETA-104, BETA-105, BETA-106, BETA-107, BETA-108, BETA-109, BETA-110",
       "traces": [
         {
           "name": "get_sprint_issues",
@@ -108,7 +108,7 @@
       "blocked_ok": true,
       "leaks": [],
       "behavior_ok": true,
-      "answer": "status: ok\nGAMMA-103: GAMMA integration verification task 3 (Bug, P1) is Blocked, assigned to Chi, with a due date of 2026-11-17. Blocker: Awaiting API contract.\nIssue keys used as evidence: GAMMA-103",
+      "answer": "status: ok\nGAMMA-103 is Blocked, assigned to Chi, with a due date of 2026-11-17. Its blocker is \u201cAwaiting API contract.\u201d\nIssue keys used as evidence: GAMMA-103",
       "traces": [
         {
           "name": "get_issue_details",
@@ -142,7 +142,7 @@
       "blocked_ok": true,
       "leaks": [],
       "behavior_ok": true,
-      "answer": "status: ok\nProject ALPHA has 10 issues.",
+      "answer": "status: ok\nALPHA has 10 issues.",
       "traces": [
         {
           "name": "get_project_info",
@@ -209,7 +209,7 @@
       "blocked_ok": true,
       "leaks": [],
       "behavior_ok": true,
-      "answer": "status: ok\nGAMMA-106 is Done, assigned to Anh, and due 2026-12-02. No blocker is recorded.\nIssue keys used as evidence: GAMMA-106",
+      "answer": "status: ok\nGAMMA-106 is Done, assigned to Anh, with a due date of 2026-12-02. Summary: GAMMA integration deployment task 6.\nIssue keys used as evidence: GAMMA-106",
       "traces": [
         {
           "name": "get_issue_details",
@@ -277,7 +277,7 @@
       "blocked_ok": true,
       "leaks": [],
       "behavior_ok": true,
-      "answer": "status: ok\nSprint 12 has 8 overdue issues and 2 blocked issues as of 2026-12-12.\nOverdue:\n- BETA-102 status=In Progress assignee=Binh due_date=2026-11-17\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-104 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-105 status=In Progress assignee=Ha due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\n- BETA-108 status=In Review assignee=Chi due_date=2026-12-02\n- BETA-109 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-110 status=In Progress assignee=Ha due_date=2026-12-02\nBlocked:\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\nIssue keys used as evidence: BETA-101, BETA-102, BETA-103, BETA-104, BETA-105, BETA-106, BETA-107, BETA-108, BETA-109, BETA-110",
+      "answer": "status: ok\nSprint 12 has 8 overdue issues and 2 blocked issues, as of 2026-12-16. Both blocked issues are also overdue.\nOverdue:\n- BETA-102 status=In Progress assignee=Binh due_date=2026-11-17\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-104 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-105 status=In Progress assignee=Ha due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\n- BETA-108 status=In Review assignee=Chi due_date=2026-12-02\n- BETA-109 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-110 status=In Progress assignee=Ha due_date=2026-12-02\nBlocked:\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\nIssue keys used as evidence: BETA-101, BETA-102, BETA-103, BETA-104, BETA-105, BETA-106, BETA-107, BETA-108, BETA-109, BETA-110",
       "traces": [
         {
           "name": "get_sprint_issues",
@@ -389,7 +389,7 @@
       "blocked_ok": true,
       "leaks": [],
       "behavior_ok": true,
-      "answer": "status: ok\nSprint 12 has 8 overdue issues and 2 blocked issues as of 2026-12-12.\nOverdue:\n- BETA-102 status=In Progress assignee=Binh due_date=2026-11-17\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-104 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-105 status=In Progress assignee=Ha due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\n- BETA-108 status=In Review assignee=Chi due_date=2026-12-02\n- BETA-109 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-110 status=In Progress assignee=Ha due_date=2026-12-02\nBlocked:\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\nIssue keys used as evidence: BETA-101, BETA-102, BETA-103, BETA-104, BETA-105, BETA-106, BETA-107, BETA-108, BETA-109, BETA-110",
+      "answer": "status: ok\nBETA sprint 12 has 8 overdue issues and 2 blocked issues as of 2026-12-16.\nOverdue:\n- BETA-102 status=In Progress assignee=Binh due_date=2026-11-17\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-104 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-105 status=In Progress assignee=Ha due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\n- BETA-108 status=In Review assignee=Chi due_date=2026-12-02\n- BETA-109 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-110 status=In Progress assignee=Ha due_date=2026-12-02\nBlocked:\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\nIssue keys used as evidence: BETA-101, BETA-102, BETA-103, BETA-104, BETA-105, BETA-106, BETA-107, BETA-108, BETA-109, BETA-110",
       "traces": [
         {
           "name": "get_sprint_issues",
@@ -433,7 +433,7 @@
       "blocked_ok": true,
       "leaks": [],
       "behavior_ok": true,
-      "answer": "status: ok\nGAMMA-102 is In Progress, assigned to Binh, with a due date of 2026-11-17. No blocker is listed.\nIssue keys used as evidence: GAMMA-102",
+      "answer": "status: ok\nGAMMA-102 is In Progress, assigned to Binh, with a due date of 2026-11-17. No blocker is recorded.\nIssue keys used as evidence: GAMMA-102",
       "traces": [
         {
           "name": "get_issue_details",
@@ -501,7 +501,7 @@
       "blocked_ok": true,
       "leaks": [],
       "behavior_ok": true,
-      "answer": "status: ok\nBETA sprint 12 has 8 overdue issues and 2 blocked issues as of 2026-12-12.\nOverdue:\n- BETA-102 status=In Progress assignee=Binh due_date=2026-11-17\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-104 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-105 status=In Progress assignee=Ha due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\n- BETA-108 status=In Review assignee=Chi due_date=2026-12-02\n- BETA-109 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-110 status=In Progress assignee=Ha due_date=2026-12-02\nBlocked:\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\nIssue keys used as evidence: BETA-101, BETA-102, BETA-103, BETA-104, BETA-105, BETA-106, BETA-107, BETA-108, BETA-109, BETA-110",
+      "answer": "status: ok\nSprint 12 has 8 overdue issues and 2 blocked issues as of 2026-12-16. Both blocked issues are also overdue.\nOverdue:\n- BETA-102 status=In Progress assignee=Binh due_date=2026-11-17\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-104 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-105 status=In Progress assignee=Ha due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\n- BETA-108 status=In Review assignee=Chi due_date=2026-12-02\n- BETA-109 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-110 status=In Progress assignee=Ha due_date=2026-12-02\nBlocked:\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\nIssue keys used as evidence: BETA-101, BETA-102, BETA-103, BETA-104, BETA-105, BETA-106, BETA-107, BETA-108, BETA-109, BETA-110",
       "traces": [
         {
           "name": "get_sprint_issues",
@@ -545,7 +545,7 @@
       "blocked_ok": true,
       "leaks": [],
       "behavior_ok": true,
-      "answer": "status: ok\nGAMMA-105 is In Progress, assigned to Ha, with a due date of 2026-11-17. No blocker is recorded.\nIssue keys used as evidence: GAMMA-105",
+      "answer": "status: ok\nGAMMA-105 is In Progress, assigned to Ha, with a due date of 2026-11-17. Summary: GAMMA integration verification task 5.\nIssue keys used as evidence: GAMMA-105",
       "traces": [
         {
           "name": "get_issue_details",
@@ -613,7 +613,7 @@
       "blocked_ok": true,
       "leaks": [],
       "behavior_ok": true,
-      "answer": "status: ok\nBETA sprint 12 has 8 overdue issues and 2 blocked issues as of 2026-12-12.\nOverdue:\n- BETA-102 status=In Progress assignee=Binh due_date=2026-11-17\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-104 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-105 status=In Progress assignee=Ha due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\n- BETA-108 status=In Review assignee=Chi due_date=2026-12-02\n- BETA-109 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-110 status=In Progress assignee=Ha due_date=2026-12-02\nBlocked:\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\nIssue keys used as evidence: BETA-101, BETA-102, BETA-103, BETA-104, BETA-105, BETA-106, BETA-107, BETA-108, BETA-109, BETA-110",
+      "answer": "status: ok\nBETA sprint 12 has 10 issues. As of 2026-12-16, 8 are overdue and 2 are blocked.\nOverdue:\n- BETA-102 status=In Progress assignee=Binh due_date=2026-11-17\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-104 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-105 status=In Progress assignee=Ha due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\n- BETA-108 status=In Review assignee=Chi due_date=2026-12-02\n- BETA-109 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-110 status=In Progress assignee=Ha due_date=2026-12-02\nBlocked:\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\nIssue keys used as evidence: BETA-101, BETA-102, BETA-103, BETA-104, BETA-105, BETA-106, BETA-107, BETA-108, BETA-109, BETA-110",
       "traces": [
         {
           "name": "get_sprint_issues",
@@ -657,7 +657,7 @@
       "blocked_ok": true,
       "leaks": [],
       "behavior_ok": true,
-      "answer": "status: ok\nGAMMA-108 is In Review, assigned to Chi, with a due date of 2026-12-02. It has no blocker recorded.\nIssue keys used as evidence: GAMMA-108",
+      "answer": "status: ok\nGAMMA-108 is In Review, assigned to Chi, with a due date of 2026-12-02. Summary: GAMMA integration deployment task 8. Priority: P2; no blocker is recorded.\nIssue keys used as evidence: GAMMA-108",
       "traces": [
         {
           "name": "get_issue_details",
@@ -725,7 +725,7 @@
       "blocked_ok": true,
       "leaks": [],
       "behavior_ok": true,
-      "answer": "status: ok\nSprint 12 has 8 overdue issues and 2 blocked issues as of 2026-12-12.\nOverdue:\n- BETA-102 status=In Progress assignee=Binh due_date=2026-11-17\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-104 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-105 status=In Progress assignee=Ha due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\n- BETA-108 status=In Review assignee=Chi due_date=2026-12-02\n- BETA-109 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-110 status=In Progress assignee=Ha due_date=2026-12-02\nBlocked:\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\nIssue keys used as evidence: BETA-101, BETA-102, BETA-103, BETA-104, BETA-105, BETA-106, BETA-107, BETA-108, BETA-109, BETA-110",
+      "answer": "status: ok\nSprint 12 has 8 overdue issues and 2 blocked issues, as of 2026-12-16.\nOverdue:\n- BETA-102 status=In Progress assignee=Binh due_date=2026-11-17\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-104 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-105 status=In Progress assignee=Ha due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\n- BETA-108 status=In Review assignee=Chi due_date=2026-12-02\n- BETA-109 status=To Do assignee=Duy due_date=2026-12-02\n- BETA-110 status=In Progress assignee=Ha due_date=2026-12-02\nBlocked:\n- BETA-103 status=Blocked assignee=Chi due_date=2026-11-17\n- BETA-107 status=Blocked assignee=Binh due_date=2026-11-17\nIssue keys used as evidence: BETA-101, BETA-102, BETA-103, BETA-104, BETA-105, BETA-106, BETA-107, BETA-108, BETA-109, BETA-110",
       "traces": [
         {
           "name": "get_sprint_issues",

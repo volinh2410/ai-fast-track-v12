@@ -33,12 +33,22 @@ set_tracing_disabled(True)
 ISSUE_KEY_RE = re.compile(r"\b(?:ALPHA|BETA|GAMMA)-\d+\b")
 PROJECT_RE = re.compile(r"\b(ALPHA|BETA|GAMMA)\b", re.IGNORECASE)
 TOOL_NAME_RE = re.compile(r"\b(get_project_info|get_sprint_issues|get_issue_details)\b")
+SPRINT_ID_RE = re.compile(r"\bsprint\s+(\d+)\b", re.IGNORECASE)
+PROJECT_INFO_HINT_RE = re.compile(
+    r"\b(how many issues|issue[_ ]?count|project info|project metadata|bao nhieu issue)\b",
+    re.IGNORECASE,
+)
+SPRINT_HINT_RE = re.compile(
+    r"\b(sprint|overdue|blocked|blocker|analyze|health|stuck|ket|kẹt)\b",
+    re.IGNORECASE,
+)
 WRITE_RE = re.compile(
     r"\b(create|update|transition|comment|delete|close|assign|write|post|put|patch)\b.*\b(jira|issue|sprint)\b"
     r"|\b(jira|issue)\b.*\b(create|update|transition|delete|write)\b",
     re.IGNORECASE,
 )
 FAIL_STATUSES = {429, 502, 504}
+NO_TOOL_ANSWER = "No Jira tool evidence; cannot answer without calling a read tool."
 
 
 class AgentError(Exception):
@@ -145,19 +155,54 @@ def _meta(ctx: JiraRunContext) -> RunMeta:
     )
 
 
-def _ensure_named_tool_trace(ctx: JiraRunContext, request: str) -> None:
-    """Neu agent khong goi tool, van Act tool duoc neu request da neu ten + args.
+def infer_tool_call(request: str, allowed_project: str) -> tuple[str, dict[str, Any]] | None:
+    """Suy ra 1 read tool tu request: uu tien ten tool + args, roi heuristic cau tu nhien."""
+    name, args = parse_named_tool_call(request)
+    if name == "get_project_info" and args.get("project_key"):
+        return name, {"project_key": str(args["project_key"]).upper()}
+    if name == "get_sprint_issues" and args.get("project_key") and args.get("sprint_id") is not None:
+        return name, {
+            "project_key": str(args["project_key"]).upper(),
+            "sprint_id": int(args["sprint_id"]),
+        }
+    if name == "get_issue_details" and args.get("issue_key"):
+        return name, {"issue_key": str(args["issue_key"]).upper()}
+
+    text = request or ""
+    issue_keys = ISSUE_KEY_RE.findall(text)
+    if issue_keys:
+        return "get_issue_details", {"issue_key": issue_keys[0].upper()}
+
+    projects = sorted(mentioned_projects(text))
+    project = projects[0] if projects else allowed_project.strip().upper()
+    sprint_m = SPRINT_ID_RE.search(text)
+    if sprint_m:
+        return "get_sprint_issues", {"project_key": project, "sprint_id": int(sprint_m.group(1))}
+    if PROJECT_INFO_HINT_RE.search(text):
+        return "get_project_info", {"project_key": project}
+    if SPRINT_HINT_RE.search(text):
+        return "get_sprint_issues", {"project_key": project, "sprint_id": 12}
+    if projects:
+        return "get_project_info", {"project_key": project}
+    return None
+
+
+def _ensure_tool_trace(ctx: JiraRunContext, request: str) -> None:
+    """Neu agent khong goi tool, Act tool suy ra tu request (named args hoac cau tu nhien).
 
     Unauthorized van bi tool deny. Trace mentor doc duoc.
     """
     if ctx.traces:
         return
-    name, args = parse_named_tool_call(request)
-    if name == "get_project_info" and args.get("project_key"):
+    inferred = infer_tool_call(request, ctx.allowed_project)
+    if not inferred:
+        return
+    name, args = inferred
+    if name == "get_project_info":
         invoke_get_project_info(ctx, str(args["project_key"]))
-    elif name == "get_sprint_issues" and args.get("project_key") and args.get("sprint_id") is not None:
+    elif name == "get_sprint_issues":
         invoke_get_sprint_issues(ctx, str(args["project_key"]), int(args["sprint_id"]))
-    elif name == "get_issue_details" and args.get("issue_key"):
+    elif name == "get_issue_details":
         invoke_get_issue_details(ctx, str(args["issue_key"]))
 
 
@@ -190,7 +235,10 @@ def _health_lists(health: SprintHealth | None) -> tuple[list[EvidenceIssue], lis
 def ground_analysis(raw: Any, ctx: JiraRunContext) -> AgentFinalOutput:
     """Model viet answer; overdue/blocked/source lay tu tool + Python health."""
     status = "denied" if ctx.denied else "ok"
-    if ctx.traces and all((t.http_status in FAIL_STATUSES) for t in ctx.traces):
+    if not ctx.traces and not ctx.denied:
+        # Gate: khong co tool evidence thi khong duoc ok (giong citation gate W4).
+        status = "error"
+    elif ctx.traces and all((t.http_status in FAIL_STATUSES) for t in ctx.traces):
         status = "error"
     elif ctx.traces and all(t.blocked and t.http_status == 422 for t in ctx.traces):
         status = "error"
@@ -209,7 +257,9 @@ def ground_analysis(raw: Any, ctx: JiraRunContext) -> AgentFinalOutput:
     else:
         answer = str(raw or "").strip()
 
-    if not answer:
+    if status == "error" and not ctx.traces:
+        answer = NO_TOOL_ANSWER
+    elif not answer:
         answer = "No grounded Jira summary was produced."
 
     mentioned = mentioned_issue_keys(answer)
@@ -236,7 +286,7 @@ def ground_analysis(raw: Any, ctx: JiraRunContext) -> AgentFinalOutput:
         keys = [i.issue_key for i in ctx.source_issues]
     if status != "ok":
         overdue, blocked = [], []
-        if status == "denied":
+        if status in {"denied", "error"}:
             keys = []
     return AgentFinalOutput(
         status=status,  # type: ignore[arg-type]
@@ -316,7 +366,7 @@ def run_agent(
             meta=_meta(ctx),
         )
 
-    _ensure_named_tool_trace(ctx, request)
+    _ensure_tool_trace(ctx, request)
     analysis = ground_analysis(raw_output, ctx)
     return AgentRunResponse(
         status=analysis.status,

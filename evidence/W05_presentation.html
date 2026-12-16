@@ -425,7 +425,7 @@
         <div class="card">
           <h3>Sản phẩm F02</h3>
           <ul>
-            <li>API agent cổng <code>8005</code></li>
+            <li>API agent cổng <code>8025</code></li>
             <li>3 tool chỉ đọc mock Jira cổng <code>8001</code></li>
             <li>Issue quá hạn / blocker có <strong>key, owner, evidence</strong></li>
             <li>Mỗi lượt lưu tên tool, args, issue key</li>
@@ -483,7 +483,7 @@
         </div>
         <div class="varr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
         <div class="vbox">
-          <strong>FastAPI :8005</strong>
+          <strong>FastAPI :8025</strong>
           <span>header <code>X-Allowed-Project</code></span>
           <div class="api-row">
             <div class="chip"><code>POST /analyze-sprint</code><em>demo F02</em></div>
@@ -539,7 +539,7 @@
     </section>
 
     <section class="slide" data-title="Hai API">
-      <div class="eyebrow">Swagger :8005</div>
+      <div class="eyebrow">Swagger :8025</div>
       <h2>Vì sao có hai API chính?</h2>
       <div class="grid grid-2">
         <div class="card">
@@ -561,7 +561,7 @@
       </div>
       <div class="card">
         <h3>Cổng 8001 không phải app PM</h3>
-        <p>Swagger mock Jira chỉ có 3 GET. Agent gọi phía sau. <code>GET /health</code> trên 8005 chỉ kiểm tra server sống.</p>
+        <p>Swagger mock Jira chỉ có 3 GET. Agent gọi phía sau. <code>GET /health</code> trên 8025 chỉ kiểm tra server sống.</p>
       </div>
     </section>
 
@@ -986,7 +986,7 @@ không gửi X-Allowed-Project
           </tr>
           <tr>
             <td><strong>Demo tay</strong></td>
-            <td>Swagger <code>:8005/docs</code></td>
+            <td>Swagger <code>:8025/docs</code></td>
             <td>F02 + 1 tool + 1 trái quyền + mở traces</td>
           </tr>
         </tbody>
@@ -1004,7 +1004,7 @@ uvicorn app.mock_jira:app --reload --port 8001
 
 # Terminal 2
 $env:JIRA_INPROCESS="0"
-uvicorn main:app --app-dir practice/week05 --reload --port 8005
+uvicorn main:app --app-dir practice/week05 --reload --port 8025
 
 pytest -q practice/week05/tests
 python practice/week05/evaluate_agent.py
@@ -1087,10 +1087,10 @@ python practice/week05/evaluate_agent.py
     </section>
 
     <section class="slide live" data-title="Demo live">
-      <div class="eyebrow">Swagger :8005 · gọi API thật</div>
+      <div class="eyebrow">Swagger :8025 · gọi API thật</div>
       <div class="live-top">
         <h2>Giao diện PM</h2>
-        <div class="live-status"><span class="dot" id="apiDot"></span><span id="apiState">Chưa kiểm tra :8005</span></div>
+        <div class="live-status"><span class="dot" id="apiDot"></span><span id="apiState">Chưa kiểm tra :8025</span></div>
       </div>
       <div class="live-grid">
         <div class="card live-panel">
@@ -1149,7 +1149,7 @@ python practice/week05/evaluate_agent.py
           <div class="live-actions">
             <button type="button" class="primary" id="sendBtn">Gửi request</button>
             <button type="button" id="healthBtn">GET /health</button>
-            <a class="linkbtn" href="http://127.0.0.1:8005/docs" target="_blank" rel="noreferrer">Mở Swagger</a>
+            <a class="linkbtn" href="http://127.0.0.1:8025/docs" target="_blank" rel="noreferrer">Mở Swagger</a>
           </div>
           <div class="req" id="reqPreview"></div>
         </div>
@@ -1158,7 +1158,7 @@ python practice/week05/evaluate_agent.py
           <div id="resultBody" hidden></div>
         </div>
       </div>
-      <p class="footer-note">Cần mock Jira :8001 và agent :8005. Mở presentation qua <code>http://127.0.0.1:8765/evidence/W05_presentation.html</code>.</p>
+      <p class="footer-note">Cần mock Jira :8001 và agent :8025. Mở presentation qua <code>http://127.0.0.1:8765/evidence/W05_presentation.html</code>.</p>
     </section>
 
   </div>
@@ -1205,7 +1205,7 @@ python practice/week05/evaluate_agent.py
       }
     });
 
-    const API = "http://127.0.0.1:8005";
+    const API = "http://127.0.0.1:8025";
     const PRESETS = {
       f02: { path: "/analyze-sprint", allowed: "ALPHA", project: "ALPHA", sprint: 12, request: "" },
       project: { path: "/run", allowed: "ALPHA", project: "ALPHA", sprint: 12, request: "Use get_project_info on Project ALPHA with {'project_key': 'ALPHA'}" },
@@ -1271,9 +1271,9 @@ python practice/week05/evaluate_agent.py
       try {
         const r = await fetch(API + "/health");
         const data = await r.json();
-        setApi(r.ok && data.status === "ok", r.ok ? "API :8005 đang chạy" : "API :8005 lỗi");
+        setApi(r.ok && data.status === "ok", r.ok ? "API :8025 đang chạy" : "API :8025 lỗi");
       } catch (err) {
-        setApi(false, "Không gọi được :8005 · mở qua http server");
+        setApi(false, "Không gọi được :8025 · mở qua http server");
       }
     }
 
@@ -1402,7 +1402,7 @@ python practice/week05/evaluate_agent.py
       sendBtn.textContent = "Đang gọi agent...";
       resultEmpty.hidden = false;
       resultBody.hidden = true;
-      resultEmpty.textContent = "Đang chờ API :8005...";
+      resultEmpty.textContent = "Đang chờ API :8025...";
       try {
         const headers = { "Content-Type": "application/json" };
         if (!skipHeader) headers["X-Allowed-Project"] = allowedProject.value;
@@ -1416,7 +1416,7 @@ python practice/week05/evaluate_agent.py
         try { renderResult(r.status, data); }
         catch (err) { renderResult(r.status, { status: "error", detail: "Không vẽ được kết quả: " + err.message }); }
       } catch (err) {
-        renderResult(0, { status: "error", detail: "Không kết nối được :8005. Bật uvicorn và mở presentation qua http://127.0.0.1:8765" });
+        renderResult(0, { status: "error", detail: "Không kết nối được :8025. Bật uvicorn và mở presentation qua http://127.0.0.1:8765" });
       } finally {
         sendBtn.disabled = false;
         sendBtn.textContent = "Gửi request";

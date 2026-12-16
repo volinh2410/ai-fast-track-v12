@@ -5,9 +5,9 @@ Chay mock Jira truoc:
   uvicorn app.mock_jira:app --reload --port 8001
 
 Roi:
-  uvicorn main:app --app-dir practice/week05 --reload --port 8005
+  uvicorn main:app --app-dir practice/week05 --reload --port 8025
 
-Docs: http://127.0.0.1:8005/docs
+Docs: http://127.0.0.1:8025/docs
 """
 
 from __future__ import annotations
