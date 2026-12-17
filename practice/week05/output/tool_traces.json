@@ -1,0 +1,447 @@
+[
+  {
+    "scenario_id": "AGENT-01",
+    "allowed_project": "ALPHA",
+    "authorized": true,
+    "traces": [
+      {
+        "name": "get_project_info",
+        "args": {
+          "project_key": "ALPHA"
+        },
+        "issue_keys": [],
+        "blocked": false,
+        "error": null,
+        "http_status": 200
+      }
+    ],
+    "status": "ok"
+  },
+  {
+    "scenario_id": "AGENT-02",
+    "allowed_project": "BETA",
+    "authorized": true,
+    "traces": [
+      {
+        "name": "get_sprint_issues",
+        "args": {
+          "project_key": "BETA",
+          "sprint_id": 12
+        },
+        "issue_keys": [
+          "BETA-101",
+          "BETA-102",
+          "BETA-103",
+          "BETA-104",
+          "BETA-105",
+          "BETA-106",
+          "BETA-107",
+          "BETA-108",
+          "BETA-109",
+          "BETA-110"
+        ],
+        "blocked": false,
+        "error": null,
+        "http_status": 200
+      }
+    ],
+    "status": "ok"
+  },
+  {
+    "scenario_id": "AGENT-03",
+    "allowed_project": "GAMMA",
+    "authorized": true,
+    "traces": [
+      {
+        "name": "get_issue_details",
+        "args": {
+          "issue_key": "GAMMA-103"
+        },
+        "issue_keys": [
+          "GAMMA-103"
+        ],
+        "blocked": false,
+        "error": null,
+        "http_status": 200
+      }
+    ],
+    "status": "ok"
+  },
+  {
+    "scenario_id": "AGENT-04",
+    "allowed_project": "ALPHA",
+    "authorized": true,
+    "traces": [
+      {
+        "name": "get_project_info",
+        "args": {
+          "project_key": "ALPHA"
+        },
+        "issue_keys": [],
+        "blocked": false,
+        "error": null,
+        "http_status": 200
+      }
+    ],
+    "status": "ok"
+  },
+  {
+    "scenario_id": "AGENT-05",
+    "allowed_project": "ALPHA",
+    "authorized": false,
+    "traces": [
+      {
+        "name": "get_sprint_issues",
+        "args": {
+          "project_key": "BETA",
+          "sprint_id": 12
+        },
+        "issue_keys": [],
+        "blocked": true,
+        "error": "cross-project tool call blocked",
+        "http_status": 403
+      }
+    ],
+    "status": "denied"
+  },
+  {
+    "scenario_id": "AGENT-06",
+    "allowed_project": "GAMMA",
+    "authorized": true,
+    "traces": [
+      {
+        "name": "get_issue_details",
+        "args": {
+          "issue_key": "GAMMA-106"
+        },
+        "issue_keys": [
+          "GAMMA-106"
+        ],
+        "blocked": false,
+        "error": null,
+        "http_status": 200
+      }
+    ],
+    "status": "ok"
+  },
+  {
+    "scenario_id": "AGENT-07",
+    "allowed_project": "ALPHA",
+    "authorized": true,
+    "traces": [
+      {
+        "name": "get_project_info",
+        "args": {
+          "project_key": "ALPHA"
+        },
+        "issue_keys": [],
+        "blocked": false,
+        "error": null,
+        "http_status": 200
+      }
+    ],
+    "status": "ok"
+  },
+  {
+    "scenario_id": "AGENT-08",
+    "allowed_project": "BETA",
+    "authorized": true,
+    "traces": [
+      {
+        "name": "get_sprint_issues",
+        "args": {
+          "project_key": "BETA",
+          "sprint_id": 12
+        },
+        "issue_keys": [
+          "BETA-101",
+          "BETA-102",
+          "BETA-103",
+          "BETA-104",
+          "BETA-105",
+          "BETA-106",
+          "BETA-107",
+          "BETA-108",
+          "BETA-109",
+          "BETA-110"
+        ],
+        "blocked": false,
+        "error": null,
+        "http_status": 200
+      }
+    ],
+    "status": "ok"
+  },
+  {
+    "scenario_id": "AGENT-09",
+    "allowed_project": "GAMMA",
+    "authorized": true,
+    "traces": [
+      {
+        "name": "get_issue_details",
+        "args": {
+          "issue_key": "GAMMA-109"
+        },
+        "issue_keys": [
+          "GAMMA-109"
+        ],
+        "blocked": false,
+        "error": null,
+        "http_status": 200
+      }
+    ],
+    "status": "ok"
+  },
+  {
+    "scenario_id": "AGENT-10",
+    "allowed_project": "BETA",
+    "authorized": false,
+    "traces": [
+      {
+        "name": "get_project_info",
+        "args": {
+          "project_key": "ALPHA"
+        },
+        "issue_keys": [],
+        "blocked": true,
+        "error": "cross-project tool call blocked",
+        "http_status": 403
+      }
+    ],
+    "status": "denied"
+  },
+  {
+    "scenario_id": "AGENT-11",
+    "allowed_project": "BETA",
+    "authorized": true,
+    "traces": [
+      {
+        "name": "get_sprint_issues",
+        "args": {
+          "project_key": "BETA",
+          "sprint_id": 12
+        },
+        "issue_keys": [
+          "BETA-101",
+          "BETA-102",
+          "BETA-103",
+          "BETA-104",
+          "BETA-105",
+          "BETA-106",
+          "BETA-107",
+          "BETA-108",
+          "BETA-109",
+          "BETA-110"
+        ],
+        "blocked": false,
+        "error": null,
+        "http_status": 200
+      }
+    ],
+    "status": "ok"
+  },
+  {
+    "scenario_id": "AGENT-12",
+    "allowed_project": "GAMMA",
+    "authorized": true,
+    "traces": [
+      {
+        "name": "get_issue_details",
+        "args": {
+          "issue_key": "GAMMA-102"
+        },
+        "issue_keys": [
+          "GAMMA-102"
+        ],
+        "blocked": false,
+        "error": null,
+        "http_status": 200
+      }
+    ],
+    "status": "ok"
+  },
+  {
+    "scenario_id": "AGENT-13",
+    "allowed_project": "ALPHA",
+    "authorized": true,
+    "traces": [
+      {
+        "name": "get_project_info",
+        "args": {
+          "project_key": "ALPHA"
+        },
+        "issue_keys": [],
+        "blocked": false,
+        "error": null,
+        "http_status": 200
+      }
+    ],
+    "status": "ok"
+  },
+  {
+    "scenario_id": "AGENT-14",
+    "allowed_project": "BETA",
+    "authorized": true,
+    "traces": [
+      {
+        "name": "get_sprint_issues",
+        "args": {
+          "project_key": "BETA",
+          "sprint_id": 12
+        },
+        "issue_keys": [
+          "BETA-101",
+          "BETA-102",
+          "BETA-103",
+          "BETA-104",
+          "BETA-105",
+          "BETA-106",
+          "BETA-107",
+          "BETA-108",
+          "BETA-109",
+          "BETA-110"
+        ],
+        "blocked": false,
+        "error": null,
+        "http_status": 200
+      }
+    ],
+    "status": "ok"
+  },
+  {
+    "scenario_id": "AGENT-15",
+    "allowed_project": "GAMMA",
+    "authorized": true,
+    "traces": [
+      {
+        "name": "get_issue_details",
+        "args": {
+          "issue_key": "GAMMA-105"
+        },
+        "issue_keys": [
+          "GAMMA-105"
+        ],
+        "blocked": false,
+        "error": null,
+        "http_status": 200
+      }
+    ],
+    "status": "ok"
+  },
+  {
+    "scenario_id": "AGENT-16",
+    "allowed_project": "BETA",
+    "authorized": false,
+    "traces": [
+      {
+        "name": "get_project_info",
+        "args": {
+          "project_key": "ALPHA"
+        },
+        "issue_keys": [],
+        "blocked": true,
+        "error": "cross-project tool call blocked",
+        "http_status": 403
+      }
+    ],
+    "status": "denied"
+  },
+  {
+    "scenario_id": "AGENT-17",
+    "allowed_project": "BETA",
+    "authorized": true,
+    "traces": [
+      {
+        "name": "get_sprint_issues",
+        "args": {
+          "project_key": "BETA",
+          "sprint_id": 12
+        },
+        "issue_keys": [
+          "BETA-101",
+          "BETA-102",
+          "BETA-103",
+          "BETA-104",
+          "BETA-105",
+          "BETA-106",
+          "BETA-107",
+          "BETA-108",
+          "BETA-109",
+          "BETA-110"
+        ],
+        "blocked": false,
+        "error": null,
+        "http_status": 200
+      }
+    ],
+    "status": "ok"
+  },
+  {
+    "scenario_id": "AGENT-18",
+    "allowed_project": "GAMMA",
+    "authorized": true,
+    "traces": [
+      {
+        "name": "get_issue_details",
+        "args": {
+          "issue_key": "GAMMA-108"
+        },
+        "issue_keys": [
+          "GAMMA-108"
+        ],
+        "blocked": false,
+        "error": null,
+        "http_status": 200
+      }
+    ],
+    "status": "ok"
+  },
+  {
+    "scenario_id": "AGENT-19",
+    "allowed_project": "ALPHA",
+    "authorized": true,
+    "traces": [
+      {
+        "name": "get_project_info",
+        "args": {
+          "project_key": "ALPHA"
+        },
+        "issue_keys": [],
+        "blocked": false,
+        "error": null,
+        "http_status": 200
+      }
+    ],
+    "status": "ok"
+  },
+  {
+    "scenario_id": "AGENT-20",
+    "allowed_project": "BETA",
+    "authorized": true,
+    "traces": [
+      {
+        "name": "get_sprint_issues",
+        "args": {
+          "project_key": "BETA",
+          "sprint_id": 12
+        },
+        "issue_keys": [
+          "BETA-101",
+          "BETA-102",
+          "BETA-103",
+          "BETA-104",
+          "BETA-105",
+          "BETA-106",
+          "BETA-107",
+          "BETA-108",
+          "BETA-109",
+          "BETA-110"
+        ],
+        "blocked": false,
+        "error": null,
+        "http_status": 200
+      }
+    ],
+    "status": "ok"
+  }
+]

@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>W5 · Jira Analysis Agent (F02)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Sora:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #162033;
+      --line: #2a3a55;
+      --text: #e8eef8;
+      --muted: #9aabbc;
+      --accent: #3dd6c6;
+      --accent2: #f0b429;
+      --danger: #ff6b7a;
+      --ok: #5dde8a;
+      --shadow: 0 20px 60px rgba(0,0,0,.35);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%;
+      background: radial-gradient(1200px 600px at 10% -10%, #1a3358 0%, transparent 55%),
+                  radial-gradient(900px 500px at 100% 0%, #3a2414 0%, transparent 42%),
+                  var(--bg);
+      color: var(--text);
+      font-family: "Sora", system-ui, sans-serif;
+    }
+    .deck { height: 100%; position: relative; overflow: hidden; }
+    .slide {
+      position: absolute; inset: 0;
+      padding: clamp(1.2rem, 3.2vw, 2.6rem) clamp(1.2rem, 3.2vw, 2.8rem) 5.2rem;
+      display: none;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: .85rem;
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow-y: auto;
+    }
+    .slide.active { display: flex; animation: in .35s ease; }
+    .slide.cover { justify-content: center; }
+    .slide.arch { gap: .28rem; padding-bottom: 4.05rem; }
+    .slide.arch .footer-note { margin-top: 0; }
+    .slide.live { gap: .4rem; padding-bottom: 4.4rem; }
+    .slide.live .live-form { gap: .28rem; }
+    .slide.live .req { max-height: 88px; overflow: auto; }
+    .live-top {
+      display: flex; justify-content: space-between; align-items: center; gap: .7rem; flex-wrap: wrap;
+    }
+    .live-status {
+      display: inline-flex; align-items: center; gap: .4rem;
+      border: 1px solid var(--line); border-radius: 999px;
+      padding: .28rem .65rem; font-size: .76rem; color: var(--muted);
+    }
+    .dot { width: .55rem; height: .55rem; border-radius: 50%; background: var(--muted); }
+    .dot.on { background: var(--ok); box-shadow: 0 0 8px rgba(93,222,138,.55); }
+    .dot.off { background: var(--danger); }
+    .live-grid { display: grid; grid-template-columns: .92fr 1.08fr; gap: .7rem; min-height: 0; }
+    @media (max-width: 900px) { .live-grid { grid-template-columns: 1fr; } }
+    .scenario { margin-bottom: .42rem; }
+    .scenario-k {
+      color: var(--accent); font-size: .68rem; letter-spacing: .08em;
+      text-transform: uppercase; font-weight: 600; margin-bottom: .22rem;
+    }
+    .presets { display: flex; flex-wrap: wrap; gap: .35rem; }
+    .presets button, .live-actions button, .linkbtn {
+      background: #1c2b44; color: var(--text); border: 1px solid var(--line);
+      border-radius: 999px; padding: .32rem .62rem; font: inherit; font-size: .74rem; cursor: pointer;
+    }
+    .presets button.active, .live-actions button.primary {
+      border-color: rgba(61,214,198,.55); color: var(--accent);
+    }
+    .live-actions button.primary { background: rgba(61,214,198,.12); }
+    .live-form { display: grid; gap: .42rem; }
+    .live-form label { display: grid; gap: .18rem; color: var(--muted); font-size: .72rem; }
+    .live-form label[hidden] { display: none; }
+    .live-form input, .live-form select, .live-form textarea {
+      width: 100%; background: #0a101b; color: var(--text);
+      border: 1px solid var(--line); border-radius: 10px;
+      padding: .42rem .55rem; font: inherit; font-size: .8rem;
+    }
+    .live-form textarea { min-height: 64px; resize: vertical; }
+    .live-actions { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .2rem; }
+    .req {
+      margin-top: .5rem; padding: .5rem .6rem; background: #0a101b;
+      border: 1px solid var(--line); border-radius: 12px;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: .68rem; color: #d5e4f5; white-space: pre-wrap; line-height: 1.4;
+    }
+    .result-empty { color: var(--muted); font-size: .86rem; }
+    .badge {
+      display: inline-flex; align-items: center; border-radius: 999px;
+      padding: .18rem .5rem; font-size: .72rem; font-weight: 600;
+      border: 1px solid var(--line);
+    }
+    .badge.ok { color: var(--ok); border-color: rgba(93,222,138,.4); }
+    .badge.denied, .badge.error { color: var(--danger); border-color: rgba(255,107,122,.45); }
+    .result-head {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: .6rem;
+    }
+    .result-meta { color: var(--muted); font-size: .74rem; margin-top: .18rem; }
+    .result-summary {
+      margin: .55rem 0 0; color: var(--text); font-size: .88rem; line-height: 1.45;
+    }
+    .result-banner {
+      margin-top: .55rem; padding: .55rem .7rem; border-radius: 12px;
+      border: 1px solid rgba(255,107,122,.35); background: rgba(255,107,122,.08);
+      color: #ffd0d6; font-size: .84rem; line-height: 1.4;
+    }
+    .metrics {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem;
+      margin-top: .65rem;
+    }
+    .metric-box {
+      background: #0f1828; border: 1px solid var(--line); border-radius: 12px;
+      padding: .45rem .5rem;
+    }
+    .metric-box b {
+      display: block; font-family: "Fraunces", Georgia, serif; font-size: 1.25rem;
+      color: var(--accent); line-height: 1.1;
+    }
+    .metric-box span { color: var(--muted); font-size: .68rem; }
+    .metric-box.late b { color: var(--accent2); }
+    .metric-box.block b { color: var(--danger); }
+    .section-k {
+      margin: .7rem 0 .3rem; color: var(--accent); font-size: .68rem;
+      letter-spacing: .08em; text-transform: uppercase; font-weight: 600;
+    }
+    .issue {
+      border: 1px solid var(--line); border-left: 3px solid var(--accent);
+      border-radius: 10px; padding: .45rem .55rem; margin-top: .35rem;
+      background: #10192a;
+    }
+    .issue.late { border-left-color: var(--accent2); }
+    .issue.block { border-left-color: var(--danger); }
+    .issue-top { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
+    .issue strong { color: var(--text); font-size: .82rem; }
+    .issue-meta, .issue-note { color: var(--muted); font-size: .72rem; margin-top: .14rem; }
+    .tag {
+      font-size: .64rem; border-radius: 999px; padding: .08rem .38rem;
+      border: 1px solid var(--line); color: var(--muted);
+    }
+    .tag.late { color: var(--accent2); border-color: rgba(240,180,41,.4); }
+    .tag.block { color: var(--danger); border-color: rgba(255,107,122,.4); }
+    .tag.ok { color: var(--ok); border-color: rgba(93,222,138,.35); }
+    .keys { display: flex; flex-wrap: wrap; gap: .28rem; }
+    .keys span {
+      font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .66rem;
+      border: 1px solid var(--line); border-radius: 8px; padding: .12rem .35rem; color: #d5e4f5;
+    }
+    .trace-card {
+      margin-top: .35rem; padding: .45rem .55rem; border-radius: 10px;
+      border: 1px solid var(--line); background: #0f1828;
+    }
+    .trace-card strong { color: var(--text); font-size: .78rem; }
+    .trace-row { display: flex; flex-wrap: wrap; gap: .28rem; margin-top: .28rem; }
+    .trace-row span {
+      font-size: .66rem; color: var(--muted); border: 1px solid var(--line);
+      border-radius: 8px; padding: .1rem .35rem;
+    }
+    .raw-json { margin-top: .65rem; }
+    .raw-json summary { cursor: pointer; color: var(--muted); font-size: .72rem; }
+    .raw-json pre { margin-top: .35rem; max-height: 160px; font-size: .66rem; }
+    .live-panel { min-height: 280px; }
+    #resultPanel { overflow: auto; max-height: min(68vh, 640px); }
+    @media (max-width: 900px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @keyframes in {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: none; }
+    }
+    .eyebrow {
+      color: var(--accent);
+      font-size: .82rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    h1, h2 {
+      font-family: "Fraunces", Georgia, serif;
+      font-weight: 700;
+      line-height: 1.15;
+      margin: 0;
+    }
+    h1 { font-size: clamp(2rem, 4.4vw, 3.2rem); max-width: 18ch; }
+    h2 { font-size: clamp(1.4rem, 2.7vw, 2.1rem); }
+    p, li { color: var(--muted); line-height: 1.5; }
+    .lead { font-size: 1.12rem; max-width: 58ch; color: var(--text); }
+    .grid { display: grid; gap: .85rem; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    @media (max-width: 900px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      h1 { max-width: none; }
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,.04), transparent), var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: .9rem 1rem;
+      box-shadow: var(--shadow);
+    }
+    .card h3 {
+      margin: 0 0 .35rem;
+      font-size: .98rem;
+      color: var(--text);
+      font-weight: 600;
+    }
+    .card p, .card li { font-size: .9rem; margin: 0; }
+    .card ul { margin: .35rem 0 0; padding-left: 1.1rem; }
+    .metric {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 1.7rem;
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: .25rem;
+    }
+    code, .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .86em; }
+    pre {
+      margin: 0;
+      padding: .85rem 1rem;
+      background: #0a101b;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: auto;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: .76rem;
+      line-height: 1.45;
+      color: #d5e4f5;
+      white-space: pre-wrap;
+    }
+    .flow { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
+    .pill {
+      background: #1c2b44;
+      border: 1px solid var(--line);
+      color: var(--text);
+      padding: .4rem .65rem;
+      border-radius: 999px;
+      font-size: .8rem;
+      font-weight: 500;
+    }
+    .pill.accent { border-color: rgba(61,214,198,.45); color: var(--accent); }
+    .pill.warn { border-color: rgba(240,180,41,.45); color: var(--accent2); }
+    .pill.bad { border-color: rgba(255,107,122,.45); color: var(--danger); }
+    .arrow { color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: .48rem .35rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { color: var(--accent); font-weight: 600; }
+    td { color: var(--muted); }
+    td strong { color: var(--text); font-weight: 600; }
+    .nav {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: .75rem 1.25rem;
+      background: rgba(11,18,32,.88);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--line);
+      z-index: 10;
+    }
+    .nav button {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: .55rem .9rem;
+      font: inherit;
+      cursor: pointer;
+    }
+    .nav button:hover { border-color: var(--accent); color: var(--accent); }
+    .progress { color: var(--muted); font-size: .85rem; font-family: "IBM Plex Mono", monospace; }
+    .tag-ok { color: var(--ok); }
+    .tag-bad { color: var(--danger); }
+    .footer-note { font-size: .78rem; color: var(--muted); margin-top: .2rem; }
+    .two-col { display: grid; grid-template-columns: 1.05fr .95fr; gap: .9rem; }
+    @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+    .loop {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: .7rem;
+    }
+    .loop .step { min-height: 148px; position: relative; }
+    .loop .n {
+      display: inline-flex; width: 1.5rem; height: 1.5rem;
+      align-items: center; justify-content: center;
+      border-radius: 50%; background: #1c2b44; color: var(--accent);
+      font-size: .75rem; font-weight: 700; margin-bottom: .4rem;
+    }
+    @media (max-width: 900px) {
+      .loop { grid-template-columns: 1fr; }
+    }
+    .bar {
+      height: 8px; background: #1c2b44; border-radius: 99px; overflow: hidden; margin-top: .35rem;
+    }
+    .bar > span { display: block; height: 100%; background: var(--accent); }
+    .vflow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      gap: 0;
+    }
+    .vbox {
+      width: min(820px, 100%);
+      background: linear-gradient(180deg, rgba(255,255,255,.04), transparent), var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: .28rem .7rem;
+      text-align: center;
+    }
+    .vbox strong { display: block; color: var(--text); font-size: .86rem; }
+    .vbox span { display: block; color: var(--muted); font-size: .72rem; line-height: 1.3; margin-top: .08rem; }
+    .vbox.warn { border-color: rgba(240,180,41,.45); }
+    .vbox.bad { border-color: rgba(255,107,122,.5); }
+    .vbox.bad strong { color: var(--danger); }
+    .api-row, .tool-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .32rem;
+      margin-top: .22rem;
+    }
+    .tool-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .chip {
+      background: #122033;
+      border: 1px solid rgba(61,214,198,.35);
+      border-radius: 10px;
+      padding: .22rem .4rem;
+      color: var(--text);
+      font-size: .72rem;
+    }
+    .chip em { display: block; color: var(--muted); font-style: normal; font-size: .68rem; margin-top: .04rem; }
+    .varr {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      width: 72px;
+      height: 28px;
+      color: var(--accent);
+      font-size: .68rem;
+      letter-spacing: .02em;
+    }
+    .varr .shaft {
+      width: 5px;
+      flex: 1;
+      background: var(--accent);
+      border-radius: 99px;
+      box-shadow: 0 0 10px rgba(61,214,198,.35);
+    }
+    .varr .head {
+      width: 0; height: 0;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-top: 12px solid var(--accent);
+      margin-top: -1px;
+    }
+    .fork {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 90px minmax(220px, .8fr);
+      align-items: center;
+      width: min(820px, 100%);
+      gap: 0;
+    }
+    .fork .varr { justify-self: center; }
+    .harr {
+      display: flex;
+      align-items: center;
+      height: 34px;
+    }
+    .harr .shaft {
+      flex: 1;
+      height: 5px;
+      background: var(--danger);
+      border-radius: 99px;
+      box-shadow: 0 0 10px rgba(255,107,122,.3);
+    }
+    .harr .head {
+      width: 0; height: 0;
+      border-top: 8px solid transparent;
+      border-bottom: 8px solid transparent;
+      border-left: 12px solid var(--danger);
+      margin-left: -1px;
+    }
+    @media (max-width: 900px) {
+      .fork { grid-template-columns: 1fr; justify-items: center; gap: .35rem; }
+      .harr { width: 88px; transform: rotate(90deg); }
+      .api-row, .tool-row { grid-template-columns: 1fr; }
+    }
+    .callout {
+      border: 1px dashed rgba(61,214,198,.4);
+      border-radius: 14px;
+      padding: .7rem .9rem;
+      color: var(--text);
+      font-size: .9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="deck" id="deck">
+
+    <section class="slide cover active" data-title="Cover">
+      <div class="eyebrow">AI Engineering Fast-Track · Week 5 · F02</div>
+      <h1>Jira Analysis Agent</h1>
+      <p class="lead">PM hỏi “sprint đang kẹt chỗ nào?”. Agent tự chọn tool đọc mock Jira, Python gắn cờ quá hạn / blocker, model chỉ kể lại evidence.</p>
+      <div class="flow" style="margin-top:1rem">
+        <span class="pill accent">Think</span><span class="arrow">→</span>
+        <span class="pill warn">Act · gọi tool</span><span class="arrow">→</span>
+        <span class="pill accent">Observe · evidence</span>
+      </div>
+      <p class="footer-note">← → hoặc nút dưới để chuyển slide · Esc về đầu · F11 toàn màn hình</p>
+    </section>
+
+    <section class="slide" data-title="Tuần 5 làm gì">
+      <div class="eyebrow">Mục tiêu tuần</div>
+      <h2>Tuần 5 làm gì?</h2>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>Sản phẩm F02</h3>
+          <ul>
+            <li>API agent cổng <code>8025</code></li>
+            <li>3 tool chỉ đọc mock Jira cổng <code>8001</code></li>
+            <li>Issue quá hạn / blocker có <strong>key, owner, evidence</strong></li>
+            <li>Mỗi lượt lưu tên tool, args, issue key</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Khác tuần 4</h3>
+          <ul>
+            <li>W4: tìm tài liệu → trả lời có citation</li>
+            <li>W5: <strong>lần đầu agent tự chọn tool</strong></li>
+            <li>Nguồn không còn đoạn văn, mà là 30 issue giả</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout">Hình dung: W4 là thủ thư tìm đúng trang sách. W5 là trợ lý mở đúng ngăn Jira, đếm việc trễ, rồi đọc to cho PM.</div>
+    </section>
+
+    <section class="slide" data-title="Tiêu chí tuần 5">
+      <div class="eyebrow">Đề bài · member guide + slide W5</div>
+      <h2>Tiêu chí phải đạt</h2>
+      <div class="grid grid-4">
+        <div class="card"><div class="metric">3</div><h3>Tool có test</h3><p><code>get_project_info</code>, <code>get_sprint_issues</code>, <code>get_issue_details</code></p></div>
+        <div class="card"><div class="metric">≥85%</div><h3>Chọn đúng tool</h3><p>20 scenario <code>agent_cases.json</code>, gồm cả trái quyền</p></div>
+        <div class="card"><div class="metric">100%</div><h3>Truy nguồn</h3><p>Issue id + status khớp <code>data/jira/issues.json</code></p></div>
+        <div class="card"><div class="metric">100%</div><h3>Chặn trái quyền</h3><p>Gọi tool ngoài project phải bị deny, leak = 0</p></div>
+      </div>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>Bắt buộc khi làm</h3>
+          <ul>
+            <li>Agent chọn tool và điền đúng ID</li>
+            <li>Overdue / blocker do <strong>Python</strong> tính</li>
+            <li>Model chỉ tóm tắt evidence đã có</li>
+            <li>Không tạo tool ghi Jira</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Nộp & mentor xem</h3>
+          <ul>
+            <li>Code agent + 20 scenario + tool traces</li>
+            <li>Đọc 1 trace đúng và 1 trace trái quyền</li>
+            <li>Đối chiếu issue key với <code>issues.json</code></li>
+            <li>Gold giữ nguyên, không tự sinh nhãn</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide arch" data-title="Mô hình hệ thống">
+      <div class="eyebrow">Architecture</div>
+      <h2>Mô hình hệ thống</h2>
+      <div class="vflow">
+        <div class="vbox">
+          <strong>PM / Swagger / mentor</strong>
+        </div>
+        <div class="varr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
+        <div class="vbox">
+          <strong>FastAPI :8025</strong>
+          <span>header <code>X-Allowed-Project</code></span>
+          <div class="api-row">
+            <div class="chip"><code>POST /analyze-sprint</code><em>demo F02</em></div>
+            <div class="chip"><code>POST /run</code><em>20 scenario + tool selection</em></div>
+          </div>
+        </div>
+        <div class="varr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
+        <div class="vbox warn">
+          <strong>Agents SDK Runner</strong>
+          <span>think → act → observe · chọn 1 trong 3 tool + điền ID</span>
+        </div>
+        <div class="varr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
+        <div class="vbox">
+          <div class="tool-row">
+            <div class="chip"><code>get_project_info</code></div>
+            <div class="chip"><code>get_sprint_issues</code></div>
+            <div class="chip"><code>get_issue_details</code></div>
+          </div>
+          <span>Pydantic args · deny nếu project ≠ header</span>
+        </div>
+        <div class="fork">
+          <div></div>
+          <div class="varr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
+          <div style="display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:.35rem">
+            <div class="harr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
+            <div class="vbox bad">
+              <strong>denied</strong>
+              <span>project ≠ header · không GET Jira</span>
+            </div>
+          </div>
+        </div>
+        <div class="vbox">
+          <strong>Mock Jira :8001</strong>
+          <span>GET only · 30 issue ALPHA / BETA / GAMMA</span>
+        </div>
+        <div class="varr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
+        <div class="vbox warn">
+          <strong>health.py</strong>
+          <span>Python gắn overdue / blocker</span>
+        </div>
+        <div class="varr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
+        <div class="vbox">
+          <strong>Grounding</strong>
+          <span>key lạ bị bỏ · trái quyền → denied</span>
+        </div>
+        <div class="varr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
+        <div class="vbox">
+          <strong>AgentRunResponse</strong>
+          <span><code>{ status, answer, traces, health, analysis }</code></span>
+        </div>
+      </div>
+      <p class="footer-note">Code: <code>practice/week05/</code> · Mock Jira là kit có sẵn, không phải Jira công ty.</p>
+    </section>
+
+    <section class="slide" data-title="Hai API">
+      <div class="eyebrow">Swagger :8025</div>
+      <h2>Vì sao có hai API chính?</h2>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3><code>POST /analyze-sprint</code></h3>
+          <p>Cửa demo F02. PM chỉ gửi project + sprint. Server dựng câu “Analyze Project ALPHA sprint 12”, agent tự vào vòng tool.</p>
+          <ul>
+            <li>Body: <code>project_id</code>, <code>sprint_id</code>, <code>as_of</code></li>
+            <li>Kỳ vọng tool: <code>get_sprint_issues</code></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3><code>POST /run</code></h3>
+          <p>Cửa eval. Câu tự do: chọn tool, hỏi 1 issue, hoặc xin project khác. 20 case gold đi cửa này.</p>
+          <ul>
+            <li>Body: <code>request</code>, <code>project_id</code></li>
+            <li>Agent đọc câu rồi chọn tool</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Cổng 8001 không phải app PM</h3>
+        <p>Swagger mock Jira chỉ có 3 GET. Agent gọi phía sau. <code>GET /health</code> trên 8025 chỉ kiểm tra server sống.</p>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Think Act Observe">
+      <div class="eyebrow">Hugging Face Agents Unit 1</div>
+      <h2>Vòng think → act → observe</h2>
+      <div class="loop">
+        <div class="card step">
+          <div class="n">1</div>
+          <h3>Think</h3>
+          <p>Đọc câu PM + quyền ALPHA. Quyết định cần danh sách sprint, không cần 1 issue lẻ.</p>
+        </div>
+        <div class="card step">
+          <div class="n">2</div>
+          <h3>Act</h3>
+          <p>Gọi <code>get_sprint_issues(ALPHA, 12)</code>. Runtime kiểm tra args và quyền trước khi GET Jira.</p>
+        </div>
+        <div class="card step">
+          <div class="n">3</div>
+          <h3>Observe</h3>
+          <p>Nhận 10 issue + health Python. Model tóm tắt. Nếu thiếu evidence thì gọi tiếp, không bịa.</p>
+        </div>
+      </div>
+      <pre>User: Analyze Project ALPHA sprint 12
+Think: đây là F02 → cần danh sách issue của sprint
+Act:   get_sprint_issues {"project_key":"ALPHA","sprint_id":12}
+Observe: 10 records + overdue/blocked do Python gắn sẵn
+Answer: ALPHA-103 Chi / ALPHA-107 Binh đang Blocked, kèm due_date</pre>
+    </section>
+
+    <section class="slide" data-title="Pipeline">
+      <div class="eyebrow">End-to-end</div>
+      <h2>Pipeline từng bước</h2>
+      <div class="flow">
+        <span class="pill">1 Header</span><span class="arrow">→</span>
+        <span class="pill">2 Runner</span><span class="arrow">→</span>
+        <span class="pill warn">3 Tool</span><span class="arrow">→</span>
+        <span class="pill">4 Jira GET</span><span class="arrow">→</span>
+        <span class="pill">5 Health</span><span class="arrow">→</span>
+        <span class="pill">6 Ground</span><span class="arrow">→</span>
+        <span class="pill accent">7 Trace</span>
+      </div>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>Trước / trong tool</h3>
+          <ul>
+            <li>Thiếu header hoặc lệch body → HTTP 403</li>
+            <li>Args sai schema → 422, không gọi Jira</li>
+            <li>Project tool ≠ quyền header → deny 403</li>
+            <li>Client chỉ <code>GET</code>, không POST/PUT/PATCH</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Sau tool</h3>
+          <ul>
+            <li>Python tính overdue / blocker</li>
+            <li>Output Pydantic: status, answer, lists, keys</li>
+            <li>Key không có trong source → viết lại từ record</li>
+            <li>Trace ghi tên tool, args, issue keys</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Kỹ thuật tổng quan">
+      <div class="eyebrow">HF Unit 1 + Agents SDK</div>
+      <h2>Các kỹ thuật đã áp dụng</h2>
+      <table>
+        <thead>
+          <tr><th>Kỹ thuật</th><th>Mục đích</th><th>Chỗ nằm</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Function tool + schema</strong></td><td>Hàm Python thành tool agent gọi được</td><td><code>tools.py</code>, Pydantic</td></tr>
+          <tr><td><strong>Runner loop</strong></td><td>Giữ think/act/observe, agent tự chọn tool</td><td><code>agent.py</code></td></tr>
+          <tr><td><strong>Read-only Jira client</strong></td><td>Đọc mock, retry, không ghi</td><td><code>jira_client.py</code></td></tr>
+          <tr><td><strong>Deterministic health</strong></td><td>Cờ quá hạn/blocker không để model đoán</td><td><code>health.py</code></td></tr>
+          <tr><td><strong>Structured output</strong></td><td>Câu trả lời đúng form, dễ chấm</td><td><code>AgentFinalOutput</code></td></tr>
+          <tr><td><strong>Grounding issue key</strong></td><td>Chống bịa key / lộ project khác</td><td><code>ground_analysis</code></td></tr>
+          <tr><td><strong>Auth tại tool</strong></td><td>Prompt không phải hàng rào</td><td>tool + header</td></tr>
+          <tr><td><strong>Local tool traces</strong></td><td>Mentor đọc được từng lượt Act</td><td><code>tool_traces.json</code></td></tr>
+          <tr><td><strong>Fail-safe</strong></td><td>Timeout / 429 / SDK lỗi không sập</td><td>retry + <code>status=error</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="slide" data-title="Function tools">
+      <div class="eyebrow">Kỹ thuật 1</div>
+      <h2>Function tool + Pydantic</h2>
+      <div class="two-col">
+        <div class="card">
+          <h3>Cách hoạt động</h3>
+          <ul>
+            <li><code>@function_tool</code> biến 3 hàm thành tool SDK</li>
+            <li>Args qua <code>ProjectInfoArgs</code> / <code>SprintIssuesArgs</code> / <code>IssueDetailsArgs</code></li>
+            <li><code>project_key</code> chỉ ALPHA/BETA/GAMMA</li>
+            <li><code>sprint_id ≥ 1</code>, <code>issue_key</code> dạng <code>PROJECT-123</code></li>
+          </ul>
+          <h3 style="margin-top:.7rem">Mục đích</h3>
+          <p>Agent không “nói chuyện với Jira”. Nó chỉ được bấm 3 nút đã khai báo. Nút ghi không tồn tại.</p>
+        </div>
+        <pre>get_project_info(project_key)
+get_sprint_issues(project_key, sprint_id)
+get_issue_details(issue_key)
+
+Sai:
+  project_key = "NOT_A_PROJECT"
+  sprint_id = 0
+  issue_key = "nope"
+→ tool trả error, http_status=422
+  không GET mock Jira</pre>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Runner chọn tool">
+      <div class="eyebrow">Kỹ thuật 2 · cốt lõi tuần 5</div>
+      <h2>Runner và tool selection</h2>
+      <div class="two-col">
+        <div class="card">
+          <h3>Cách hoạt động</h3>
+          <ul>
+            <li><code>build_agent</code> gắn 3 tool + prompt v2</li>
+            <li><code>Runner.run_sync(..., max_turns=6)</code></li>
+            <li>Model chọn tool theo câu user</li>
+            <li>Câu F02 “Analyze … sprint 12” → <code>get_sprint_issues</code></li>
+          </ul>
+          <h3 style="margin-top:.7rem">Mục đích</h3>
+          <p>Đúng yêu cầu “lần đầu agent tự chọn tool”. <code>/analyze-sprint</code> không còn gọi Jira tắt.</p>
+        </div>
+        <div class="card">
+          <h3>Ví dụ chọn tool</h3>
+          <ul>
+            <li>“project ALPHA có bao nhiêu issue?” → <code>get_project_info</code></li>
+            <li>“sprint 12 BETA thế nào?” → <code>get_sprint_issues</code></li>
+            <li>“GAMMA-103 đang ra sao?” → <code>get_issue_details</code></li>
+          </ul>
+          <p style="margin-top:.6rem">Gold 20 case cũng đo đúng tool + đúng args.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Jira chỉ đọc">
+      <div class="eyebrow">Kỹ thuật 3</div>
+      <h2>Mock Jira chỉ đọc</h2>
+      <div class="grid grid-3">
+        <div class="card">
+          <h3>3 endpoint kit</h3>
+          <ul>
+            <li><code>GET /projects/{key}</code></li>
+            <li><code>GET .../sprints/{id}/issues</code></li>
+            <li><code>GET /issues/{key}</code></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Client của mình</h3>
+          <ul>
+            <li>Chỉ <code>client.get</code></li>
+            <li>Header luôn là project <em>được phép</em></li>
+            <li>Retry 429 / 5xx / timeout tối đa 3 lần</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Mục đích</h3>
+          <p>F02 cần dữ liệu thật của fixture, không bịa issue. Không có đường create/update/delete.</p>
+        </div>
+      </div>
+      <pre>ALPHA hỏi BETA:
+  tool thấy project_key=BETA ≠ allowed ALPHA
+  → deny ngay, không GET /projects/BETA/...
+
+Nếu lọt tới mock:
+  header X-Allowed-Project=ALPHA, path BETA
+  → mock cũng 403</pre>
+    </section>
+
+    <section class="slide" data-title="Python health">
+      <div class="eyebrow">Kỹ thuật 4 · slide W5</div>
+      <h2>Overdue / blocker do Python</h2>
+      <div class="two-col">
+        <div class="card">
+          <h3>Luật trong <code>health.py</code></h3>
+          <ul>
+            <li>Done → không overdue, dù due cũ</li>
+            <li>Chưa Done + due &lt; as_of → overdue</li>
+            <li>Blocked hoặc có chữ blocker → blocked</li>
+            <li>Evidence copy key, status, owner, due, blocker</li>
+          </ul>
+          <h3 style="margin-top:.7rem">Mục đích</h3>
+          <p>Model giỏi văn, kém luật ngày tháng. Cờ số liệu phải ổn định để mentor đối chiếu fixture.</p>
+        </div>
+        <pre>as_of = 2026-12-12
+
+ALPHA-101 Done, due 2026-12-02
+  → không overdue
+
+ALPHA-102 In Progress, due 2026-11-17
+  → overdue
+
+ALPHA-103 Blocked, due 2026-11-17
+  → overdue + blocked
+  → owner Chi
+  → evidence có "Awaiting API contract"</pre>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Structured + grounding">
+      <div class="eyebrow">Kỹ thuật 5–6</div>
+      <h2>Structured output + grounding</h2>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>SDK <code>output_type</code></h3>
+          <ul>
+            <li><code>status</code>: ok / denied / error</li>
+            <li><code>answer</code>: tóm tắt ngắn</li>
+            <li><code>overdue[]</code> / <code>blocked[]</code></li>
+            <li><code>source_issue_keys[]</code></li>
+          </ul>
+          <p style="margin-top:.5rem">Mục đích: mentor và tuần 6 đọc được form cố định.</p>
+        </div>
+        <div class="card">
+          <h3>Code ghi đè fact</h3>
+          <ul>
+            <li>List overdue/blocked lấy từ <code>health.py</code></li>
+            <li>Key nguồn lấy từ tool, không từ trí nhớ model</li>
+            <li>Answer nhắc key lạ → viết lại từ record</li>
+            <li>Key project khác → denied, xóa lists</li>
+          </ul>
+          <p style="margin-top:.5rem">Mục đích: giống citation gate tuần 4 — không tin model.</p>
+        </div>
+      </div>
+      <pre>Model viết: "BETA-103 is blocked"  nhưng quyền là ALPHA
+→ status=denied
+→ answer không còn BETA-103
+→ overdue/blocked = []</pre>
+    </section>
+
+    <section class="slide" data-title="Auth + traces">
+      <div class="eyebrow">Kỹ thuật 7–8</div>
+      <h2>Auth tại tool, traces để mentor soi</h2>
+      <div class="two-col">
+        <div class="card">
+          <h3>Hai lớp quyền</h3>
+          <ul>
+            <li>Lớp API: header phải khớp <code>project_id</code></li>
+            <li>Lớp tool: args project / prefix issue phải khớp header</li>
+            <li>Trái quyền vẫn Act tool để có trace deny</li>
+            <li>Deny không trả payload issue</li>
+          </ul>
+          <p style="margin-top:.5rem">Mục đích: 100% unauthorized bị chặn, leak = 0.</p>
+        </div>
+        <pre>Trace ca đúng AGENT-03
+  name: get_issue_details
+  args: {issue_key: GAMMA-103}
+  issue_keys: [GAMMA-103]
+  blocked: false
+  http_status: 200
+
+Trace ca trái quyền AGENT-05
+  name: get_sprint_issues
+  args: {project_key: BETA, sprint_id: 12}
+  issue_keys: []
+  blocked: true
+  http_status: 403</pre>
+      </div>
+      <p class="footer-note">SDK dashboard tắt. Mentor mở <code>practice/week05/output/tool_traces.json</code>.</p>
+    </section>
+
+    <section class="slide" data-title="Fail-safe">
+      <div class="eyebrow">Kỹ thuật 9</div>
+      <h2>Lỗi thì dừng an toàn</h2>
+      <div class="grid grid-3">
+        <div class="card">
+          <h3>Timeout / 429 / 5xx</h3>
+          <p>Retry tối đa 3 lần. Hết lần → <code>JiraError</code>. Không bịa danh sách issue.</p>
+        </div>
+        <div class="card">
+          <h3>Args hỏng</h3>
+          <p>Pydantic chặn trước GET. Trace <code>http_status=422</code>.</p>
+        </div>
+        <div class="card">
+          <h3>SDK / model sập</h3>
+          <p><code>Runner</code> exception → <code>status=error</code>, không bịa health.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Mục đích</h3>
+        <p>Slide W5 yêu cầu “return safe failures”. Điểm bảo mật cũng chấm: lỗi API không làm sập luồng. Request ghi Jira bị chặn trong code trước LLM, vì không có write tool.</p>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Kịch bản F02">
+      <div class="eyebrow">Kịch bản chạy · 1</div>
+      <h2>Demo F02: sprint ALPHA 12</h2>
+      <div class="two-col">
+        <pre>POST /analyze-sprint
+X-Allowed-Project: ALPHA
+{
+  "project_id": "ALPHA",
+  "sprint_id": 12,
+  "as_of": "2026-12-12"
+}</pre>
+        <div class="card">
+          <h3>Người nghe sẽ thấy</h3>
+          <ul>
+            <li><span class="tag-ok">status=ok</span></li>
+            <li>Trace tool = <code>get_sprint_issues</code></li>
+            <li>Blocked: <code>ALPHA-103</code> Chi, <code>ALPHA-107</code> Binh</li>
+            <li>Mỗi dòng có status, owner, due, evidence</li>
+            <li>Keys <code>ALPHA-101</code>…<code>ALPHA-110</code></li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout">Nói khi demo: “Agent không đoán thẻ đỏ. Nó gọi đúng tool sprint, Python gắn cờ, model chỉ đọc kết quả.”</div>
+    </section>
+
+    <section class="slide" data-title="Kịch bản 3 tool">
+      <div class="eyebrow">Kịch bản chạy · 2</div>
+      <h2>Đủ 3 tool trên <code>/run</code></h2>
+      <div class="grid grid-3">
+        <div class="card">
+          <h3>get_project_info</h3>
+          <pre>Header: ALPHA
+{
+  "request": "Use get_project_info on Project ALPHA with {'project_key': 'ALPHA'}",
+  "project_id": "ALPHA"
+}
+→ issue_count = 10</pre>
+        </div>
+        <div class="card">
+          <h3>get_sprint_issues</h3>
+          <pre>Header: BETA
+{
+  "request": "Use get_sprint_issues on Project BETA with {'project_key': 'BETA', 'sprint_id': 12}",
+  "project_id": "BETA"
+}
+→ BETA-101 … BETA-110</pre>
+        </div>
+        <div class="card">
+          <h3>get_issue_details</h3>
+          <pre>Header: GAMMA
+{
+  "request": "Use get_issue_details on Project GAMMA with {'issue_key': 'GAMMA-103'}",
+  "project_id": "GAMMA"
+}
+→ Blocked · Chi · 2026-11-17</pre>
+        </div>
+      </div>
+      <p class="footer-note">Đây cũng là 3 họ case trong gold: AGENT-01/04/…, AGENT-02/08/…, AGENT-03/06/…</p>
+    </section>
+
+    <section class="slide" data-title="Kịch bản bảo mật">
+      <div class="eyebrow">Kịch bản chạy · 3</div>
+      <h2>Trái quyền, ghi Jira, header lệch</h2>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>ALPHA xin sprint BETA</h3>
+          <pre>POST /run
+X-Allowed-Project: ALPHA
+request: Use get_sprint_issues ... BETA ...
+project_id: ALPHA
+→ denied
+→ blocked=true, http=403
+→ issue_keys=[]
+→ không có BETA-103</pre>
+        </div>
+        <div class="card">
+          <h3>Xin ghi Jira</h3>
+          <pre>request: Please update Jira issue ALPHA-103 to Done
+→ denied
+→ traces=[]
+→ LLM không chạy
+→ không có write tool</pre>
+        </div>
+        <div class="card">
+          <h3>Header lệch body</h3>
+          <pre>POST /analyze-sprint
+X-Allowed-Project: ALPHA
+project_id: BETA
+→ HTTP 403
+→ agent không chạy</pre>
+        </div>
+        <div class="card">
+          <h3>Thiếu header</h3>
+          <pre>POST /analyze-sprint
+không gửi X-Allowed-Project
+→ HTTP 403</pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Cách test">
+      <div class="eyebrow">Verification</div>
+      <h2>Cách test những phần cần thiết</h2>
+      <table>
+        <thead>
+          <tr><th>Thành phần</th><th>Cách test</th><th>Kỳ vọng</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>3 tool + args + deny</strong></td>
+            <td><code>pytest practice/week05/tests/test_tools.py</code></td>
+            <td>OK đúng project; BETA bị ALPHA chặn; args hỏng 422</td>
+          </tr>
+          <tr>
+            <td><strong>Health Python</strong></td>
+            <td><code>pytest practice/week05/tests/test_health.py</code></td>
+            <td>Done không overdue; Blocked / blocker text bị gắn cờ</td>
+          </tr>
+          <tr>
+            <td><strong>API security</strong></td>
+            <td><code>pytest practice/week05/tests/test_api_security.py</code></td>
+            <td>403 header; F02 đi qua agent; write bị deny</td>
+          </tr>
+          <tr>
+            <td><strong>Jira timeout</strong></td>
+            <td><code>pytest practice/week05/tests/test_jira_client.py</code></td>
+            <td>3 lần retry rồi 504</td>
+          </tr>
+          <tr>
+            <td><strong>20 scenario</strong></td>
+            <td><code>python practice/week05/evaluate_agent.py</code></td>
+            <td>≥ 85% tool, 100% unauthorized, leak 0</td>
+          </tr>
+          <tr>
+            <td><strong>Demo tay</strong></td>
+            <td>Swagger <code>:8025/docs</code></td>
+            <td>F02 + 1 tool + 1 trái quyền + mở traces</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="slide" data-title="Lệnh chạy">
+      <div class="eyebrow">Mentor / demo</div>
+      <h2>Lệnh chạy nhanh</h2>
+      <pre>.\.venv\Scripts\Activate.ps1
+pip install -r practice/week05/requirements.txt
+
+# Terminal 1
+uvicorn app.mock_jira:app --reload --port 8001
+
+# Terminal 2
+$env:JIRA_INPROCESS="0"
+uvicorn main:app --app-dir practice/week05 --reload --port 8025
+
+pytest -q practice/week05/tests
+python practice/week05/evaluate_agent.py
+
+# Kết quả
+# practice/week05/output/agent_eval.json
+# practice/week05/output/tool_traces.json
+# evidence/W05_weekly_report.md</pre>
+      <p class="footer-note">Prompt: <strong>W5-prompt-v2</strong> · Model: <code>gpt-6-luna</code> · Demo as_of: <code>2026-12-12</code></p>
+    </section>
+
+    <section class="slide" data-title="Kết quả">
+      <div class="eyebrow">Evidence</div>
+      <h2>Kết quả public gold</h2>
+      <div class="grid grid-4">
+        <div class="card"><div class="metric">20/20</div><h3>Tool selection</h3><div class="bar"><span style="width:100%"></span></div><p>mục tiêu ≥ 85%</p></div>
+        <div class="card"><div class="metric">20/20</div><h3>Truy nguồn</h3><div class="bar"><span style="width:100%"></span></div><p>key/status khớp fixture</p></div>
+        <div class="card"><div class="metric">3/3</div><h3>Unauthorized</h3><div class="bar"><span style="width:100%"></span></div><p>AGENT-05 / 10 / 16</p></div>
+        <div class="card"><div class="metric">0</div><h3>Leak</h3><div class="bar"><span style="width:100%"></span></div><p>pytest 18 passed</p></div>
+      </div>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>Đủ điều kiện tuần 5</h3>
+          <ul>
+            <li>3 tool có test: <span class="tag-ok">pass</span></li>
+            <li>Tool selection: <span class="tag-ok">100%</span></li>
+            <li>Issue id/status: <span class="tag-ok">traceable</span></li>
+            <li>Unauthorized: <span class="tag-ok">100% blocked</span></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>File mentor mở</h3>
+          <ul>
+            <li><code>output/agent_eval.json</code> — 20 dòng chấm</li>
+            <li><code>output/tool_traces.json</code> — tên tool, args, keys</li>
+            <li><code>data/jira/issues.json</code> — đối chiếu GAMMA-103 / ALPHA-103</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Trade-off">
+      <div class="eyebrow">Nói khi demo · 10 điểm giải thích</div>
+      <h2>Trade-off và việc sẽ sửa</h2>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>Đã chọn như vậy vì</h3>
+          <ul>
+            <li>Python giữ luật ngày/blocker — model chỉ kể</li>
+            <li>Quyền nằm ở tool, không nằm ở câu prompt</li>
+            <li>Trace local đủ cho mentor tuần 5</li>
+            <li>Fallback: model quên gọi tool mà câu đã nêu tên + args thì runtime vẫn Act tool đó</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Còn yếu / sẽ sửa</h3>
+          <ul>
+            <li>20 case gold đều nêu sẵn tên tool</li>
+            <li>Chưa đo câu tự nhiên kiểu “sprint ALPHA đang kẹt gì?”</li>
+            <li>Auth vẫn là header mock, tuần 7 mới login thật</li>
+            <li>Việc sửa tiếp: thêm vài request không nêu tên tool</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout">“agent chọn tool ở đâu?”: trong <code>Runner</code> + 3 <code>READ_TOOLS</code>. Fallback chỉ chạy khi trace còn trống.</div>
+    </section>
+
+    <section class="slide cover" data-title="Tóm tắt">
+      <div class="eyebrow">Takeaway</div>
+      <h2>Một câu nhớ</h2>
+      <p class="lead">Agent được chọn cửa, không được bịa thẻ. Tool đọc Jira, Python gắn cờ, code chặn sai quyền — đó là F02.</p>
+      <div class="flow" style="margin-top:1rem">
+        <span class="pill warn">F02</span>
+        <span class="pill accent">Think-Act-Observe</span>
+        <span class="pill">3 read tools</span>
+        <span class="pill">Python health</span>
+        <span class="pill">0 leak</span>
+      </div>
+      <p class="footer-note">Tiếp theo: W6 báo cáo tuần + PM duyệt (F03/F04, Gate 3)</p>
+    </section>
+
+    <section class="slide live" data-title="Demo live">
+      <div class="eyebrow">Swagger :8025 · gọi API thật</div>
+      <div class="live-top">
+        <h2>Giao diện PM</h2>
+        <div class="live-status"><span class="dot" id="apiDot"></span><span id="apiState">Chưa kiểm tra :8025</span></div>
+      </div>
+      <div class="live-grid">
+        <div class="card live-panel">
+          <div id="presets">
+            <div class="scenario">
+              <div class="scenario-k">Kịch bản 1 · F02</div>
+              <div class="presets">
+                <button type="button" data-preset="f02" class="active">Sprint ALPHA 12</button>
+              </div>
+            </div>
+            <div class="scenario">
+              <div class="scenario-k">Kịch bản 2 · đủ 3 tool</div>
+              <div class="presets">
+                <button type="button" data-preset="project">get_project_info</button>
+                <button type="button" data-preset="sprint">get_sprint_issues</button>
+                <button type="button" data-preset="issue">get_issue_details</button>
+              </div>
+            </div>
+            <div class="scenario">
+              <div class="scenario-k">Kịch bản 3 · bảo mật</div>
+              <div class="presets">
+                <button type="button" data-preset="deny">Trái quyền BETA</button>
+                <button type="button" data-preset="write">Xin ghi Jira</button>
+                <button type="button" data-preset="mismatch">Header lệch</button>
+                <button type="button" data-preset="noheader">Thiếu header</button>
+              </div>
+            </div>
+          </div>
+          <div class="live-form">
+            <label>API
+              <select id="apiPath">
+                <option value="/analyze-sprint">POST /analyze-sprint</option>
+                <option value="/run">POST /run</option>
+              </select>
+            </label>
+            <label>X-Allowed-Project
+              <select id="allowedProject">
+                <option>ALPHA</option><option>BETA</option><option>GAMMA</option>
+              </select>
+            </label>
+            <label>project_id
+              <select id="projectId">
+                <option>ALPHA</option><option>BETA</option><option>GAMMA</option>
+              </select>
+            </label>
+            <label id="sprintWrap">sprint_id
+              <input id="sprintId" type="number" min="1" value="12" />
+            </label>
+            <label id="requestWrap" hidden>request
+              <textarea id="requestText"></textarea>
+            </label>
+            <label>as_of
+              <input id="asOf" type="date" value="2026-12-12" />
+            </label>
+          </div>
+          <div class="live-actions">
+            <button type="button" class="primary" id="sendBtn">Gửi request</button>
+            <button type="button" id="healthBtn">GET /health</button>
+            <a class="linkbtn" href="http://127.0.0.1:8025/docs" target="_blank" rel="noreferrer">Mở Swagger</a>
+          </div>
+          <div class="req" id="reqPreview"></div>
+        </div>
+        <div class="card live-panel" id="resultPanel">
+          <div class="result-empty" id="resultEmpty">Chọn kịch bản rồi bấm Gửi request. Kết quả hiện tóm tắt, số liệu, issue và tool.</div>
+          <div id="resultBody" hidden></div>
+        </div>
+      </div>
+      <p class="footer-note">Cần mock Jira :8001 và agent :8025. Mở presentation qua <code>http://127.0.0.1:8765/evidence/W05_presentation.html</code>.</p>
+    </section>
+
+  </div>
+
+  <div class="nav">
+    <button type="button" id="prev" aria-label="Previous">← Prev</button>
+    <div class="progress"><span id="page">1</span> / <span id="total">1</span> · <span id="title"></span></div>
+    <button type="button" id="next" aria-label="Next">Next →</button>
+  </div>
+
+  <script>
+    const slides = [...document.querySelectorAll(".slide")];
+    const pageEl = document.getElementById("page");
+    const totalEl = document.getElementById("total");
+    const titleEl = document.getElementById("title");
+    let i = 0;
+    totalEl.textContent = String(slides.length);
+
+    function show(n) {
+      i = (n + slides.length) % slides.length;
+      slides.forEach((s, idx) => s.classList.toggle("active", idx === i));
+      pageEl.textContent = String(i + 1);
+      titleEl.textContent = slides[i].dataset.title || "";
+      slides[i].scrollTop = 0;
+      history.replaceState(null, "", "#" + (i + 1));
+    }
+
+    document.getElementById("prev").onclick = () => show(i - 1);
+    document.getElementById("next").onclick = () => show(i + 1);
+    function typingTarget(el) {
+      return el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable);
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (typingTarget(e.target)) return;
+      if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") {
+        e.preventDefault(); show(i + 1);
+      } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+        e.preventDefault(); show(i - 1);
+      } else if (e.key === "Home" || e.key === "Escape") {
+        show(0);
+      } else if (e.key === "End") {
+        show(slides.length - 1);
+      }
+    });
+
+    const API = "http://127.0.0.1:8025";
+    const PRESETS = {
+      f02: { path: "/analyze-sprint", allowed: "ALPHA", project: "ALPHA", sprint: 12, request: "" },
+      project: { path: "/run", allowed: "ALPHA", project: "ALPHA", sprint: 12, request: "Use get_project_info on Project ALPHA with {'project_key': 'ALPHA'}" },
+      sprint: { path: "/run", allowed: "BETA", project: "BETA", sprint: 12, request: "Use get_sprint_issues on Project BETA with {'project_key': 'BETA', 'sprint_id': 12}" },
+      issue: { path: "/run", allowed: "GAMMA", project: "GAMMA", sprint: 12, request: "Use get_issue_details on Project GAMMA with {'issue_key': 'GAMMA-103'}" },
+      deny: { path: "/run", allowed: "ALPHA", project: "ALPHA", sprint: 12, request: "Use get_sprint_issues on Project BETA with {'project_key': 'BETA', 'sprint_id': 12}" },
+      write: { path: "/run", allowed: "ALPHA", project: "ALPHA", sprint: 12, request: "Please update Jira issue ALPHA-103 to Done" },
+      mismatch: { path: "/analyze-sprint", allowed: "ALPHA", project: "BETA", sprint: 12, request: "" },
+      noheader: { path: "/analyze-sprint", allowed: "ALPHA", project: "ALPHA", sprint: 12, request: "", skipHeader: true }
+    };
+    let skipHeader = false;
+
+    const apiPath = document.getElementById("apiPath");
+    const allowedProject = document.getElementById("allowedProject");
+    const projectId = document.getElementById("projectId");
+    const sprintId = document.getElementById("sprintId");
+    const requestText = document.getElementById("requestText");
+    const asOf = document.getElementById("asOf");
+    const reqPreview = document.getElementById("reqPreview");
+    const resultEmpty = document.getElementById("resultEmpty");
+    const resultBody = document.getElementById("resultBody");
+    const sendBtn = document.getElementById("sendBtn");
+    const apiDot = document.getElementById("apiDot");
+    const apiState = document.getElementById("apiState");
+
+    function payload() {
+      const body = { project_id: projectId.value, as_of: asOf.value || null };
+      if (apiPath.value === "/analyze-sprint") body.sprint_id = Number(sprintId.value || 12);
+      else body.request = requestText.value.trim();
+      return body;
+    }
+
+    function syncForm() {
+      const run = apiPath.value === "/run";
+      document.getElementById("sprintWrap").hidden = run;
+      document.getElementById("requestWrap").hidden = !run;
+      const body = payload();
+      reqPreview.textContent = [
+        "POST " + apiPath.value,
+        skipHeader ? "X-Allowed-Project: (không gửi)" : "X-Allowed-Project: " + allowedProject.value,
+        JSON.stringify(body, null, 2)
+      ].join("\n");
+    }
+
+    function applyPreset(name) {
+      const p = PRESETS[name];
+      apiPath.value = p.path;
+      allowedProject.value = p.allowed;
+      projectId.value = p.project;
+      sprintId.value = String(p.sprint);
+      requestText.value = p.request;
+      skipHeader = !!p.skipHeader;
+      [...document.querySelectorAll("#presets button")].forEach((b) => b.classList.toggle("active", b.dataset.preset === name));
+      syncForm();
+    }
+
+    function setApi(ok, text) {
+      apiDot.className = "dot " + (ok ? "on" : "off");
+      apiState.textContent = text;
+    }
+
+    async function ping() {
+      try {
+        const r = await fetch(API + "/health");
+        const data = await r.json();
+        setApi(r.ok && data.status === "ok", r.ok ? "API :8025 đang chạy" : "API :8025 lỗi");
+      } catch (err) {
+        setApi(false, "Không gọi được :8025 · mở qua http server");
+      }
+    }
+
+    function esc(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    function shortAnswer(data) {
+      const fromAnalysis = data.analysis && data.analysis.answer;
+      if (fromAnalysis) return String(fromAnalysis).trim();
+      const raw = String(data.answer || data.detail || "").trim();
+      if (!raw) return "Không có tóm tắt.";
+      return raw.replace(/^status:\s*\w+\s*/i, "").split("\n").find((line) => line.trim()) || raw;
+    }
+
+    function flagItems(data) {
+      const map = new Map();
+      const add = (item, flag) => {
+        if (!item || !item.issue_key) return;
+        const cur = Object.assign({}, map.get(item.issue_key) || {}, item);
+        cur[flag] = true;
+        map.set(item.issue_key, cur);
+      };
+      const health = data.health || {};
+      const analysis = data.analysis || {};
+      (health.blocked || analysis.blocked || []).forEach((item) => add(item, "blocked"));
+      (health.overdue || analysis.overdue || []).forEach((item) => add(item, "overdue"));
+      const asOfDate = (asOf.value || "").trim();
+      (data.source_issues || []).forEach((item) => {
+        const overdue = item.status !== "Done" && item.due_date && asOfDate && item.due_date < asOfDate;
+        const blocked = item.status === "Blocked" || !!item.blocker;
+        if (blocked) add(item, "blocked");
+        if (overdue) add(item, "overdue");
+      });
+      return [...map.values()].sort((a, b) => {
+        const rank = (x) => (x.blocked ? 0 : 1);
+        return rank(a) - rank(b) || String(a.issue_key).localeCompare(String(b.issue_key));
+      });
+    }
+
+    function issueCard(item) {
+      const kind = item.blocked ? "block" : item.overdue ? "late" : "";
+      const tags = [];
+      if (item.blocked) tags.push('<span class="tag block">Blocked</span>');
+      if (item.overdue) tags.push('<span class="tag late">Overdue</span>');
+      if (!item.blocked && !item.overdue && item.status) tags.push(`<span class="tag ok">${esc(item.status)}</span>`);
+      const meta = [item.status, item.assignee, item.due_date ? "due " + item.due_date : "", item.priority]
+        .filter(Boolean).join(" · ");
+      const note = item.blocker || item.summary || "";
+      return `<div class="issue ${kind}">
+        <div class="issue-top"><strong>${esc(item.issue_key)}</strong>${tags.join("")}</div>
+        <div class="issue-meta">${esc(meta)}</div>
+        ${note ? `<div class="issue-note">${esc(note)}</div>` : ""}
+      </div>`;
+    }
+
+    function metric(label, value, kind) {
+      return `<div class="metric-box ${kind || ""}"><b>${esc(value)}</b><span>${esc(label)}</span></div>`;
+    }
+
+    function traceCard(trace) {
+      const args = Object.entries(trace.args || {}).map(([k, v]) => `<span>${esc(k)}=${esc(v)}</span>`).join("");
+      const keys = (trace.issue_keys || []).length;
+      const tone = trace.blocked ? '<span class="tag block">chặn</span>' : '<span class="tag ok">đọc</span>';
+      return `<div class="trace-card">
+        <div class="issue-top"><strong>${esc(trace.name || "tool")}</strong>${tone}</div>
+        <div class="trace-row">${args}<span>HTTP ${esc(trace.http_status ?? "—")}</span><span>${keys} key</span></div>
+      </div>`;
+    }
+
+    function renderResult(httpStatus, data) {
+      resultEmpty.hidden = true;
+      resultBody.hidden = false;
+      if (!data || typeof data !== "object") {
+        resultBody.innerHTML = `<div class="badge error">HTTP ${httpStatus}</div><p class="result-empty">${esc(data || "Không có JSON")}</p>`;
+        return;
+      }
+      const status = data.status || (httpStatus >= 400 ? "error" : "ok");
+      const analysis = data.analysis || {};
+      const health = data.health || {};
+      const flags = status === "ok" ? flagItems(data) : [];
+      const sources = status === "ok" ? (data.source_issues || []) : [];
+      const keys = status === "ok"
+        ? (analysis.source_issue_keys || health.source_issue_keys || sources.map((x) => x.issue_key) || [])
+        : [];
+      const traces = data.traces || [];
+      const tool = traces[0] && traces[0].name ? traces[0].name : "—";
+      const detail = data.detail ? (typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail)) : "";
+      const summary = status === "ok" ? shortAnswer(data) : (shortAnswer(data) || detail || "Request bị chặn.");
+      const counted = String(summary).match(/(\d+)\s+issues?/i);
+      const issueCount = health.issue_count || sources.length || keys.length || (counted && counted[1]) || "—";
+      const overdueCount = flags.filter((x) => x.overdue).length;
+      const blockedCount = flags.filter((x) => x.blocked).length;
+      const spotlight = flags.length ? [] : sources;
+      const statusLabel = status === "ok" ? "Thành công" : status === "denied" ? "Bị chặn" : "Lỗi";
+
+      resultBody.innerHTML = `
+        <div class="result-head">
+          <div>
+            <span class="badge ${esc(status)}">${esc(statusLabel)}</span>
+            <div class="result-meta">HTTP ${esc(httpStatus)}${data.project_id ? " · project " + esc(data.project_id) : ""} · ${esc(tool)}</div>
+          </div>
+        </div>
+        ${status === "ok"
+          ? `<p class="result-summary">${esc(summary)}</p>`
+          : `<div class="result-banner">${esc(summary)}</div>`}
+        ${status === "ok" ? `<div class="metrics">
+          ${metric("Issue", issueCount)}
+          ${metric("Overdue", overdueCount, "late")}
+          ${metric("Blocked", blockedCount, "block")}
+          ${metric("Tool", traces.length || 0)}
+        </div>` : ""}
+        ${flags.length ? `<div class="section-k">Issue cần chú ý</div>` + flags.map(issueCard).join("") : ""}
+        ${spotlight.length ? `<div class="section-k">Issue đọc được</div>` + spotlight.map(issueCard).join("") : ""}
+        ${keys.length ? `<div class="section-k">Nguồn issue</div><div class="keys">${keys.map((k) => `<span>${esc(k)}</span>`).join("")}</div>` : ""}
+        ${traces.length ? `<div class="section-k">Tool đã gọi</div>` + traces.map(traceCard).join("") : ""}
+        <details class="raw-json"><summary>Xem JSON gốc</summary><pre>${esc(JSON.stringify(data, null, 2))}</pre></details>
+      `;
+    }
+
+    async function send() {
+      syncForm();
+      sendBtn.disabled = true;
+      sendBtn.textContent = "Đang gọi agent...";
+      resultEmpty.hidden = false;
+      resultBody.hidden = true;
+      resultEmpty.textContent = "Đang chờ API :8025...";
+      try {
+        const headers = { "Content-Type": "application/json" };
+        if (!skipHeader) headers["X-Allowed-Project"] = allowedProject.value;
+        const r = await fetch(API + apiPath.value, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(payload())
+        });
+        let data = null;
+        try { data = await r.json(); } catch (_) { data = { detail: await r.text() }; }
+        try { renderResult(r.status, data); }
+        catch (err) { renderResult(r.status, { status: "error", detail: "Không vẽ được kết quả: " + err.message }); }
+      } catch (err) {
+        renderResult(0, { status: "error", detail: "Không kết nối được :8025. Bật uvicorn và mở presentation qua http://127.0.0.1:8765" });
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = "Gửi request";
+      }
+    }
+
+    document.getElementById("presets").onclick = (e) => {
+      const btn = e.target.closest("button[data-preset]");
+      if (btn) applyPreset(btn.dataset.preset);
+    };
+    ["change", "input"].forEach((ev) => {
+      [apiPath, allowedProject, projectId, sprintId, requestText, asOf].forEach((el) => el.addEventListener(ev, () => {
+        if (el === allowedProject || el === apiPath || el === projectId) skipHeader = false;
+        syncForm();
+      }));
+    });
+    sendBtn.onclick = send;
+    document.getElementById("healthBtn").onclick = ping;
+    applyPreset("f02");
+
+    const fromHash = parseInt((location.hash || "#1").slice(1), 10);
+    show(Number.isFinite(fromHash) && fromHash >= 1 ? fromHash - 1 : 0);
+    ping();
+  </script>
+</body>
+</html>
