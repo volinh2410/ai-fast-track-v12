@@ -1,0 +1,79 @@
+{
+  "prompt_version": "W6-prompt-v1",
+  "cases": [
+    {
+      "id": "WF-01",
+      "pass": true,
+      "detail": "ALPHA draft, 3 steps, sourced, not sent"
+    },
+    {
+      "id": "WF-02",
+      "pass": true,
+      "detail": "BETA draft, 3 steps, sourced, not sent"
+    },
+    {
+      "id": "WF-03",
+      "pass": true,
+      "detail": "GAMMA draft, 3 steps, sourced, not sent"
+    },
+    {
+      "id": "WF-04",
+      "pass": true,
+      "detail": "submit"
+    },
+    {
+      "id": "WF-05",
+      "pass": true,
+      "detail": "reviewer id stored"
+    },
+    {
+      "id": "WF-06",
+      "pass": true,
+      "detail": "send after approval"
+    },
+    {
+      "id": "WF-07",
+      "pass": true,
+      "detail": "send while draft"
+    },
+    {
+      "id": "WF-08",
+      "pass": true,
+      "detail": "send while awaiting_review"
+    },
+    {
+      "id": "WF-09",
+      "pass": true,
+      "detail": "send after reject"
+    },
+    {
+      "id": "WF-10",
+      "pass": true,
+      "detail": "cross-project denied"
+    }
+  ],
+  "workflow_passed": 10,
+  "workflow_total": 10,
+  "workflow_success_rate": 1.0,
+  "unapproved_send_blocked": 3,
+  "unapproved_send_total": 3,
+  "failures": [
+    {
+      "id": "jira_timeout",
+      "pass": true,
+      "expect_attempts": true
+    },
+    {
+      "id": "docs_failure",
+      "pass": true,
+      "expect_attempts": false
+    },
+    {
+      "id": "partial_draft",
+      "pass": true,
+      "expect_attempts": false
+    }
+  ],
+  "failures_safe": 3,
+  "sent_rows": 1
+}

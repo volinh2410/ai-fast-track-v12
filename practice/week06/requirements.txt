@@ -1,0 +1,8 @@
+# Week 6. Khong can pgvector. LLM la tuy chon (W6_USE_LLM=1).
+fastapi>=0.110,<1
+uvicorn>=0.30,<1
+httpx>=0.27,<1
+pytest>=8,<10
+pydantic>=2,<3
+openai>=1.90,<3
+python-dotenv>=1,<2
