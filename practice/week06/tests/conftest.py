@@ -1,4 +1,4 @@
-"""Dua practice/week06 vao sys.path; moi test co SQLite rieng."""
+"""Dua practice/week06 vao sys.path; moi test dung Postgres va xoa bang w6."""
 
 from __future__ import annotations
 
@@ -24,10 +24,12 @@ from store import Store
 
 
 @pytest.fixture
-def db(tmp_path, monkeypatch):
-    store = Store(tmp_path / "reports.db")
+def db(monkeypatch):
+    store = Store()
+    store.reset()
     monkeypatch.setattr(main, "store", store)
-    return store
+    yield store
+    store.reset()
 
 
 @pytest.fixture

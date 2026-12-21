@@ -23,7 +23,14 @@ OPENAI_BASE_URL = (os.getenv("OPENAI_BASE_URL") or "https://api.openai.com/v1").
 MOCK_JIRA_URL = (os.getenv("MOCK_JIRA_URL") or "http://127.0.0.1:8001").rstrip("/")
 MOCK_JIRA_TIMEOUT = float(os.getenv("MOCK_JIRA_TIMEOUT") or "8")
 JIRA_RETRIES = int(os.getenv("W6_JIRA_RETRIES") or os.getenv("MOCK_JIRA_RETRIES") or "3")
-DB_PATH = Path(os.getenv("W6_DB_PATH") or (OUTPUT_DIR / "reports.db"))
+DATABASE_URL = (
+    os.getenv("DATABASE_URL")
+    or "postgresql://training:training@127.0.0.1:5433/aibootcamp"
+).strip()
+
+# Tool tuan 5 mac dinh goi :8001. Demo tuan 6 dung mock trong process neu chua set.
+if not (os.getenv("JIRA_INPROCESS") or "").strip():
+    os.environ["JIRA_INPROCESS"] = "1"
 
 PROMPT_VERSION = (os.getenv("W6_PROMPT_VERSION") or "W6-prompt-v1").strip()
 PROJECTS = ("ALPHA", "BETA", "GAMMA")

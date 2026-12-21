@@ -91,12 +91,20 @@ def run_workflow(
     if any(d.project_id != project_id for d in docs):
         steps.append(StepTrace(name="fetch_docs", ok=False, detail="cross-project doc in result", source_ids=doc_ids))
         return _result("failed", project_id, "stopped: docs left the allowed project", steps)
-    steps.append(StepTrace(name="fetch_docs", ok=True, detail=f"{len(docs)} docs", source_ids=doc_ids))
+    steps.append(
+        StepTrace(
+            name="fetch_docs",
+            ok=True,
+            detail=f"rag {len(docs)} chunks",
+            source_ids=doc_ids,
+        )
+    )
 
     try:
-        issues, attempts = fetch_sprint_issues(
+        issues, attempts, health, _traces = fetch_sprint_issues(
             project_id,
             sprint_id,
+            as_of,
             inject_timeout=inject == "jira_timeout",
         )
     except JiraError as exc:
@@ -115,7 +123,7 @@ def run_workflow(
         StepTrace(
             name="fetch_sprint",
             ok=True,
-            detail=f"{len(issues)} issues",
+            detail=f"get_sprint_issues {len(issues)} issues",
             source_ids=issue_keys,
             attempts=attempts,
         )
@@ -126,7 +134,7 @@ def run_workflow(
         return _result("failed", project_id, "stopped: draft incomplete", steps)
 
     try:
-        body = build_report(project_id, sprint_id, as_of, docs, issues)
+        body = build_report(project_id, sprint_id, as_of, docs, issues, health=health)
     except Exception as exc:
         steps.append(StepTrace(name="draft_report", ok=False, detail=str(exc)))
         return _result("failed", project_id, "stopped: draft failed", steps)

@@ -49,10 +49,11 @@ def test_three_projects_draft_with_sources(client):
 
 def test_docs_stay_inside_project():
     hits = load_project_docs("ALPHA")
-    assert len(hits) == 5
+    assert hits
     assert {hit.project_id for hit in hits} == {"ALPHA"}
-    assert "PM-03" in {hit.doc_id for hit in hits}
+    assert all(hit.passage for hit in hits)
     assert "PM-01" not in {hit.doc_id for hit in hits}
+    assert "PM-02" not in {hit.doc_id for hit in hits}
 
 
 def test_conflict_cites_both_and_does_not_pick_a_date():

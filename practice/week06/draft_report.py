@@ -15,6 +15,10 @@ def _prefer(docs: list[DocHit]) -> DocHit:
     return docs[0]
 
 
+def _with_line(docs: list[DocHit], getter) -> list[DocHit]:
+    return [doc for doc in docs if getter(doc)]
+
+
 def _conflicts(docs: list[DocHit]) -> list[ConflictNote]:
     notes: list[ConflictNote] = []
     fields = (
@@ -24,7 +28,7 @@ def _conflicts(docs: list[DocHit]) -> list[ConflictNote]:
     )
     for field, label, getter in fields:
         groups: dict[str, list[DocHit]] = {}
-        for doc in docs:
+        for doc in _with_line(docs, getter):
             groups.setdefault(getter(doc), []).append(doc)
         if len(groups) < 2:
             continue
@@ -46,7 +50,10 @@ def _conflicts(docs: list[DocHit]) -> list[ConflictNote]:
 def _milestone(docs: list[DocHit], conflicts: list[ConflictNote], field: str, label: str, line) -> SourcedFact | None:
     if any(c.field == field for c in conflicts):
         return None
-    doc = _prefer(docs)
+    candidates = _with_line(docs, line)
+    if not candidates:
+        return None
+    doc = _prefer(candidates)
     return SourcedFact(
         text=f"{label}: {line(doc)} Nguon {doc.doc_id}.",
         source_ids=[doc.doc_id],
@@ -60,8 +67,16 @@ def build_report(
     as_of: date,
     docs: list[DocHit],
     issues: list[IssueRecord],
+    health: dict | None = None,
 ) -> ReportBody:
-    health = analyze_sprint(issues, project_id, sprint_id, as_of)
+    computed = analyze_sprint(issues, project_id, sprint_id, as_of)
+    if health:
+        blocked_keys = [row["issue_key"] for row in health.get("blocked") or []]
+        overdue_keys = [row["issue_key"] for row in health.get("overdue") or []]
+    else:
+        blocked_keys = list(computed.blocked_keys)
+        overdue_keys = list(computed.overdue_keys)
+    health = computed
     by_key = {i.issue_key: i for i in issues}
     conflicts = _conflicts(docs)
     progress: list[SourcedFact] = []
@@ -70,7 +85,7 @@ def build_report(
             SourcedFact(
                 text=(
                     f"Sprint {sprint_id} cua {project_id}: {len(health.done_keys)}/{health.issue_count} "
-                    f"issue Done, {len(health.blocked_keys)} blocker, {len(health.overdue_keys)} overdue "
+                    f"issue Done, {len(blocked_keys)} blocker, {len(overdue_keys)} overdue "
                     f"tinh den {as_of.isoformat()}."
                 ),
                 source_ids=list(health.source_issue_keys),
@@ -102,11 +117,13 @@ def build_report(
             source_ids=[key],
             passage=issue_passage(by_key[key], as_of),
         )
-        for key in health.blocked_keys
+        for key in blocked_keys
+        if key in by_key
     ]
     risks: list[SourcedFact] = []
-    if not any(c.field == "risk" for c in conflicts):
-        doc = _prefer(docs)
+    risk_docs = _with_line(docs, lambda d: d.risk_line)
+    if risk_docs and not any(c.field == "risk" for c in conflicts):
+        doc = _prefer(risk_docs)
         risks.append(
             SourcedFact(
                 text=f"Risk da ghi trong tai lieu: {doc.risk_line}",
@@ -114,10 +131,10 @@ def build_report(
                 passage=doc.risk_line,
             )
         )
-    for key in health.overdue_keys:
-        issue = by_key[key]
-        if key in health.blocked_keys:
+    for key in overdue_keys:
+        if key in blocked_keys or key not in by_key:
             continue
+        issue = by_key[key]
         risks.append(
             SourcedFact(
                 text=f"Overdue {key} due {issue.due_date}, status {issue.status}, assignee {issue.assignee}.",
@@ -147,6 +164,20 @@ def build_report(
     ]
     if not issues:
         uncertain.append(UncertainFact(text="Sprint khong tra issue.", reason="Tool sprint tra rong."))
+    if not risk_docs:
+        uncertain.append(
+            UncertainFact(
+                text="Chua thay dong delivery risk trong chunk RAG.",
+                reason="Retrieval khong tra passage risk.",
+            )
+        )
+    if docs and not any(doc.uat_line for doc in docs):
+        uncertain.append(
+            UncertainFact(
+                text="Chua thay ngay UAT trong chunk RAG.",
+                reason="Retrieval khong tra passage UAT.",
+            )
+        )
     narrative = " ".join(fact.text for fact in progress[:1] + blockers[:2] + risks[:1])
     return ReportBody(
         progress=progress,

@@ -1,14 +1,17 @@
-"""Buoc 1: lay tai lieu dung project. Khong tra doc cua project khac."""
+"""Buoc 1: retrieval tuan 4 tren pgvector. Chi giu chunk dung project."""
 
 from __future__ import annotations
 
 import json
-import re
 
-from config import DOCS_MANIFEST, ROOT
+import w4_bridge
+from config import DOCS_MANIFEST
 from schemas import DocHit
 
-_PROJECT_LINE = re.compile(r"^Project ID:\s*(\w+)\s*$", re.MULTILINE)
+REPORT_QUERY = (
+    "weekly status delivery risk UAT sign-off date planned release sprint goals"
+)
+TOP_K = 5
 
 
 class DocsError(Exception):
@@ -21,36 +24,42 @@ def _line_starting(text: str, prefix: str) -> str:
     for line in text.splitlines():
         if line.startswith(prefix):
             return line.strip()
-    raise DocsError(f"thieu dong '{prefix}'")
+    return ""
+
+
+def _categories() -> dict[str, str]:
+    rows = json.loads(DOCS_MANIFEST.read_text(encoding="utf-8"))
+    return {row["doc_id"]: row["category"] for row in rows}
 
 
 def load_project_docs(project_id: str) -> list[DocHit]:
-    manifest = json.loads(DOCS_MANIFEST.read_text(encoding="utf-8"))
-    hits: list[DocHit] = []
-    for row in manifest:
-        if row.get("project_id") != project_id:
+    try:
+        hits, _trace = w4_bridge.retrieve_with_trace(REPORT_QUERY, project_id, top_k=TOP_K)
+    except Exception as exc:
+        raise DocsError(f"retrieval failed: {exc}") from exc
+
+    categories = _categories()
+    docs: list[DocHit] = []
+    seen: set[str] = set()
+    for hit in hits:
+        if hit.project_id != project_id:
+            raise DocsError(f"cross-project chunk {hit.doc_id}")
+        if hit.doc_id in seen:
             continue
-        path = ROOT / row["path"]
-        text = path.read_text(encoding="utf-8")
-        found = _PROJECT_LINE.search(text)
-        if found is None or found.group(1).upper() != project_id:
-            continue
-        uat = _line_starting(text, "UAT sign-off date:")
-        release = _line_starting(text, "Planned release:")
-        risk = _line_starting(text, "The main delivery risk is")
-        passage = "\n".join([uat, release, risk])
-        hits.append(
+        seen.add(hit.doc_id)
+        content = hit.content or ""
+        docs.append(
             DocHit(
-                doc_id=row["doc_id"],
-                project_id=project_id,
-                title=row["title"],
-                category=row["category"],
-                passage=passage,
-                uat_line=uat,
-                release_line=release,
-                risk_line=risk,
+                doc_id=hit.doc_id,
+                project_id=hit.project_id,
+                title=hit.title or hit.doc_id,
+                category=categories.get(hit.doc_id, ""),
+                passage=content,
+                uat_line=_line_starting(content, "UAT sign-off date:"),
+                release_line=_line_starting(content, "Planned release:"),
+                risk_line=_line_starting(content, "The main delivery risk is"),
             )
         )
-    if not hits:
-        raise DocsError(f"khong co tai lieu cho {project_id}")
-    return hits
+    if not docs:
+        raise DocsError(f"retrieval khong tra chunk cho {project_id}")
+    return docs

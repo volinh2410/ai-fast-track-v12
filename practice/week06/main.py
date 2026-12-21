@@ -21,7 +21,7 @@ from approval import (
     submit_report,
     update_report,
 )
-from config import DB_PATH
+from config import DATABASE_URL
 from schemas import (
     AuditEntry,
     CreateReportRequest,
@@ -39,7 +39,7 @@ from store import Store
 from workflow import run_workflow
 
 app = FastAPI(title="Week 6 Weekly Report", version="0.1.0")
-store = Store(DB_PATH)
+store = Store(DATABASE_URL)
 
 
 def require_header(x_allowed_project: Optional[str]) -> str:

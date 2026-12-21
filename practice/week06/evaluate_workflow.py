@@ -169,10 +169,8 @@ def run(client) -> dict:
 
 def main_eval() -> int:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    db_path = OUTPUT_DIR / "eval.db"
-    if db_path.exists():
-        db_path.unlink()
-    main.store = Store(db_path)
+    main.store = Store()
+    main.store.reset()
     report = run(TestClient(main.app))
     out = OUTPUT_DIR / "workflow_eval.json"
     out.write_text(json.dumps(report, indent=2), encoding="utf-8")
