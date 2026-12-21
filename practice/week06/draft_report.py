@@ -41,7 +41,7 @@ def _conflicts(docs: list[DocHit]) -> list[ConflictNote]:
                 field=field,
                 doc_ids=doc_ids,
                 passages=passages,
-                summary=f"Tai lieu lech nhau ve {label}. Cite ca hai nhom, khong chon mot ngay.",
+                summary=f"Tài liệu lệch nhau về {label}. Cite cả hai nhóm, không chọn một ngày.",
             )
         )
     return notes
@@ -54,8 +54,10 @@ def _milestone(docs: list[DocHit], conflicts: list[ConflictNote], field: str, la
     if not candidates:
         return None
     doc = _prefer(candidates)
+    value = line(doc).split(":", 1)[-1].strip().rstrip(".")
+    pretty = "Ngày UAT" if field == "uat" else "Ngày release dự kiến"
     return SourcedFact(
-        text=f"{label}: {line(doc)} Nguon {doc.doc_id}.",
+        text=f"{pretty}: {value}. Nguồn {doc.doc_id}.",
         source_ids=[doc.doc_id],
         passage=line(doc),
     )
@@ -84,9 +86,9 @@ def build_report(
         progress.append(
             SourcedFact(
                 text=(
-                    f"Sprint {sprint_id} cua {project_id}: {len(health.done_keys)}/{health.issue_count} "
-                    f"issue Done, {len(blocked_keys)} blocker, {len(overdue_keys)} overdue "
-                    f"tinh den {as_of.isoformat()}."
+                    f"Sprint {sprint_id} của {project_id}: {len(health.done_keys)}/{health.issue_count} "
+                    f"việc đã xong, {len(blocked_keys)} blocker, {len(overdue_keys)} việc quá hạn "
+                    f"tính đến {as_of.isoformat()}."
                 ),
                 source_ids=list(health.source_issue_keys),
                 passage="; ".join(f"{i.issue_key}={i.status}" for i in issues),
@@ -102,7 +104,7 @@ def build_report(
 
     completed = [
         SourcedFact(
-            text=f"Da xong {key}: {by_key[key].summary} ({by_key[key].assignee}).",
+            text=f"{key} đã xong: {by_key[key].summary}. Người làm: {by_key[key].assignee}.",
             source_ids=[key],
             passage=issue_passage(by_key[key], as_of),
         )
@@ -111,8 +113,8 @@ def build_report(
     blockers = [
         SourcedFact(
             text=(
-                f"Blocker {key}: {by_key[key].summary}; assignee {by_key[key].assignee}; "
-                f"blocker={by_key[key].blocker or by_key[key].status}."
+                f"{key} đang bị chặn: {by_key[key].summary}. "
+                f"Người làm: {by_key[key].assignee}. Lý do: {by_key[key].blocker or by_key[key].status}."
             ),
             source_ids=[key],
             passage=issue_passage(by_key[key], as_of),
@@ -126,7 +128,7 @@ def build_report(
         doc = _prefer(risk_docs)
         risks.append(
             SourcedFact(
-                text=f"Risk da ghi trong tai lieu: {doc.risk_line}",
+                text=f"Rủi ro ghi trong tài liệu: {doc.risk_line}",
                 source_ids=[doc.doc_id],
                 passage=doc.risk_line,
             )
@@ -137,7 +139,7 @@ def build_report(
         issue = by_key[key]
         risks.append(
             SourcedFact(
-                text=f"Overdue {key} due {issue.due_date}, status {issue.status}, assignee {issue.assignee}.",
+                text=f"{key} quá hạn từ {issue.due_date}. Trạng thái: {issue.status}. Người làm: {issue.assignee}.",
                 source_ids=[key],
                 passage=issue_passage(issue, as_of),
             )
@@ -147,10 +149,10 @@ def build_report(
     for issue in issues:
         if issue.status == "Done":
             continue
-        flag = "overdue" if is_overdue(issue, as_of) else "open"
+        flag = "quá hạn" if is_overdue(issue, as_of) else "đang mở"
         next_actions.append(
             SourcedFact(
-                text=f"Tiep theo ({flag}) {issue.issue_key}: {issue.summary} — {issue.assignee}.",
+                text=f"{issue.issue_key}: {issue.summary}. Người làm: {issue.assignee}. Việc {flag}.",
                 source_ids=[issue.issue_key],
                 passage=issue_passage(issue, as_of),
             )
@@ -158,27 +160,32 @@ def build_report(
 
     uncertain = [
         UncertainFact(
-            text="Chua co so gio con lai hoac ngay ket thuc sprint trong Jira/tai lieu.",
-            reason="Khong co evidence cho forecast effort.",
+            text="Chưa có số giờ còn lại hoặc ngày kết thúc sprint trong Jira/tài liệu.",
+            reason="Không có evidence để dự báo effort.",
         )
     ]
     if not issues:
-        uncertain.append(UncertainFact(text="Sprint khong tra issue.", reason="Tool sprint tra rong."))
+        uncertain.append(UncertainFact(text="Sprint không trả issue.", reason="Tool sprint trả rỗng."))
     if not risk_docs:
         uncertain.append(
             UncertainFact(
-                text="Chua thay dong delivery risk trong chunk RAG.",
-                reason="Retrieval khong tra passage risk.",
+                text="Chưa thấy dòng delivery risk trong tài liệu đã lấy.",
+                reason="Retrieval không trả passage risk.",
             )
         )
     if docs and not any(doc.uat_line for doc in docs):
         uncertain.append(
             UncertainFact(
-                text="Chua thay ngay UAT trong chunk RAG.",
-                reason="Retrieval khong tra passage UAT.",
+                text="Chưa thấy ngày UAT trong tài liệu đã lấy.",
+                reason="Retrieval không trả passage UAT.",
             )
         )
-    narrative = " ".join(fact.text for fact in progress[:1] + blockers[:2] + risks[:1])
+    narrative = (
+        f"Sprint {sprint_id} của {project_id}: {len(health.done_keys)}/{health.issue_count} việc đã xong. "
+        f"Có {len(blocked_keys)} blocker và {len(overdue_keys)} việc quá hạn."
+        if issues else
+        f"Sprint {sprint_id} của {project_id} chưa có issue để lập báo cáo."
+    )
     return ReportBody(
         progress=progress,
         completed=completed,

@@ -35,7 +35,7 @@ Model không có tool send. `W6_USE_LLM=0` (mặc định): Python lập fact t�
 
 ## Chạy
 
-Postgres pgvector phải đang chạy, và tuần 4 đã ingest. Máy này map cổng **5433**.
+Postgres pgvector phải đang chạy, và tuần 4 đã ingest. Máy này map cổng **5433**. Embedding dùng `OPENAI_EMBEDDING_MODEL=text-embedding-3-small` (384-d) vì Python 3.15 không cài được `fastembed`.
 
 ```powershell
 wsl -e sh -c "docker start aibootcamp-pg"

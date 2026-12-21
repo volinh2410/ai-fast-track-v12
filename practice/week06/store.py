@@ -72,6 +72,7 @@ class Store:
             with self.conn.cursor() as cur:
                 cur.execute("SELECT COUNT(*) AS n FROM w6_reports WHERE sent = TRUE")
                 row = cur.fetchone()
+            self.conn.commit()
         return int(row["n"])
 
     def audit(
@@ -137,11 +138,23 @@ class Store:
             created_at=row["created_at"],
         )
 
+    def list_reports(self, project_id: str) -> list[StoredReport]:
+        with self._lock:
+            with self.conn.cursor() as cur:
+                cur.execute(
+                    "SELECT * FROM w6_reports WHERE project_id = %s ORDER BY created_at DESC",
+                    (project_id,),
+                )
+                rows = cur.fetchall()
+            self.conn.commit()
+        return [self._row(row) for row in rows]
+
     def get(self, report_id: str) -> StoredReport | None:
         with self._lock:
             with self.conn.cursor() as cur:
                 cur.execute("SELECT * FROM w6_reports WHERE report_id = %s", (report_id,))
                 row = cur.fetchone()
+            self.conn.commit()
         if row is None:
             return None
         return self._row(row)
@@ -154,6 +167,7 @@ class Store:
                     (report_id,),
                 )
                 rows = cur.fetchall()
+            self.conn.commit()
         return [
             AuditEntry(
                 audit_id=row["audit_id"],

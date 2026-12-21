@@ -74,6 +74,19 @@ class ConflictNote(BaseModel):
     summary: str
 
 
+class ReportSummary(BaseModel):
+    report_id: str
+    project_id: str
+    sprint_id: int
+    state: ReportState
+    reviewer_id: Optional[str] = None
+    sent: bool
+    created_at: str
+    narrative: str = ""
+    done_count: int = 0
+    blocker_count: int = 0
+
+
 class ReportBody(BaseModel):
     progress: list[SourcedFact]
     completed: list[SourcedFact]

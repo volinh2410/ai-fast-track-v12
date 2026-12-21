@@ -9,6 +9,7 @@ from __future__ import annotations
 from typing import Optional
 
 from fastapi import FastAPI, Header, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from approval import (
@@ -26,6 +27,7 @@ from schemas import (
     AuditEntry,
     CreateReportRequest,
     RejectRequest,
+    ReportSummary,
     ReportView,
     ReviseRequest,
     ReviewRequest,
@@ -39,6 +41,12 @@ from store import Store
 from workflow import run_workflow
 
 app = FastAPI(title="Week 6 Weekly Report", version="0.1.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 store = Store(DATABASE_URL)
 
 
@@ -99,6 +107,28 @@ def post_report(
     if code == 200:
         return result
     return JSONResponse(status_code=code, content=result.model_dump(mode="json"))
+
+
+def _summary(report: StoredReport) -> ReportSummary:
+    body = report.body or {}
+    return ReportSummary(
+        report_id=report.report_id,
+        project_id=report.project_id,
+        sprint_id=report.sprint_id,
+        state=report.state,
+        reviewer_id=report.reviewer_id,
+        sent=report.sent,
+        created_at=report.created_at,
+        narrative=str(body.get("narrative") or ""),
+        done_count=len(body.get("completed") or []),
+        blocker_count=len(body.get("blockers") or []),
+    )
+
+
+@app.get("/reports", response_model=list[ReportSummary])
+def list_reports(x_allowed_project: Optional[str] = Header(default=None)) -> list[ReportSummary]:
+    allowed = require_header(x_allowed_project)
+    return [_summary(report) for report in store.list_reports(allowed)]
 
 
 @app.get("/reports/{report_id}", response_model=ReportView)

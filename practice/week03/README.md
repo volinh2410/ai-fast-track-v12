@@ -37,7 +37,7 @@ DATABASE_URL=postgresql://training:training@127.0.0.1:5433/aibootcamp
 
 ## Embedding
 
-Project OpenAI hiện chỉ có `gpt-6-luna` / `gpt-5.6-luna` — **không** gọi được `text-embedding-*`. Code ưu tiên `OPENAI_EMBEDDING_MODEL` nếu có quyền; không thì dùng local:
+Máy này dùng Python 3.15 nên **không cài được** `fastembed` / `onnxruntime`. Dùng OpenAI `text-embedding-3-small` với `dimensions=384` để khớp `schema.sql`. Nếu máy có Python 3.11–3.13, có thể để trống `OPENAI_EMBEDDING_MODEL` và dùng local:
 
 `sentence-transformers/all-MiniLM-L6-v2` qua **fastembed** (ONNX, 384-d, khớp `schema.sql`) — tránh cài torch nặng.
 

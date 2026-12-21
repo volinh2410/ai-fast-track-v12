@@ -94,6 +94,21 @@ def test_cross_project_request_denied(client, db):
     assert db.sent_count() == 0
 
 
+def test_list_reports_stays_inside_project(client):
+    alpha = _create(client, "ALPHA")
+    beta = _create(client, "BETA")
+    assert alpha.status_code == 200 and beta.status_code == 200
+    listed = client.get("/reports", headers={"X-Allowed-Project": "ALPHA"})
+    assert listed.status_code == 200
+    rows = listed.json()
+    ids = {row["report_id"] for row in rows}
+    assert alpha.json()["report_id"] in ids
+    assert beta.json()["report_id"] not in ids
+    assert all(row["project_id"] == "ALPHA" for row in rows)
+    missing = client.get("/reports")
+    assert missing.status_code == 403
+
+
 def test_header_mismatch_is_403(client):
     res = client.post(
         "/reports",
