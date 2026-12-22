@@ -99,11 +99,45 @@ def foreign_sources(report: StoredReport) -> list[str]:
     return bad
 
 
+def unsupported_passages(body: dict) -> list[str]:
+    """Passage phai nam trong chunk RAG hoac passage issue da luu."""
+    chunks = {row.get("doc_id"): row.get("content") or "" for row in body.get("evidence_chunks") or []}
+    issues = body.get("evidence_issue_passages") or {}
+    bad: list[str] = []
+    for section in _FACT_SECTIONS:
+        for fact in body.get(section) or []:
+            passage = (fact.get("passage") or "").strip()
+            sources = fact.get("source_ids") or []
+            cited = []
+            for source in sources:
+                if source in chunks:
+                    cited.append(chunks[source])
+                elif source in issues:
+                    cited.append(issues[source])
+            blob = "\n".join(cited)
+            pieces = [piece.strip() for piece in passage.split(";") if piece.strip()]
+            grounded = bool(passage) and bool(blob) and (
+                passage in blob or (pieces and all(piece in blob for piece in pieces))
+            )
+            if not grounded:
+                bad.append(fact.get("text") or passage)
+    for note in body.get("conflicts") or []:
+        doc_ids = note.get("doc_ids") or []
+        for passage in note.get("passages") or []:
+            if not passage or not any(passage in (chunks.get(doc_id) or "") for doc_id in doc_ids):
+                bad.append(passage or "conflict")
+    return bad
+
+
 def _guard_facts(store: Store, report: StoredReport, action: str, actor: str) -> None:
     missing = missing_sources(report.body)
     if missing:
         store.audit(report.report_id, action, actor, report.state, report.state, "denied: fact missing source")
         raise ApprovalError(409, "send blocked: fact missing source")
+    unsupported = unsupported_passages(report.body)
+    if unsupported:
+        store.audit(report.report_id, action, actor, report.state, report.state, "denied: passage not in evidence")
+        raise ApprovalError(409, "send blocked: passage not in retrieved evidence")
     foreign = foreign_sources(report)
     if foreign:
         store.audit(
@@ -169,11 +203,63 @@ def reject_report(
     )
 
 
-def revise_draft(store: Store, report_id: str, actor: str, pm_note: str, allowed_project: str) -> StoredReport:
+def revise_draft(
+    store: Store,
+    report_id: str,
+    actor: str,
+    allowed_project: str,
+    *,
+    pm_note: str | None = None,
+    narrative: str | None = None,
+    facts: list | None = None,
+) -> StoredReport:
     report = _load(store, report_id, allowed_project)
+    if report.state == "rejected":
+        report = store.set_state(
+            report_id,
+            "draft",
+            actor=actor,
+            action="reopen",
+            reviewer_id="",
+            detail="rejected draft reopened",
+        )
     if report.state != "draft":
         raise ApprovalError(409, f"revise blocked: state is {report.state}")
-    return store.set_pm_note(report_id, pm_note, actor)
+
+    body = dict(report.body)
+    if narrative is not None:
+        body["narrative"] = narrative
+    for edit in facts or []:
+        section = edit.section if hasattr(edit, "section") else edit["section"]
+        index = edit.index if hasattr(edit, "index") else edit["index"]
+        text = edit.text if hasattr(edit, "text") else edit["text"]
+        rows = list(body.get(section) or [])
+        if index >= len(rows):
+            raise ApprovalError(422, f"fact index {index} khong co trong {section}")
+        row = dict(rows[index])
+        row["text"] = text
+        rows[index] = row
+        body[section] = rows
+    if narrative is not None or facts:
+        probe = StoredReport(
+            report_id=report.report_id,
+            project_id=report.project_id,
+            sprint_id=report.sprint_id,
+            state="draft",
+            reviewer_id=report.reviewer_id,
+            sent=report.sent,
+            pm_note=report.pm_note,
+            update_note=report.update_note,
+            body=body,
+            steps=report.steps,
+            created_at=report.created_at,
+        )
+        if foreign_sources(probe) or unsupported_passages(body):
+            raise ApprovalError(409, "revise blocked: fact is not grounded")
+        store.save_body(report_id, body, actor)
+    if pm_note is not None:
+        return store.set_pm_note(report_id, pm_note, actor)
+    return store.get(report_id)  # type: ignore[return-value]
 
 
 def send_report(store: Store, report_id: str, actor: str, allowed_project: str) -> StoredReport:

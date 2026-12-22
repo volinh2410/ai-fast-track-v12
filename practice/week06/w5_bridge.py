@@ -92,14 +92,43 @@ def _restore(saved: dict) -> None:
     sys.path.insert(0, w6)
 
 
-def get_sprint_issues(project_id: str, sprint_id: int, as_of: date) -> tuple[dict, list[dict]]:
+def get_sprint_issues(
+    project_id: str,
+    sprint_id: int,
+    as_of: date,
+    *,
+    force_timeout: bool = False,
+) -> tuple[dict, list[dict], int]:
     load()
     assert _tools is not None
     saved = _activate_week05()
+    jira_client = sys.modules.get("jira_client") or sys.modules.get("_w5_jira_client")
+    attempts = {"n": 0}
+    original_get = None
+    original_sleep = None
+    client = None
     try:
+        if force_timeout:
+            import httpx
+
+            client = jira_client._client()
+            original_get = client.get
+            original_sleep = jira_client._sleep
+
+            def _timeout(*_args, **_kwargs):
+                attempts["n"] += 1
+                raise httpx.TimeoutException("injected jira timeout")
+
+            client.get = _timeout
+            jira_client._sleep = lambda *_args, **_kwargs: None
+
         ctx = _tools.JiraRunContext(allowed_project=project_id, as_of=as_of)
         result = _tools.invoke_get_sprint_issues(ctx, project_id, sprint_id)
         traces = [trace.model_dump() for trace in ctx.traces]
-        return result, traces
+        return result, traces, attempts["n"] or 1
     finally:
+        if client is not None and original_get is not None:
+            client.get = original_get
+        if jira_client is not None and original_sleep is not None:
+            jira_client._sleep = original_sleep
         _restore(saved)

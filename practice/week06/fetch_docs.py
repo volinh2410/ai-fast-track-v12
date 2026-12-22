@@ -32,9 +32,9 @@ def _categories() -> dict[str, str]:
     return {row["doc_id"]: row["category"] for row in rows}
 
 
-def load_project_docs(project_id: str) -> list[DocHit]:
+def load_project_docs(project_id: str) -> tuple[list[DocHit], dict]:
     try:
-        hits, _trace = w4_bridge.retrieve_with_trace(REPORT_QUERY, project_id, top_k=TOP_K)
+        hits, trace = w4_bridge.retrieve_with_trace(REPORT_QUERY, project_id, top_k=TOP_K)
     except Exception as exc:
         raise DocsError(f"retrieval failed: {exc}") from exc
 
@@ -62,4 +62,4 @@ def load_project_docs(project_id: str) -> list[DocHit]:
         )
     if not docs:
         raise DocsError(f"retrieval khong tra chunk cho {project_id}")
-    return docs
+    return docs, trace.model_dump(mode="json")

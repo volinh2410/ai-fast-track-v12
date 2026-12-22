@@ -1,8 +1,8 @@
 def _post(client, inject):
     return client.post(
         "/reports",
-        json={"project_id": "ALPHA", "sprint_id": 12, "as_of": "2026-12-12", "inject": inject},
-        headers={"X-Allowed-Project": "ALPHA"},
+        json={"project_id": "ALPHA", "sprint_id": 12, "as_of": "2026-12-12"},
+        headers={"X-Allowed-Project": "ALPHA", "X-W6-Inject": inject},
     )
 
 
@@ -16,6 +16,7 @@ def test_jira_timeout_stops_safely(client, db):
     sprint = next(step for step in body["steps"] if step["name"] == "fetch_sprint")
     assert sprint["ok"] is False
     assert sprint["attempts"] == 3
+    assert "timeout" in sprint["detail"].lower()
     assert db.sent_count() == 0
 
 
@@ -42,3 +43,18 @@ def test_partial_draft_is_not_stored(client, db):
     assert body["steps"][1]["ok"] is True
     assert body["steps"][2]["ok"] is False
     assert db.sent_count() == 0
+
+
+def test_inject_in_body_is_ignored(client):
+    res = client.post(
+        "/reports",
+        json={
+            "project_id": "ALPHA",
+            "sprint_id": 12,
+            "as_of": "2026-12-12",
+            "inject": "jira_timeout",
+        },
+        headers={"X-Allowed-Project": "ALPHA"},
+    )
+    assert res.status_code == 200
+    assert res.json()["state"] == "draft"

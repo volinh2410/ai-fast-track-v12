@@ -202,6 +202,11 @@ class Store:
                         "UPDATE w6_reports SET state = %s WHERE report_id = %s",
                         (state, report_id),
                     )
+                elif reviewer_id == "":
+                    cur.execute(
+                        "UPDATE w6_reports SET state = %s, reviewer_id = NULL WHERE report_id = %s",
+                        (state, report_id),
+                    )
                 else:
                     cur.execute(
                         "UPDATE w6_reports SET state = %s, reviewer_id = %s WHERE report_id = %s",
@@ -209,6 +214,38 @@ class Store:
                     )
             self.conn.commit()
         self.audit(report_id, action, actor, current.state, state, detail)
+        return self.get(report_id)  # type: ignore[return-value]
+
+    def list_ids(self) -> set[str]:
+        with self._lock:
+            with self.conn.cursor() as cur:
+                cur.execute("SELECT report_id FROM w6_reports")
+                rows = cur.fetchall()
+            self.conn.commit()
+        return {row["report_id"] for row in rows}
+
+    def delete_ids(self, report_ids: set[str]) -> None:
+        if not report_ids:
+            return
+        ids = list(report_ids)
+        with self._lock:
+            with self.conn.cursor() as cur:
+                cur.execute("DELETE FROM w6_audit_log WHERE report_id = ANY(%s)", (ids,))
+                cur.execute("DELETE FROM w6_reports WHERE report_id = ANY(%s)", (ids,))
+            self.conn.commit()
+
+    def save_body(self, report_id: str, body: dict, actor: str) -> StoredReport:
+        current = self.get(report_id)
+        if current is None:
+            raise KeyError(report_id)
+        with self._lock:
+            with self.conn.cursor() as cur:
+                cur.execute(
+                    "UPDATE w6_reports SET body_json = %s WHERE report_id = %s",
+                    (Json(body), report_id),
+                )
+            self.conn.commit()
+        self.audit(report_id, "revise", actor, current.state, current.state, "draft facts updated")
         return self.get(report_id)  # type: ignore[return-value]
 
     def set_pm_note(self, report_id: str, note: str, actor: str) -> StoredReport:

@@ -81,7 +81,7 @@ def run_workflow(
         return _result("failed", project_id, "stopped: docs unavailable", steps)
 
     try:
-        docs = load_project_docs(project_id)
+        docs, retrieval = load_project_docs(project_id)
     except (DocsError, OSError) as exc:
         message = exc.message if isinstance(exc, DocsError) else str(exc)
         steps.append(StepTrace(name="fetch_docs", ok=False, detail=message))
@@ -95,13 +95,13 @@ def run_workflow(
         StepTrace(
             name="fetch_docs",
             ok=True,
-            detail=f"rag {len(docs)} chunks",
+            detail=f"rag {retrieval.get('mode', '')} {len(docs)} chunks",
             source_ids=doc_ids,
         )
     )
 
     try:
-        issues, attempts, health, _traces = fetch_sprint_issues(
+        issues, attempts, health, traces = fetch_sprint_issues(
             project_id,
             sprint_id,
             as_of,
@@ -113,17 +113,26 @@ def run_workflow(
                 name="fetch_sprint",
                 ok=False,
                 detail=exc.message,
+                source_ids=[
+                    key
+                    for trace in exc.traces
+                    for key in trace.get("issue_keys") or []
+                ],
                 attempts=exc.attempts,
             )
         )
         return _result("failed", project_id, "stopped: sprint unavailable", steps)
 
     issue_keys = [i.issue_key for i in issues]
+    tool = traces[0] if traces else {}
     steps.append(
         StepTrace(
             name="fetch_sprint",
             ok=True,
-            detail=f"get_sprint_issues {len(issues)} issues",
+            detail=(
+                f"{tool.get('name', 'get_sprint_issues')} "
+                f"args={tool.get('args', {})} issues={len(issues)}"
+            ),
             source_ids=issue_keys,
             attempts=attempts,
         )
@@ -134,7 +143,16 @@ def run_workflow(
         return _result("failed", project_id, "stopped: draft incomplete", steps)
 
     try:
-        body = build_report(project_id, sprint_id, as_of, docs, issues, health=health)
+        body = build_report(
+            project_id,
+            sprint_id,
+            as_of,
+            docs,
+            issues,
+            health=health,
+            retrieval=retrieval,
+            tool_traces=traces,
+        )
     except Exception as exc:
         steps.append(StepTrace(name="draft_report", ok=False, detail=str(exc)))
         return _result("failed", project_id, "stopped: draft failed", steps)

@@ -47,3 +47,7 @@ def jira_inprocess() -> bool:
 
 def use_llm() -> bool:
     return (os.getenv("W6_USE_LLM") or "0").strip() not in ("0", "false", "False")
+
+
+def allow_inject() -> bool:
+    return (os.getenv("W6_ALLOW_INJECT") or "0").strip() not in ("0", "false", "False")

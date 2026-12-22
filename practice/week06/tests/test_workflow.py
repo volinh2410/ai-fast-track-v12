@@ -45,10 +45,17 @@ def test_three_projects_draft_with_sources(client):
             for source in fact["source_ids"]:
                 assert source in doc_ids or source in issue_keys
         assert "send" not in [step["name"] for step in payload["steps"]]
+        assert body["retrieval"].get("final_doc_ids")
+        assert body["tool_traces"]
+        assert body["tool_traces"][0]["name"] == "get_sprint_issues"
+        assert body["tool_traces"][0]["args"]["project_key"] == project
+        assert body["evidence_chunks"]
+        assert body["evidence_issue_passages"]
 
 
 def test_docs_stay_inside_project():
-    hits = load_project_docs("ALPHA")
+    hits, trace = load_project_docs("ALPHA")
+    assert trace.get("final_doc_ids")
     assert hits
     assert {hit.project_id for hit in hits} == {"ALPHA"}
     assert all(hit.passage for hit in hits)

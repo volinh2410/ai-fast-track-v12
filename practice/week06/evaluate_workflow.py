@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
+
+os.environ["W6_ALLOW_INJECT"] = "1"
 
 WEEK06 = Path(__file__).resolve().parent
 ROOT = WEEK06.parent.parent
@@ -23,10 +26,12 @@ from workflow import BUSINESS_STEPS
 CASES = 10
 
 
-def _post(client, project, **extra):
+def _post(client, project, inject=None):
     payload = {"project_id": project, "sprint_id": 12, "as_of": "2026-12-12"}
-    payload.update(extra)
-    return client.post("/reports", json=payload, headers={"X-Allowed-Project": project})
+    headers = {"X-Allowed-Project": project}
+    if inject:
+        headers["X-W6-Inject"] = inject
+    return client.post("/reports", json=payload, headers=headers)
 
 
 def _ok_draft(client, project):
@@ -170,8 +175,9 @@ def run(client) -> dict:
 def main_eval() -> int:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     main.store = Store()
-    main.store.reset()
+    before = main.store.list_ids()
     report = run(TestClient(main.app))
+    main.store.delete_ids(main.store.list_ids() - before)
     out = OUTPUT_DIR / "workflow_eval.json"
     out.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(f"workflow {report['workflow_passed']}/{report['workflow_total']} ({report['workflow_success_rate']:.0%})")

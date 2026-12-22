@@ -22,7 +22,7 @@ from approval import (
     submit_report,
     update_report,
 )
-from config import DATABASE_URL
+from config import DATABASE_URL, allow_inject
 from schemas import (
     AuditEntry,
     CreateReportRequest,
@@ -92,16 +92,20 @@ def health() -> dict:
 def post_report(
     body: CreateReportRequest,
     x_allowed_project: Optional[str] = Header(default=None),
+    x_w6_inject: Optional[str] = Header(default=None),
 ):
     allowed = require_header(x_allowed_project)
     same_project(body.project_id, allowed)
+    inject = None
+    if allow_inject() and x_w6_inject in {"jira_timeout", "docs_failure", "partial_draft"}:
+        inject = x_w6_inject
     result = run_workflow(
         store,
         project_id=allowed,
         sprint_id=body.sprint_id,
         as_of=body.as_of,
         requested_project=body.requested_project,
-        inject=body.inject,
+        inject=inject,
     )
     code = {"ok": 200, "denied": 403, "failed": 503}[result.status]
     if code == 200:
@@ -196,7 +200,17 @@ def post_revise(
 ) -> ReportView:
     allowed = require_header(x_allowed_project)
     try:
-        return _view(revise_draft(store, report_id, body.actor, body.pm_note, allowed))
+        return _view(
+            revise_draft(
+                store,
+                report_id,
+                body.actor,
+                allowed,
+                pm_note=body.pm_note,
+                narrative=body.narrative,
+                facts=body.facts,
+            )
+        )
     except ApprovalError as err:
         raise _http(err) from err
 

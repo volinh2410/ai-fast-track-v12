@@ -35,7 +35,7 @@ Model không có tool send. `W6_USE_LLM=0` (mặc định): Python lập fact t�
 
 ## Chạy
 
-Postgres pgvector phải đang chạy, và tuần 4 đã ingest. Máy này map cổng **5433**. Embedding dùng `OPENAI_EMBEDDING_MODEL=text-embedding-3-small` (384-d) vì Python 3.15 không cài được `fastembed`.
+Postgres pgvector phải đang chạy, và tuần 4 đã ingest. Máy này map cổng **5433**. Embedding dùng local `sentence-transformers/all-MiniLM-L6-v2` 384 chiều vì `OPENAI_EMBEDDING_MODEL` đang tắt trong `.env`.
 
 ```powershell
 wsl -e sh -c "docker start aibootcamp-pg"
@@ -44,6 +44,7 @@ pip install -r practice/week06/requirements.txt
 python practice/week04/ingest.py
 
 $env:JIRA_INPROCESS = "1"
+$env:W6_ALLOW_INJECT = "1"
 uvicorn main:app --app-dir practice/week06 --reload --port 8026
 pytest -q practice/week06/tests
 python practice/week06/evaluate_workflow.py
@@ -52,6 +53,10 @@ python practice/week06/evaluate_workflow.py
 `DATABASE_URL` trong `.env`: `postgresql://training:training@127.0.0.1:5433/aibootcamp`.
 
 Mặc định `JIRA_INPROCESS=1`. Muốn trỏ mock `:8001`: `$env:JIRA_INPROCESS="0"`.
+
+`inject` không nằm trên body `POST /reports`. Test lỗi dùng header `X-W6-Inject` và chỉ khi `W6_ALLOW_INJECT=1`. Report bị `rejected` có thể `revise` để về `draft`. `revise` sửa khi còn `draft`. `update` chỉ chạy sau `approved`, cùng cửa với send.
+
+Presentation: `evidence/W06_presentation.html`. Weekly report: `evidence/W06_weekly_report.md`.
 
 `.env`: `OPENAI_API_KEY`, `OPENAI_MODEL` chỉ cần khi `W6_USE_LLM=1`. Optional: `SPRINT_AS_OF=2026-12-12`.
 

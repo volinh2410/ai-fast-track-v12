@@ -131,6 +131,48 @@ def test_revise_only_while_draft(client):
     assert blocked.status_code == 409
 
 
+def test_rejected_report_can_be_reopened_and_edited(client):
+    report_id = _create(client)
+    client.post(f"/reports/{report_id}/submit", headers=_headers())
+    client.post(
+        f"/reports/{report_id}/reject",
+        json={"reviewer_id": "pm-linh", "reason": "thieu so"},
+        headers=_headers(),
+    )
+    revised = client.post(
+        f"/reports/{report_id}/revise",
+        json={
+            "actor": "pm",
+            "pm_note": "da bo sung",
+            "narrative": "Sprint 12 can PM xem lai blocker.",
+            "facts": [{"section": "blockers", "index": 0, "text": "Blocker can xu ly trong tuan nay."}],
+        },
+        headers=_headers(),
+    )
+    assert revised.status_code == 200, revised.text
+    body = revised.json()
+    assert body["state"] == "draft"
+    assert body["reviewer_id"] is None
+    assert body["pm_note"] == "da bo sung"
+    assert body["body"]["blockers"][0]["text"] == "Blocker can xu ly trong tuan nay."
+    assert body["body"]["blockers"][0]["source_ids"]
+
+
+def test_send_blocks_passage_outside_evidence(client, db):
+    report_id = _create(client)
+    report = db.get(report_id)
+    body = dict(report.body)
+    progress = [dict(row) for row in body["progress"]]
+    progress[0]["passage"] = "doan khong co trong evidence"
+    body["progress"] = progress
+    db.save_body(report_id, body, "test")
+    client.post(f"/reports/{report_id}/submit", headers=_headers())
+    client.post(f"/reports/{report_id}/approve", json={"reviewer_id": "pm-linh"}, headers=_headers())
+    sent = client.post(f"/reports/{report_id}/send", json={"actor": "pm"}, headers=_headers())
+    assert sent.status_code == 409
+    assert db.get(report_id).sent is False
+
+
 def test_other_project_cannot_read_report(client):
     report_id = _create(client, "ALPHA")
     res = client.get(f"/reports/{report_id}", headers=_headers("BETA"))

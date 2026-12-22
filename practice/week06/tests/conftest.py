@@ -8,6 +8,7 @@ from pathlib import Path
 
 os.environ["JIRA_INPROCESS"] = "1"
 os.environ["W6_USE_LLM"] = "0"
+os.environ["W6_ALLOW_INJECT"] = "1"
 
 WEEK06 = Path(__file__).resolve().parents[1]
 ROOT = WEEK06.parent.parent

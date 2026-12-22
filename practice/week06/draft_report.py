@@ -4,8 +4,17 @@ from __future__ import annotations
 
 from datetime import date
 
-from health import analyze_sprint, is_overdue, issue_passage
-from schemas import ConflictNote, DocHit, IssueRecord, ReportBody, SourcedFact, UncertainFact
+from health import analyze_sprint, is_overdue
+from health import issue_passage
+from schemas import (
+    ConflictNote,
+    DocHit,
+    EvidenceChunk,
+    IssueRecord,
+    ReportBody,
+    SourcedFact,
+    UncertainFact,
+)
 
 
 def _prefer(docs: list[DocHit]) -> DocHit:
@@ -70,6 +79,8 @@ def build_report(
     docs: list[DocHit],
     issues: list[IssueRecord],
     health: dict | None = None,
+    retrieval: dict | None = None,
+    tool_traces: list[dict] | None = None,
 ) -> ReportBody:
     computed = analyze_sprint(issues, project_id, sprint_id, as_of)
     if health:
@@ -91,7 +102,7 @@ def build_report(
                     f"tính đến {as_of.isoformat()}."
                 ),
                 source_ids=list(health.source_issue_keys),
-                passage="; ".join(f"{i.issue_key}={i.status}" for i in issues),
+                passage="; ".join(issue_passage(i, as_of) for i in issues),
             )
         )
     for field, label, line in (
@@ -197,4 +208,8 @@ def build_report(
         narrative=narrative,
         evidence_issue_keys=list(health.source_issue_keys),
         evidence_doc_ids=[d.doc_id for d in docs],
+        evidence_chunks=[EvidenceChunk(doc_id=d.doc_id, content=d.passage) for d in docs],
+        evidence_issue_passages={i.issue_key: issue_passage(i, as_of) for i in issues},
+        retrieval=retrieval or {},
+        tool_traces=tool_traces or [],
     )
