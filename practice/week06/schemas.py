@@ -122,6 +122,8 @@ class CreateReportRequest(BaseModel):
     sprint_id: int = Field(default=12, ge=1)
     as_of: Optional[date] = None
     requested_project: Optional[str] = None
+    use_docs: bool = True
+    use_jira: bool = True
 
     @field_validator("project_id")
     @classmethod

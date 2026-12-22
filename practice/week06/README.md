@@ -54,7 +54,7 @@ python practice/week06/evaluate_workflow.py
 
 Mặc định `JIRA_INPROCESS=1`. Muốn trỏ mock `:8001`: `$env:JIRA_INPROCESS="0"`.
 
-`inject` không nằm trên body `POST /reports`. Test lỗi dùng header `X-W6-Inject` và chỉ khi `W6_ALLOW_INJECT=1`. Report bị `rejected` có thể `revise` để về `draft`. `revise` sửa khi còn `draft`. `update` chỉ chạy sau `approved`, cùng cửa với send.
+`inject` không nằm trên body `POST /reports`. Test lỗi dùng header `X-W6-Inject` và chỉ khi `W6_ALLOW_INJECT=1`. Body có thể gửi `use_docs` / `use_jira` (mặc định `true`). Tắt một nguồn thì bỏ qua hàm tương ứng, dừng 503, không lưu draft. Report bị `rejected` có thể `revise` để về `draft`. `revise` sửa khi còn `draft`. `update` chỉ chạy sau `approved`, cùng cửa với send.
 
 Presentation: `evidence/W06_presentation.html`. Weekly report: `evidence/W06_weekly_report.md`.
 

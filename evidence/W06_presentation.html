@@ -591,6 +591,14 @@
       border-radius: 8px; padding: .28rem .4rem; font: inherit; font-size: .72rem;
     }
     .app-note textarea { min-height: 40px; resize: vertical; }
+    .source-toggles { display: grid; grid-template-columns: 1fr 1fr; gap: .28rem; margin: .28rem 0 .1rem; }
+    .source-toggles button {
+      background: #1c2b44; color: var(--text); border: 1px solid var(--line);
+      border-radius: 8px; padding: .28rem .4rem; font: inherit; font-size: .66rem; cursor: pointer;
+    }
+    .source-toggles button.on { border-color: rgba(61,214,198,.55); color: var(--accent); background: rgba(61,214,198,.1); }
+    .source-toggles button.off { border-color: rgba(255,107,122,.5); color: var(--danger); background: rgba(255,107,122,.1); }
+    .source-toggles button:disabled { opacity: .42; cursor: not-allowed; }
     .app-actions { display: none; }
     .perm-list { margin: .2rem 0 0; padding-left: 1rem; }
     .perm-list li { font-size: .64rem; }
@@ -858,7 +866,7 @@
           <tr><th>API</th><th>Việc của nó</th><th>Kỳ vọng</th></tr>
         </thead>
         <tbody>
-          <tr><td><strong><code>POST /reports</code></strong></td><td>Chạy 3 bước, lưu draft</td><td><code>state=draft</code>, <code>sent=false</code></td></tr>
+          <tr><td><strong><code>POST /reports</code></strong></td><td>Chạy 3 bước, lưu draft. <code>use_docs</code> / <code>use_jira</code> mặc định bật; tắt thì dừng, không lưu</td><td><code>state=draft</code>, <code>sent=false</code></td></tr>
           <tr><td><strong><code>GET /reports/{id}</code></strong></td><td>Đọc báo cáo</td><td>Project khác → 404, không lộ nội dung</td></tr>
           <tr><td><strong><code>GET .../audit</code></strong></td><td>Nhật ký hành động</td><td>create, submit, approve, send…</td></tr>
           <tr><td><strong><code>POST .../revise</code></strong></td><td>Sửa note, narrative, câu fact khi còn <code>draft</code>. Bản <code>rejected</code> được mở lại thành <code>draft</code></td><td><code>awaiting_review</code> / <code>approved</code> → 409</td></tr>
@@ -1288,7 +1296,7 @@ POST /reports
           </tr>
         </tbody>
       </table>
-      <p class="footer-note">Bộ pytest tuần 6 có 19 test. Postgres phải chạy. Tuần 4 phải ingest. Máy này embed câu hỏi bằng local <code>sentence-transformers/all-MiniLM-L6-v2</code> 384 chiều vì <code>OPENAI_EMBEDDING_MODEL</code> đang tắt trong <code>.env</code>.</p>
+      <p class="footer-note">Bộ pytest tuần 6 có 21 test. Postgres phải chạy. Tuần 4 phải ingest. Máy này embed câu hỏi bằng local <code>sentence-transformers/all-MiniLM-L6-v2</code> 384 chiều vì <code>OPENAI_EMBEDDING_MODEL</code> đang tắt trong <code>.env</code>.</p>
     </section>
 
     <section class="slide" data-title="Lệnh chạy">
@@ -1546,6 +1554,11 @@ X-W6-Inject: jira_timeout
                 <input id="appSprint" type="number" min="1" value="12" />
               </label>
             </div>
+            <div class="section-k">Nguồn khi soạn báo cáo</div>
+            <div class="source-toggles" id="sourceToggles">
+              <button type="button" class="on" id="toggleDocs" data-source="docs">Tài liệu: Bật</button>
+              <button type="button" class="on" id="toggleJira" data-source="jira">Jira: Bật</button>
+            </div>
             <label class="app-note">Ghi chú / lý do
               <textarea id="appNote" placeholder="Ví dụ: nhấn mạnh blocker API contract"></textarea>
             </label>
@@ -1558,7 +1571,7 @@ X-W6-Inject: jira_timeout
           </div>
         </div>
       </div>
-      <p class="footer-note">Role mô tả người thật trong dự án. Server tuần 6 lọc project và cửa duyệt; tuần 7 mới gắn login. Cần Postgres 5433, ingest tuần 4, API :8026.</p>
+      <p class="footer-note">Role mô tả người thật trong dự án. Tắt Tài liệu thì không gọi <code>fetch_docs</code>. Tắt Jira thì không gọi <code>fetch_sprint</code>. Thiếu nguồn thì dừng, không lưu draft. Server tuần 6 lọc project và cửa duyệt; tuần 7 mới gắn login. Cần Postgres 5433, ingest tuần 4, API :8026.</p>
     </section>
 
   </div>
@@ -2485,6 +2498,10 @@ X-W6-Inject: jira_timeout
     const appProject = document.getElementById("appProject");
     const appSprint = document.getElementById("appSprint");
     const appNote = document.getElementById("appNote");
+    const toggleDocs = document.getElementById("toggleDocs");
+    const toggleJira = document.getElementById("toggleJira");
+    let useDocs = true;
+    let useJira = true;
     const ROLES = {
       pm_alpha: {
         name: "Linh Nguyen", initials: "LN", title: "PM · Project Alpha",
@@ -2602,6 +2619,21 @@ X-W6-Inject: jira_timeout
         btn.hidden = onList && action !== "create" && action !== "list";
         btn.disabled = appBusy || !actionEnabled(action);
       });
+      paintSourceToggles();
+    }
+
+    function paintSourceToggles() {
+      if (!toggleDocs || !toggleJira) return;
+      toggleDocs.className = useDocs ? "on" : "off";
+      toggleJira.className = useJira ? "on" : "off";
+      toggleDocs.textContent = useDocs ? "Tài liệu: Bật" : "Tài liệu: Tắt";
+      toggleJira.textContent = useJira ? "Jira: Bật" : "Jira: Tắt";
+      toggleDocs.disabled = appBusy;
+      toggleJira.disabled = appBusy;
+    }
+
+    function sourceFlags() {
+      return { use_docs: useDocs, use_jira: useJira };
     }
 
     function visibleReport() {
@@ -2617,7 +2649,8 @@ X-W6-Inject: jira_timeout
     function saveAppSession() {
       try {
         sessionStorage.setItem("w6app", JSON.stringify({
-          role: currentRole, report: appReport, view: appView, banner: appBanner, audit: appAudit
+          role: currentRole, report: appReport, view: appView, banner: appBanner, audit: appAudit,
+          useDocs: useDocs, useJira: useJira
         }));
       } catch (err) {}
     }
@@ -2632,6 +2665,8 @@ X-W6-Inject: jira_timeout
         if (data.view === "detail" || data.view === "list") appView = data.view;
         if (data.banner) appBanner = data.banner;
         if (Array.isArray(data.audit)) appAudit = data.audit;
+        if (typeof data.useDocs === "boolean") useDocs = data.useDocs;
+        if (typeof data.useJira === "boolean") useJira = data.useJira;
       } catch (err) {}
     }
 
@@ -2824,7 +2859,7 @@ X-W6-Inject: jira_timeout
           const got = await appApi("/reports", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ project_id: "ALPHA", sprint_id: 12, as_of: "2026-12-12" })
+            body: JSON.stringify(Object.assign({ project_id: "ALPHA", sprint_id: 12, as_of: "2026-12-12" }, sourceFlags()))
           });
           appBanner = { kind: "bad", text: "Khách gọi tạo báo cáo → HTTP " + got.status + " · " + (got.data.detail || got.data.message || "bị từ chối") };
         } catch (err) {
@@ -2882,7 +2917,7 @@ X-W6-Inject: jira_timeout
           const got = await appApi("/reports", {
             method: "POST",
             headers: appHeaders(true),
-            body: JSON.stringify({ project_id: project, sprint_id: sprint, as_of: "2026-12-12" })
+            body: JSON.stringify(Object.assign({ project_id: project, sprint_id: sprint, as_of: "2026-12-12" }, sourceFlags()))
           });
           if (got.status === 200 && got.data.report) {
             appReport = got.data.report;
@@ -3000,6 +3035,18 @@ X-W6-Inject: jira_timeout
       appView = "list";
       appBanner = { kind: "ok", text: "Đang làm việc trên project " + (appProject.value || "—") + ". Chọn một báo cáo trong danh sách." };
       showReportList();
+    };
+    if (toggleDocs) toggleDocs.onclick = () => {
+      if (appBusy) return;
+      useDocs = !useDocs;
+      paintSourceToggles();
+      saveAppSession();
+    };
+    if (toggleJira) toggleJira.onclick = () => {
+      if (appBusy) return;
+      useJira = !useJira;
+      paintSourceToggles();
+      saveAppSession();
     };
 
     const fromHash = parseInt((location.hash || "#1").slice(1), 10);

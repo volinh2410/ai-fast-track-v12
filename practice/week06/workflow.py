@@ -61,6 +61,8 @@ def run_workflow(
     requested_project: str | None = None,
     inject: str | None = None,
     actor: str = "agent",
+    use_docs: bool = True,
+    use_jira: bool = True,
 ) -> WorkflowResult:
     """Chi luu draft khi ca 3 buoc xong. Loi giua chung thi khong co report de gui."""
     as_of = as_of or SPRINT_AS_OF
@@ -75,6 +77,10 @@ def run_workflow(
             )
         )
         return _result("denied", project_id, "cross-project request denied", steps)
+
+    if not use_docs:
+        steps.append(StepTrace(name="fetch_docs", ok=False, detail="docs source turned off"))
+        return _result("failed", project_id, "stopped: docs unavailable", steps)
 
     if inject == "docs_failure":
         steps.append(StepTrace(name="fetch_docs", ok=False, detail="injected docs failure"))
@@ -99,6 +105,10 @@ def run_workflow(
             source_ids=doc_ids,
         )
     )
+
+    if not use_jira:
+        steps.append(StepTrace(name="fetch_sprint", ok=False, detail="jira source turned off"))
+        return _result("failed", project_id, "stopped: sprint unavailable", steps)
 
     try:
         issues, attempts, health, traces = fetch_sprint_issues(

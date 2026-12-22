@@ -106,6 +106,8 @@ def post_report(
         as_of=body.as_of,
         requested_project=body.requested_project,
         inject=inject,
+        use_docs=body.use_docs,
+        use_jira=body.use_jira,
     )
     code = {"ok": 200, "denied": 403, "failed": 503}[result.status]
     if code == 200:

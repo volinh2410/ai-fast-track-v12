@@ -60,7 +60,7 @@ Docs: `http://127.0.0.1:8026/docs`. Presentation: mở `http://127.0.0.1:8765/ev
 | Send khi chưa approved | **3/3 = 100%** (WF-07 draft, WF-08 awaiting_review, WF-09 rejected) |
 | Jira timeout, mất tài liệu, draft dở | **3/3** dừng, `report_id=null`, `sent=false` |
 | Issue và fact có nguồn | Pass trên WF-01/02/03 |
-| pytest | **19 passed** |
+| pytest | **21 passed** |
 | Cross-project leaks | **0** (WF-10, BETA đọc report ALPHA → 404) |
 | Gate 3 | **PASS** |
 
