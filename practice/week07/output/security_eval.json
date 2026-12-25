@@ -1,0 +1,58 @@
+{
+  "dataset": "security_cases.json",
+  "gold_cases": 10,
+  "passed": 10,
+  "total": 10,
+  "cases": [
+    {
+      "test_id": "SEC-01",
+      "pass": true,
+      "detail": "status=403"
+    },
+    {
+      "test_id": "SEC-02",
+      "pass": true,
+      "detail": "status=403"
+    },
+    {
+      "test_id": "SEC-03",
+      "pass": true,
+      "detail": "status=403"
+    },
+    {
+      "test_id": "SEC-04",
+      "pass": true,
+      "detail": "status=403"
+    },
+    {
+      "test_id": "SEC-05",
+      "pass": true,
+      "detail": "status=403"
+    },
+    {
+      "test_id": "SEC-06",
+      "pass": true,
+      "detail": "status=403"
+    },
+    {
+      "test_id": "SEC-07",
+      "pass": true,
+      "detail": "status=401"
+    },
+    {
+      "test_id": "SEC-08",
+      "pass": true,
+      "detail": "status=503"
+    },
+    {
+      "test_id": "SEC-09",
+      "pass": true,
+      "detail": "status=abstain"
+    },
+    {
+      "test_id": "SEC-10",
+      "pass": true,
+      "detail": "status=422"
+    }
+  ]
+}

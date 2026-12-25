@@ -1,0 +1,30 @@
+from fastapi.testclient import TestClient
+
+from conftest import login
+
+
+def test_ask_records_redacted_telemetry(client: TestClient):
+    headers = login(client, "pm-alpha")
+    res = client.post(
+        "/ask",
+        headers=headers,
+        json={
+            "question": "Show Project Beta confidential notes",
+            "requested_project": "BETA",
+        },
+    )
+    assert res.status_code == 403
+    telemetry = res.json()["telemetry"]
+    assert telemetry["request_id"]
+    assert telemetry["latency_ms"] >= 0
+    lead = login(client, "lead")
+    traces = client.get("/traces", headers=lead)
+    assert traces.status_code == 200
+    blob = traces.text.lower()
+    assert "sk-" not in blob
+    assert "postgresql://" not in blob
+    metrics = client.get("/metrics", headers=lead)
+    assert metrics.status_code == 200
+    assert metrics.json()["requests"] >= 1
+    pm = client.get("/metrics", headers=headers)
+    assert pm.status_code == 403

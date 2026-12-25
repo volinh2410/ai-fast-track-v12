@@ -1,0 +1,60 @@
+name: week07-ci
+
+on:
+  push:
+    branches: [week07, main]
+  pull_request:
+
+jobs:
+  harden:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: training
+          POSTGRES_PASSWORD: training
+          POSTGRES_DB: aibootcamp
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U training -d aibootcamp"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://training:training@127.0.0.1:5432/aibootcamp
+      JIRA_INPROCESS: "1"
+      W6_USE_LLM: "0"
+      W6_ALLOW_INJECT: "1"
+      W7_ALLOW_INJECT: "1"
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
+      LOCAL_EMBEDDING_MODEL: sentence-transformers/all-MiniLM-L6-v2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -r practice/week03/requirements.txt
+          pip install -r practice/week05/requirements.txt
+          pip install -r practice/week06/requirements.txt
+          pip install -r practice/week07/requirements.txt
+      - name: Lint
+        run: python -m compileall -q practice/week07 app/mock_jira.py
+      - name: Fixture smoke
+        run: python scripts/smoke_test.py
+      - name: Ingest
+        run: python practice/week04/ingest.py
+      - name: Unit and safety tests
+        run: |
+          pytest -q tests/test_mock_jira.py
+          pytest -q practice/week07/tests
+      - name: Security eval
+        run: python practice/week07/evaluate_security.py
+      - name: Build image
+        run: docker build -f practice/week07/Dockerfile -t delivery-assistant-w7:ci .

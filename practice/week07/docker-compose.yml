@@ -1,0 +1,39 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: training
+      POSTGRES_PASSWORD: training
+      POSTGRES_DB: aibootcamp
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - w7pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U training -d aibootcamp"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ../..
+      dockerfile: practice/week07/Dockerfile
+    ports:
+      - "8027:8027"
+    env_file:
+      - ../../.env
+    environment:
+      DATABASE_URL: postgresql://training:training@db:5432/aibootcamp
+      JIRA_INPROCESS: "1"
+      W6_USE_LLM: "0"
+      W7_ALLOW_INJECT: "0"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      sh -c "python practice/week04/ingest.py &&
+             python -m uvicorn main:app --app-dir practice/week07 --host 0.0.0.0 --port 8027"
+
+volumes:
+  w7pgdata:
