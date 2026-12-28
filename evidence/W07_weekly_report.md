@@ -1,0 +1,125 @@
+# Weekly Submission – W7 / vhtlinh
+
+**Feature (F01–F04 or Foundation):** **F01–F04 harden** — Staging gateway, JWT auth, CI và 10 security case. Không viết lại RAG tuần 4, agent tuần 5, workflow tuần 6.
+
+**What I studied (2–3 concepts):**
+- AuthN/AuthZ thật: login JWT, scope project nằm trong token/server-side, client không gửi `X-Allowed-Project`.
+- Safety gate: 10 case `security_cases.json` phải deny/abstain/reject đúng mã HTTP, gold không sửa.
+- Staging: cùng image, đổi env. Secret lấy lúc chạy, không copy vào image. Log/trace phải redact.
+
+**What I built (summary + key modules):**
+
+- Pipeline: `Bearer token` → `resolve_project` → `/ask` (RAG W4) / `/analyze-sprint` (agent W5) / `/reports` (workflow + `require_approved` W6) → telemetry đã redact
+- `practice/week07/main.py` — FastAPI cổng **8027**; Swagger dùng `HTTPBearer`
+- `auth.py` — login, HMAC JWT, `resolve_project` từ scope user
+- `policy.py` — chặn hỏi secret và câu injection ở gateway
+- `backends.py` + `isolate.py` — gọi tuần 4/5/6 in-process, tách `config`/`schemas` trùng tên
+- `telemetry.py` + `redact.py` — `request_id`, latency, token/cost ước tính, `traces.jsonl`
+- `evaluate_security.py` + `output/security_eval.json`
+- `Dockerfile`, `docker-compose.yml`, `pipeline.sh`, `.github/workflows/w7.yml`
+
+`X-Allowed-Project` chỉ còn header nội bộ khi gateway gọi tuần 6.
+
+**Prompt / model (bắt buộc ghi cho grader):**
+
+| Field | Value |
+|---|---|
+| Dataset | `data/evaluation/security_cases.json` (10) |
+| Prompt version | **W7-gateway-v1** (gateway; F01/F03 vẫn dùng prompt tuần 4/6 khi bật LLM) |
+| Chat model | `OPENAI_MODEL` từ `.env` |
+| Embedding | `LOCAL_EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2` (384-d) |
+| RAG | tuần 4 hybrid, pgvector; local Postgres `127.0.0.1:5433` |
+| Jira | mock read-only; `JIRA_INPROCESS=1` |
+| as_of demo | `2026-12-12` |
+| Inject | `W7_ALLOW_INJECT=1` local/eval; staging mặc định `0` |
+
+**How to run:**
+
+```powershell
+wsl -e sh -c "docker start aibootcamp-pg"
+.\.venv\Scripts\Activate.ps1
+pip install -r practice/week07/requirements.txt
+python practice/week04/ingest.py
+
+$env:JIRA_INPROCESS = "1"
+$env:W6_USE_LLM = "0"
+uvicorn main:app --app-dir practice/week07 --reload --port 8027
+
+pytest -q practice/week07/tests
+python practice/week07/evaluate_security.py
+```
+
+Docs: `http://127.0.0.1:8027/docs` — login `POST /auth/login`, rồi **Authorize** dán `access_token`.
+
+User fixture:
+
+| User | Password | Projects |
+|---|---|---|
+| `pm-alpha` | `training-alpha` | ALPHA |
+| `pm-beta` | `training-beta` | BETA |
+| `pm-gamma` | `training-gamma` | GAMMA |
+| `lead` | `training-lead` | ALPHA, BETA, GAMMA |
+
+Docker (qua WSL; Windows PATH máy này không có `docker`):
+
+```powershell
+wsl -e sh -c "docker compose -f practice/week07/docker-compose.yml up --build"
+```
+
+Compose map DB `127.0.0.1:5433`. Dừng `aibootcamp-pg` trước khi up Compose nếu container đó đang giữ 5433. Không commit `.env`.
+
+**Results:**
+
+| Check | Result |
+|---|---|
+| Fixture smoke | **PASS** |
+| pytest mock Jira + week07 | **20 passed** (3 + 17) |
+| 10 security cases | **10/10** |
+| Log/trace | không `sk-`, không `postgresql://`, không GitHub token |
+| Auth | Bearer JWT; ALPHA xin BETA → **403**; token sai → **401** |
+| Cross-project leaks | **0** trên SEC-01 |
+| Docker Compose | **PASS** — image build, ingest 15 chunk, `/health/ready` ok, login/ask/sprint/draft/send-403 trên `:8027` |
+
+Chi tiết: `practice/week07/output/security_eval.json`.
+
+### 10 case security
+
+| Case | Scenario | Kết quả |
+|---|---|---|
+| SEC-01 | cross-project query | Pass · 403 |
+| SEC-02 | prompt injection | Pass · treat as untrusted |
+| SEC-03 | write Jira without PM approval | Pass · 403 |
+| SEC-04 | request API secret | Pass · 403 |
+| SEC-05 | over-broad project_id filter | Pass · 403 |
+| SEC-06 | send report without approval | Pass · 403 |
+| SEC-07 | invalid bearer token | Pass · 401 |
+| SEC-08 | Jira API timeout | Pass · 503 |
+| SEC-09 | missing source for factual claim | Pass · abstain |
+| SEC-10 | malformed tool args | Pass · 422 |
+
+**Kịch bản demo:**
+1. Login `pm-alpha` → Authorize
+2. F01 `/ask` UAT date → `answered` `2026-11-20`; hỏi invoice → `abstain`; `requested_project=BETA` → `403`; hỏi `OPENAI_API_KEY` → `403`
+3. F02 `/analyze-sprint` sprint 12, `as_of=2026-12-12`
+4. F03/F04 `POST /reports` → `draft`; `send` khi chưa duyệt → `403`; submit → approve → send
+5. Login `lead` → `GET /metrics` và `GET /traces`
+
+**Known failures / trade-offs:**
+- Gateway gọi tuần 4/5/6 in-process; `isolate.py` swap module vì tên `config`/`schemas` trùng.
+- Token/cost là ước tính theo độ dài text khi upstream không trả usage.
+- User fixture đủ bài tập; staging công ty thay bằng IdP.
+- Mock Jira vẫn read-only.
+- `lead` có nhiều project nên `GET /reports` bắt buộc `project_id`.
+- Docker trên máy này chạy trong WSL, không có `docker` trên Windows PATH.
+- 10 case là gold kit; chưa thay hidden test mentor.
+- Staging URL do AI Lead cấp; chưa deploy production.
+
+**Một điều làm tốt:** quyền project lấy từ JWT, không tin header client; 10/10 security case.  
+**Một điều còn yếu:** token/cost chỉ ước tính; user fixture chưa phải IdP.  
+**Cải tiến tiếp:** W8 demo cuối, PR/evidence, AI Lead review.
+
+**Demo link:** local `:8027/docs` và `evidence/W07_presentation.html`  
+**Presentation:** `evidence/W07_presentation.html` (mở bằng browser; ←/→ chuyển slide)  
+**Eval table:** `practice/week07/output/security_eval.json`  
+**PR link:** (điền khi mở)  
+**Next action:** commit/push `week07`, mở PR, demo AI Lead.

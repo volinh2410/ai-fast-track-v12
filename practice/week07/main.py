@@ -14,6 +14,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 import backends
 from auth import authenticate, issue_token, principal_from_header, resolve_project
@@ -56,8 +57,14 @@ async def validation_handler(_request: Request, exc: RequestValidationError):
     return JSONResponse(status_code=status, content={"detail": jsonable_encoder(errors)})
 
 
-def current_user(authorization: Optional[str] = Header(default=None)) -> Principal:
-    return principal_from_header(authorization)
+_bearer = HTTPBearer(auto_error=False)
+
+
+def current_user(
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(_bearer),
+) -> Principal:
+    header = f"{credentials.scheme} {credentials.credentials}" if credentials else None
+    return principal_from_header(header)
 
 
 def _meta(timer: Timer, request_id: str, payload: Any, traces: list | None = None) -> dict[str, Any]:
