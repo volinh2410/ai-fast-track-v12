@@ -74,13 +74,14 @@ Compose map DB `127.0.0.1:5433`. Dừng `aibootcamp-pg` trước khi up Compose 
 | Check | Result |
 |---|---|
 | Fixture smoke | **PASS** |
-| pytest mock Jira + week07 | **20 passed** (3 + 17) |
+| pytest mock Jira + week07 | **22 passed** (3 + 19) |
 | 10 security cases | **10/10** |
 | Log/trace | không `sk-`, không `postgresql://`, không GitHub token |
 | Auth | Bearer JWT; ALPHA xin BETA → **403**; token sai → **401** |
 | Cross-project leaks | **0** trên SEC-01 |
 | Docker Compose | **PASS** — image build, ingest 15 chunk, `/health/ready` ok, login/ask/sprint/draft/send-403 trên `:8027` |
 | Staging EC2 | **PASS** — `http://52.74.52.32:8027/health/ready` → `chunks=15`; login + `/ask` UAT `2026-11-20`; ALPHA xin BETA → **403**; không token → **401** |
+| CI GitHub Actions | **PASS** — [week07-ci #6](https://github.com/volinh2410/ai-fast-track-v12/actions/runs/52559896307) trên `6f0eb78`: harden + deploy staging |
 
 Chi tiết: `practice/week07/output/security_eval.json`.
 
@@ -121,10 +122,11 @@ Chi tiết: `practice/week07/output/security_eval.json`.
 
 **Một điều làm tốt:** quyền project lấy từ JWT, không tin header client; 10/10 security case.  
 **Một điều còn yếu:** token/cost chỉ ước tính; user fixture chưa phải IdP.  
-**Cải tiến tiếp:** W8 demo cuối, PR/evidence, AI Lead review.
+**Cải tiến tiếp:** demo AI Lead trên staging, W8 demo cuối.
 
 **Demo link:** http://52.74.52.32:8027/docs  
 **Presentation:** http://52.74.52.32:8027/presentation (local: `evidence/W07_presentation.html`)  
 **Eval table:** `practice/week07/output/security_eval.json`  
+**Pipeline:** https://github.com/volinh2410/ai-fast-track-v12/actions/runs/52559896307  
 **PR link:** (điền khi mở)  
-**Next action:** tạo secret EC2 trên GitHub, commit/push `week07`, mở PR, demo AI Lead trên staging URL.
+**Next action:** demo AI Lead trên staging URL.

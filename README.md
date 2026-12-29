@@ -21,6 +21,7 @@ This kit provides **real synthetic fixtures and reusable local tools**; it inten
 - `scripts/evaluate_issue_classifier.py`: scoring harness; supply CSV with headers `issue_id,predicted_category,predicted_priority`
 - `evidence/weekly_pr_template.md`: required PR/evidence structure
 - `assignments/`: weekly handoff instructions; slide deck contains full requirements and PASS criteria
+- Week 7 gateway, Docker, CI, and staging: `practice/week07/README.md` and `infra/README.md`
 
 ## Safety and limitations
 - **TRAINING FIXTURES ONLY.** Do not copy real customer data into model APIs without written approval.

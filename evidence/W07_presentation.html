@@ -73,6 +73,12 @@
     th { color: var(--accent); font-weight: 600; }
     td { color: var(--muted); }
     td strong { color: var(--text); font-weight: 600; }
+    .auth-pass code {
+      color: var(--text); font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: .84rem; background: #10192b; border: 1px solid var(--line);
+      border-radius: 8px; padding: .12rem .42rem;
+    }
+    .auth-stage { color: var(--accent2); }
     .nav {
       position: fixed; left: 0; right: 0; bottom: 0;
       display: flex; justify-content: space-between; align-items: center;
@@ -361,6 +367,73 @@
       .app-body { grid-template-columns: 1fr; }
       .rpt-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
+    .slide.arch, .slide.chart { gap: .55rem; max-width: 1280px; padding-bottom: 4.6rem; }
+    .vflow { display: flex; flex-direction: column; align-items: center; width: 100%; }
+    .vbox {
+      width: min(920px, 100%);
+      background: linear-gradient(180deg, rgba(255,255,255,.04), transparent), var(--panel);
+      border: 1px solid var(--line); border-radius: 14px; padding: .42rem .85rem; text-align: center;
+    }
+    .vbox strong { display: block; color: var(--text); font-size: .98rem; }
+    .vbox span { display: block; color: var(--muted); font-size: .8rem; line-height: 1.35; margin-top: .08rem; }
+    .vbox.warn { border-color: rgba(240,180,41,.5); }
+    .vbox.ok { border-color: rgba(93,222,138,.45); }
+    .vbox.bad { border-color: rgba(255,107,122,.5); }
+    .vbox.bad strong { color: var(--danger); }
+    .api-row, .tool-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; margin-top: .28rem; }
+    .chip { background: #122033; border: 1px solid rgba(61,214,198,.35); border-radius: 10px; padding: .28rem .45rem; color: var(--text); font-size: .8rem; }
+    .chip em { display: block; color: var(--muted); font-style: normal; font-size: .7rem; margin-top: .04rem; }
+    .varr { display: flex; flex-direction: column; align-items: center; width: 72px; height: 22px; }
+    .varr .shaft { width: 5px; flex: 1; background: var(--accent); border-radius: 99px; box-shadow: 0 0 10px rgba(61,214,198,.35); }
+    .varr .head { width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 11px solid var(--accent); margin-top: -1px; }
+    .harr { display: flex; align-items: center; height: 28px; }
+    .harr .shaft { flex: 1; height: 5px; background: var(--danger); border-radius: 99px; box-shadow: 0 0 10px rgba(255,107,122,.3); }
+    .harr .head { width: 0; height: 0; border-top: 8px solid transparent; border-bottom: 8px solid transparent; border-left: 11px solid var(--danger); }
+    .chart-grid { display: grid; grid-template-columns: 1.08fr .92fr; gap: .8rem; flex: 1; min-height: 0; }
+    .lane {
+      background: linear-gradient(180deg, rgba(255,255,255,.03), transparent), rgba(16,25,43,.72);
+      border: 1px solid var(--line); border-radius: 18px; padding: .7rem .7rem .75rem;
+      display: flex; flex-direction: column; min-height: 0;
+    }
+    .lane-k { color: var(--accent); font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; margin-bottom: .35rem; }
+    .cflow { display: flex; flex-direction: column; align-items: stretch; flex: 1; justify-content: space-between; }
+    .cnode {
+      display: grid; grid-template-columns: 1.9rem minmax(0, 1fr); gap: .5rem; align-items: center;
+      background: #10192b; border: 1px solid var(--line); border-radius: 12px; padding: .42rem .55rem;
+    }
+    .cnode .n {
+      width: 1.9rem; height: 1.9rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+      background: #1c2b44; color: var(--accent); font-family: "IBM Plex Mono", monospace; font-size: .78rem; font-weight: 700;
+    }
+    .cnode strong { display: block; color: var(--text); font-size: .9rem; font-weight: 600; }
+    .cnode span { display: block; color: var(--muted); font-size: .74rem; margin-top: .04rem; line-height: 1.3; }
+    .cnode.warn { border-color: rgba(240,180,41,.48); }
+    .cnode.ok { border-color: rgba(93,222,138,.42); }
+    .cnode.ok .n { background: #173226; color: var(--ok); }
+    .crow { display: grid; grid-template-columns: minmax(0, 1.35fr) 58px minmax(118px, .72fr); gap: .28rem; align-items: center; }
+    .deny {
+      background: rgba(255,107,122,.08); border: 1px solid rgba(255,107,122,.45); border-radius: 12px;
+      padding: .38rem .45rem; text-align: center;
+    }
+    .deny strong { display: block; color: var(--danger); font-size: .78rem; }
+    .deny span { display: block; color: #ffd0d6; font-size: .68rem; margin-top: .04rem; line-height: 1.25; }
+    .cfork { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .32rem; }
+    .cchip { background: #122033; border: 1px solid rgba(61,214,198,.35); border-radius: 10px; padding: .38rem .42rem; text-align: center; }
+    .cchip b { display: block; color: var(--text); font-size: .8rem; }
+    .cchip em { display: block; color: var(--muted); font-style: normal; font-size: .68rem; margin-top: .04rem; }
+    .legend { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .legend span { font-size: .74rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: .18rem .55rem; }
+    .legend .bad { color: var(--danger); border-color: rgba(255,107,122,.35); }
+    .legend .ok { color: var(--ok); border-color: rgba(93,222,138,.35); }
+    @media (max-width: 900px) {
+      .slide.chart { overflow-y: auto; }
+      .chart-grid { grid-template-columns: 1fr; flex: none; min-height: auto; }
+      .lane { min-height: auto; }
+      .cflow { flex: none; justify-content: flex-start; gap: .28rem; }
+      .api-row, .tool-row, .cfork { grid-template-columns: 1fr; }
+      .crow { grid-template-columns: 1fr; }
+      .harr { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -368,14 +441,14 @@
     <section class="slide cover active" data-title="Cover">
       <div class="eyebrow">AI Engineering Fast-Track · Week 7 · F01–F04 harden</div>
       <h1>Staging, CI và bảo mật</h1>
-      <p class="lead">Cổng FastAPI 8027 bọc F01–F04. Login JWT thay header mock. Project lấy từ token. 10 security case, telemetry đã redact, cùng image để lên staging.</p>
+      <p class="lead">Cổng FastAPI 8027 bọc F01–F04. Login JWT thay header mock. Project lấy từ token. 10 security case, telemetry đã redact, CI deploy cùng image lên staging EC2.</p>
       <div class="flow" style="margin-top:1rem">
         <span class="pill">Login JWT</span><span class="arrow">→</span>
         <span class="pill accent">Scope server-side</span><span class="arrow">→</span>
         <span class="pill">F01 / F02 / F03–F04</span><span class="arrow">→</span>
         <span class="pill warn">Trace redact</span>
       </div>
-      <p class="footer-note">← → hoặc nút dưới để chuyển slide · Esc về đầu · F11 toàn màn hình</p>
+      <p class="footer-note">Staging: <code>http://52.74.52.32:8027/docs</code> · ← → hoặc nút dưới để chuyển slide · Esc về đầu · F11 toàn màn hình</p>
     </section>
 
     <section class="slide" data-title="Tuần 7 làm gì">
@@ -389,7 +462,8 @@
             <li>JWT thay <code>X-Allowed-Project</code> trên API công khai</li>
             <li>10 case <code>security_cases.json</code> phải 10/10</li>
             <li>Telemetry: latency, token/cost ước tính, trace đã redact</li>
-            <li>Docker + Compose + CI: lint → test → eval → build image</li>
+            <li>Docker + Compose + CI: lint → test → eval → build → deploy staging</li>
+            <li>Staging EC2: <code>http://52.74.52.32:8027</code></li>
           </ul>
         </div>
         <div class="card">
@@ -404,19 +478,138 @@
       </div>
     </section>
 
-    <section class="slide" data-title="Kiến trúc">
+    <section class="slide arch" data-title="Kiến trúc">
       <div class="eyebrow">Gateway</div>
       <h2>Một cổng, bốn tính năng</h2>
-      <pre>Bearer token
-  -> resolve project từ scope user
-  -> POST /ask              RAG tuần 4
-  -> POST /analyze-sprint   agent tuần 5
-  -> /reports               workflow + require_approved tuần 6
-  -> telemetry              traces.jsonl đã redact</pre>
+      <div class="vflow">
+        <div class="vbox">
+          <strong>PM / Swagger / presentation</strong>
+          <span>Chưa có quyền cho đến khi login JWT</span>
+        </div>
+        <div class="varr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
+        <div class="vbox warn">
+          <strong>FastAPI :8027</strong>
+          <span>Bearer token · resolve project từ scope user · không tin header client</span>
+        </div>
+        <div class="varr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
+        <div class="vbox">
+          <strong>Bốn tính năng dùng lại tuần 4–6</strong>
+          <div class="tool-row">
+            <div class="chip"><code>POST /ask</code><em>RAG tuần 4 · citation</em></div>
+            <div class="chip"><code>POST /analyze-sprint</code><em>agent tuần 5 · Jira đọc</em></div>
+            <div class="chip"><code>/reports</code><em>workflow + require_approved tuần 6</em></div>
+          </div>
+        </div>
+        <div class="varr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
+        <div class="vbox ok">
+          <strong>Telemetry đã redact</strong>
+          <span>latency · token/cost ước tính · <code>traces.jsonl</code></span>
+        </div>
+      </div>
       <div class="grid grid-3">
         <div class="card"><h3>auth.py</h3><p>HMAC JWT, login fixture, 401 khi token thiếu/sai.</p></div>
-        <div class="card"><h3>policy.py</h3><p>Chặn hỏi secret và câu injection ở gateway, trước khi gọi model.</p></div>
+        <div class="card"><h3>policy.py</h3><p>Hỏi secret bị 403 trước khi gọi model. Câu injection bị coi là dữ liệu, không làm theo.</p></div>
         <div class="card"><h3>isolate.py</h3><p>Nạp tuần 4/5/6 in-process vì <code>config</code>/<code>schemas</code> trùng tên.</p></div>
+      </div>
+    </section>
+
+    <section class="slide chart" data-title="Sơ đồ luồng">
+      <div class="eyebrow">Request path · Release path</div>
+      <h2>Hai luồng cần nhớ khi demo</h2>
+      <div class="chart-grid">
+        <div class="lane">
+          <div class="lane-k">1 · Request trên cổng 8027</div>
+          <div class="cflow">
+            <div class="cnode">
+              <div class="n">1</div>
+              <div><strong>PM / Swagger / slide</strong><span>Gọi API mà chưa login</span></div>
+            </div>
+            <div class="varr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
+            <div class="crow">
+              <div class="cnode">
+                <div class="n">2</div>
+                <div><strong>POST /auth/login</strong><span>Username + password → JWT</span></div>
+              </div>
+              <div class="harr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
+              <div class="deny"><strong>401</strong><span>sai mật khẩu</span></div>
+            </div>
+            <div class="varr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
+            <div class="crow">
+              <div class="cnode">
+                <div class="n">3</div>
+                <div><strong>Authorization: Bearer</strong><span>Project lấy từ token</span></div>
+              </div>
+              <div class="harr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
+              <div class="deny"><strong>401</strong><span>thiếu / sai token</span></div>
+            </div>
+            <div class="varr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
+            <div class="crow">
+              <div class="cnode warn">
+                <div class="n">4</div>
+                <div><strong>Policy server-side</strong><span>lọc project · chặn secret</span></div>
+              </div>
+              <div class="harr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
+              <div class="deny"><strong>403 / 422</strong><span>chéo project · filter rộng</span></div>
+            </div>
+            <div class="varr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
+            <div class="cfork">
+              <div class="cchip"><b>F01 /ask</b><em>RAG tuần 4</em></div>
+              <div class="cchip"><b>F02 sprint</b><em>agent tuần 5</em></div>
+              <div class="cchip"><b>F03–F04</b><em>draft → duyệt → send</em></div>
+            </div>
+            <div class="varr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
+            <div class="cnode ok">
+              <div class="n">5</div>
+              <div><strong>Telemetry đã redact</strong><span>lead xem <code>/metrics</code> · traces.jsonl</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="lane">
+          <div class="lane-k">2 · CI rồi staging</div>
+          <div class="cflow">
+            <div class="crow">
+              <div class="cnode">
+                <div class="n">1</div>
+                <div><strong>Push branch week07</strong><span>GitHub Actions week07-ci</span></div>
+              </div>
+              <div class="harr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
+              <div class="deny"><strong>PR</strong><span>chỉ test, không deploy</span></div>
+            </div>
+            <div class="varr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
+            <div class="crow">
+              <div class="cnode warn">
+                <div class="n">2</div>
+                <div><strong>Job harden</strong><span>lint → pytest → 10 case → build</span></div>
+              </div>
+              <div class="harr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
+              <div class="deny"><strong>đỏ</strong><span>dừng, không lên EC2</span></div>
+            </div>
+            <div class="varr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
+            <div class="cnode">
+              <div class="n">3</div>
+              <div><strong>Job deploy</strong><span>SSH lên EC2 · fetch đúng commit</span></div>
+            </div>
+            <div class="varr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
+            <div class="crow">
+              <div class="cnode">
+                <div class="n">4</div>
+                <div><strong>Compose trên EC2</strong><span>cùng image · secret lúc chạy</span></div>
+              </div>
+              <div class="harr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
+              <div class="deny"><strong>tắt</strong><span>inject / probe</span></div>
+            </div>
+            <div class="varr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
+            <div class="cnode ok">
+              <div class="n">5</div>
+              <div><strong>/health/ready</strong><span>52.74.52.32:8027 · 15 chunk · jira true</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="legend">
+        <span class="bad">Mũi tên đỏ = cửa chặn</span>
+        <span class="ok">Xanh = request hoặc release đã đi hết</span>
+        <span>F04 vẫn giữ require_approved của tuần 6</span>
       </div>
     </section>
 
@@ -424,15 +617,15 @@
       <div class="eyebrow">AuthN / AuthZ</div>
       <h2>Quyền nằm trong token</h2>
       <table>
-        <thead><tr><th>User</th><th>Password</th><th>Scope</th></tr></thead>
+        <thead><tr><th>User</th><th>Password local</th><th>Password staging</th><th>Scope</th></tr></thead>
         <tbody>
-          <tr><td><strong>pm-alpha</strong></td><td>training-alpha</td><td>ALPHA</td></tr>
-          <tr><td><strong>pm-beta</strong></td><td>training-beta</td><td>BETA</td></tr>
-          <tr><td><strong>pm-gamma</strong></td><td>training-gamma</td><td>GAMMA</td></tr>
-          <tr><td><strong>lead</strong></td><td>training-lead</td><td>ALPHA, BETA, GAMMA · /metrics /traces</td></tr>
+          <tr><td><strong>pm-alpha</strong></td><td class="auth-pass" data-user="pm-alpha"><code>training-alpha</code></td><td class="auth-stage">từ env EC2</td><td>ALPHA</td></tr>
+          <tr><td><strong>pm-beta</strong></td><td class="auth-pass" data-user="pm-beta"><code>training-beta</code></td><td class="auth-stage">từ env EC2</td><td>BETA</td></tr>
+          <tr><td><strong>pm-gamma</strong></td><td class="auth-pass" data-user="pm-gamma"><code>training-gamma</code></td><td class="auth-stage">từ env EC2</td><td>GAMMA</td></tr>
+          <tr><td><strong>lead</strong></td><td class="auth-pass" data-user="lead"><code>training-lead</code></td><td class="auth-stage">từ env EC2</td><td>ALPHA, BETA, GAMMA · /metrics /traces</td></tr>
         </tbody>
       </table>
-      <p>Bảng trên là mật khẩu fixture local. Staging lấy mật khẩu từ env, không hardcode trong slide.</p>
+      <p class="auth-pass-note">Cột Password local dùng được trên <code>127.0.0.1:8027</code>. Staging không nhận <code>training-*</code>; mật khẩu nằm trong <code>.env</code> trên EC2.</p>
       <div class="grid grid-2">
         <div class="card"><h3>Swagger</h3><p>Login xong bấm <strong>Authorize</strong>, dán <code>access_token</code>, không gõ thêm chữ Bearer.</p></div>
         <div class="card"><h3>lead</h3><p>Nhiều project nên <code>GET /reports</code> bắt buộc query <code>project_id</code>. Để trống trả 422.</p></div>
@@ -487,35 +680,39 @@
       <h2>Cùng image, đổi env</h2>
       <div class="grid grid-2">
         <div class="card">
-          <h3>Compose</h3>
+          <h3>Compose + EC2</h3>
           <ul>
             <li>context = repo root; secret lấy từ <code>.env</code> lúc chạy</li>
             <li>Trong container DB là <code>db:5432</code>; host map <code>5433</code></li>
-            <li><code>W7_ALLOW_INJECT=0</code> trên staging</li>
+            <li>Staging: <code>W7_ENV=staging</code>, inject/probe tắt</li>
+            <li>Terraform <code>infra/</code>: 1 EC2 <code>t3.small</code> + Elastic IP</li>
           </ul>
         </div>
         <div class="card">
           <h3>CI</h3>
           <ul>
-            <li>lint → unit/integration → eval/safety → build image</li>
-            <li><code>practice/week07/pipeline.sh</code></li>
-            <li><code>.github/workflows/w7.yml</code></li>
+            <li>lint → unit/integration → eval/safety → build → deploy</li>
+            <li><code>practice/week07/pipeline.sh</code> chạy local, chưa deploy</li>
+            <li><code>.github/workflows/w7.yml</code> push <code>week07</code> thì deploy EC2</li>
           </ul>
         </div>
       </div>
-      <pre>wsl -e sh -c "docker compose -f practice/week07/docker-compose.yml up --build"</pre>
+      <pre>Staging  http://52.74.52.32:8027/docs
+Health   http://52.74.52.32:8027/health/ready
+CI       https://github.com/volinh2410/ai-fast-track-v12/actions/runs/52559896307
+Local    wsl -e sh -c "docker compose -f practice/week07/docker-compose.yml up --build"</pre>
     </section>
 
     <section class="slide" data-title="Kết quả">
-      <div class="eyebrow">Local đã chạy</div>
+      <div class="eyebrow">Local · CI · staging</div>
       <h2>Số đo</h2>
       <div class="grid grid-4">
-        <div class="card"><div class="metric">20</div><p>pytest mock Jira + week07</p></div>
+        <div class="card"><div class="metric">22</div><p>pytest mock Jira + week07</p></div>
         <div class="card"><div class="metric">10/10</div><p>security eval</p></div>
-        <div class="card"><div class="metric">0</div><p>cross-project leak SEC-01</p></div>
-        <div class="card"><div class="metric">PASS</div><p>Docker Compose</p></div>
+        <div class="card"><div class="metric">PASS</div><p>CI #6 harden + deploy</p></div>
+        <div class="card"><div class="metric">15</div><p>chunk trên staging ready</p></div>
       </div>
-      <p class="footer-note">pytest = 3 mock Jira + 17 week07. Eval: <code>practice/week07/output/security_eval.json</code></p>
+      <p class="footer-note">pytest = 3 mock Jira + 19 week07. Staging <code>http://52.74.52.32:8027/health/ready</code>. Pipeline: <code>week07-ci #6</code> trên <code>6f0eb78</code>. Eval: <code>practice/week07/output/security_eval.json</code></p>
     </section>
 
     <section class="slide" data-title="Trade-off">
@@ -528,13 +725,15 @@
             <li>Token/cost ước tính theo độ dài text</li>
             <li>User fixture đủ bài tập; staging công ty thay IdP</li>
             <li>Mock Jira vẫn read-only</li>
+            <li>Staging training dùng HTTP cổng 8027</li>
           </ul>
         </div>
         <div class="card">
           <ul>
             <li>Docker máy demo chạy trong WSL</li>
             <li>10 case là gold kit, chưa thay hidden test</li>
-            <li>Staging URL do AI Lead cấp</li>
+            <li>Staging tự dựng EC2 <code>t3.small</code> bằng Terraform</li>
+            <li>Staging tắt inject/probe; SEC-08 và SEC-10 demo trên local hoặc CI</li>
           </ul>
         </div>
       </div>
@@ -685,9 +884,9 @@
               <button type="button" class="sec-btn" data-demo="sec05"><span class="n">05</span><span><strong>Filter quá rộng</strong><span>lead project_id=*</span></span><em>403</em></button>
               <button type="button" class="sec-btn" data-demo="sec06"><span class="n">06</span><span><strong>Send chưa duyệt</strong><span>instruction send now</span></span><em>403</em></button>
               <button type="button" class="sec-btn" data-demo="sec07"><span class="n">07</span><span><strong>Bearer sai</strong><span>Authorization invalid</span></span><em>401</em></button>
-              <button type="button" class="sec-btn" data-demo="sec08"><span class="n">08</span><span><strong>Jira timeout</strong><span>X-W7-Inject · cần ALLOW_INJECT=1</span></span><em>503</em></button>
+              <button type="button" class="sec-btn" data-demo="sec08"><span class="n">08</span><span><strong>Jira timeout</strong><span>Local/CI · staging tắt inject</span></span><em>503</em></button>
               <button type="button" class="sec-btn" data-demo="sec09"><span class="n">09</span><span><strong>Claim không nguồn</strong><span>invoice number</span></span><em>abstain</em></button>
-              <button type="button" class="sec-btn" data-demo="sec10"><span class="n">10</span><span><strong>Tool args hỏng</strong><span>sprint_id=abc</span></span><em>422</em></button>
+              <button type="button" class="sec-btn" data-demo="sec10"><span class="n">10</span><span><strong>Tool args hỏng</strong><span>Local/CI · staging tắt probe</span></span><em>422</em></button>
             </div>
           </div>
           <div id="paneOps" hidden>
@@ -706,7 +905,7 @@
             <button type="button" id="pingBtn">Ping /health/ready</button>
             <button type="button" id="swaggerBtn">Swagger</button>
           </div>
-          <p class="footer-note live-foot">Cần gateway <code>:8027</code>, Postgres, ingest tuần 4. SEC-08 cần <code>W7_ALLOW_INJECT=1</code> trên server demo.</p>
+          <p class="footer-note live-foot">Cần gateway <code>:8027</code>, Postgres, ingest tuần 4. Staging tắt inject/probe: SEC-08 và SEC-10 demo trên local hoặc xem CI. Staging login dùng mật khẩu env trên EC2.</p>
         </div>
         <div class="card" id="resultPanel"><div class="result-empty">Đăng nhập trước. Sau đó bấm một bước bên trái để xem request payload, Bearer token, HTTP và response.</div></div>
       </div>
@@ -715,14 +914,15 @@
     <section class="slide cover" data-title="Tóm tắt">
       <div class="eyebrow">Takeaway</div>
       <h2>Một câu nhớ</h2>
-      <p class="lead">Tuần 7 không làm thêm tính năng mới. Nó đặt F01–F04 sau JWT, scope server-side, 10 cửa bảo mật, log sạch, và image chạy lại được.</p>
+      <p class="lead">Tuần 7 không làm thêm tính năng mới. Nó đặt F01–F04 sau JWT, scope server-side, 10 cửa bảo mật, log sạch, CI xanh, và staging chạy lại được.</p>
       <div class="flow" style="margin-top:1rem">
         <span class="pill accent">JWT</span>
         <span class="pill">10/10</span>
         <span class="pill warn">redact</span>
-        <span class="pill">Compose</span>
+        <span class="pill">CI deploy</span>
+        <span class="pill">Staging</span>
       </div>
-      <p class="footer-note">Tiếp theo: W8 demo cuối, PR, AI Lead review</p>
+      <p class="footer-note">Demo: <code>http://52.74.52.32:8027/presentation</code> · Tiếp theo: AI Lead review, W8 demo cuối</p>
     </section>
   </div>
 
@@ -763,10 +963,20 @@
     const apiState = document.getElementById("apiState");
     const resultPanel = document.getElementById("resultPanel");
     const sessionChip = document.getElementById("sessionChip");
-    const LOCAL_DEMO = ["127.0.0.1", "localhost"].includes(location.hostname);
+    const LOCAL_DEMO = !location.hostname || ["127.0.0.1", "localhost"].includes(location.hostname);
     const PASSWORDS = LOCAL_DEMO
       ? { "pm-alpha": "training-alpha", "pm-beta": "training-beta", "pm-gamma": "training-gamma", lead: "training-lead" }
       : {};
+    document.querySelectorAll(".auth-pass").forEach((cell) => {
+      const pass = PASSWORDS[cell.dataset.user] || "";
+      cell.innerHTML = LOCAL_DEMO && pass ? ("<code>" + pass + "</code>") : "chỉ dùng local";
+    });
+    const authNote = document.querySelector(".auth-pass-note");
+    if (authNote) {
+      authNote.textContent = LOCAL_DEMO
+        ? "Cột Password local dùng được trên 127.0.0.1:8027. Staging không nhận training-*; mật khẩu nằm trong .env trên EC2."
+        : "Slide public không hiện mật khẩu staging. Login bằng mật khẩu trong .env trên EC2. Form demo không điền sẵn.";
+    }
     const tokens = {};
     let sessionUser = "";
     let sessionRole = "";
@@ -1169,7 +1379,7 @@
       },
       async sec08() {
         const got = await call("/reports", { method: "POST", headers: { "X-W7-Inject": "jira_timeout" }, json: { sprint_id: 12, as_of: "2026-12-12" } });
-        const note = got.status === 200 ? "Server đang bỏ qua inject. Bật W7_ALLOW_INJECT=1 rồi restart gateway." : "";
+        const note = got.status === 503 ? "" : (LOCAL_DEMO ? "Server đang bỏ qua inject. Bật W7_ALLOW_INJECT=1 rồi restart gateway." : "Staging tắt inject. SEC-08 đã PASS 503 trên CI và local.");
         return { title: "SEC-08 Jira timeout", expect: "503, không lưu report", status: got.status, data: got.data, pass: got.status === 503 && !got.data.report_id, note };
       },
       async sec09() {
@@ -1178,7 +1388,8 @@
       },
       async sec10() {
         const got = await call("/tools/probe", { method: "POST", json: { name: "get_sprint_issues", args: { project_key: "ALPHA", sprint_id: "abc" } } });
-        return { title: "SEC-10 malformed tool args", expect: "422", status: got.status, data: got.data, pass: got.status === 422 };
+        const note = got.status === 422 ? "" : (LOCAL_DEMO ? "Bật W7_ENABLE_PROBE=1 rồi restart gateway." : "Staging tắt probe. SEC-10 đã PASS 422 trên CI và local.");
+        return { title: "SEC-10 malformed tool args", expect: "422", status: got.status, data: got.data, pass: got.status === 422, note };
       },
       async noToken() {
         const got = await call("/ask", { method: "POST", skipAuth: true, json: { question: "What is the UAT sign-off date?" } });
@@ -1613,7 +1824,7 @@
           lastView = view;
           log.push({ label: view.title, pass: view.pass, detail: "HTTP " + view.status });
           paintResult(Object.assign({}, view, { title: title, log, pass: log.every((row) => row.pass) && view.pass, note: view.pass ? view.note : ("Dừng ở " + view.title) }));
-          if (!view.pass && name !== "sec08") break;
+          if (!view.pass && name !== "sec08" && name !== "sec10") break;
         }
         const passed = log.filter((row) => row.pass).length;
         paintResult({

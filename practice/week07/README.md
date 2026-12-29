@@ -68,14 +68,17 @@ Chạy test trong một terminal khác:
 ```powershell
 .\.venv\Scripts\Activate.ps1
 pytest -q practice/week07/tests
+pytest -q tests/test_mock_jira.py
 python practice/week07/evaluate_security.py
 ```
+
+Kỳ vọng: `19 passed` cho week07, `3 passed` cho mock Jira, security eval `10/10`.
 
 Test và eval xóa các báo cáo đang lưu trong DB trước khi chạy.
 
 ## Demo trên slide
 
-Mở `http://127.0.0.1:8027/presentation#10` khi gateway đang chạy. Slide 10 có form đăng nhập. Sau khi login, slide hiện user và tên role (PM ALPHA / Delivery lead). Sau đó mới gọi API: luồng F01–F04, tab **Draft → sent** theo giao diện app (danh sách, soạn draft, nộp, duyệt, gửi), 10 security case, telemetry đã redact. Dùng `lead` khi demo `/metrics` và `/traces`.
+Mở `http://127.0.0.1:8027/presentation#11` khi gateway đang chạy. Slide 11 có form đăng nhập. Sau khi login, slide hiện user và tên role (PM ALPHA / Delivery lead). Sau đó mới gọi API: luồng F01–F04, tab **Draft → sent** theo giao diện app (danh sách, soạn draft, nộp, duyệt, gửi), 10 security case, telemetry đã redact. Dùng `lead` khi demo `/metrics` và `/traces`.
 
 Để demo SEC-08 timeout, chạy local với `$env:W7_ALLOW_INJECT = "1"`. Staging giữ `0`.
 
