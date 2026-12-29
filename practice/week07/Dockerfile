@@ -22,6 +22,7 @@ COPY app /app/app
 COPY data /app/data
 COPY practice /app/practice
 COPY scripts /app/scripts
+COPY evidence /app/evidence
 COPY pytest.ini /app/pytest.ini
 
 EXPOSE 8027

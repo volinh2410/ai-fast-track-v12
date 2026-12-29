@@ -22,9 +22,16 @@ DATABASE_URL = (
     or "postgresql://training:training@127.0.0.1:5433/aibootcamp"
 ).strip()
 
-JWT_SECRET = (os.getenv("W7_JWT_SECRET") or "training-week07-local-only").strip()
+DEFAULT_JWT_SECRET = "training-week07-local-only"
+JWT_SECRET = (os.getenv("W7_JWT_SECRET") or DEFAULT_JWT_SECRET).strip()
 JWT_TTL_SECONDS = int(os.getenv("W7_JWT_TTL_SECONDS") or str(8 * 3600))
 PROMPT_VERSION = (os.getenv("W7_PROMPT_VERSION") or "W7-gateway-v1").strip()
+PASSWORD_ENVS = (
+    "W7_PM_ALPHA_PASSWORD",
+    "W7_PM_BETA_PASSWORD",
+    "W7_PM_GAMMA_PASSWORD",
+    "W7_LEAD_PASSWORD",
+)
 
 # Gia uoc tinh khi upstream khong tra usage. Chi de telemetry, khong phai hoa don.
 COST_PER_1K_INPUT = float(os.getenv("W7_COST_PER_1K_INPUT") or "0.00015")
@@ -33,8 +40,40 @@ COST_PER_1K_OUTPUT = float(os.getenv("W7_COST_PER_1K_OUTPUT") or "0.00060")
 PROJECTS = ("ALPHA", "BETA", "GAMMA")
 
 
+def _flag(name: str, default: str = "0") -> bool:
+    return (os.getenv(name) or default).strip() not in ("0", "false", "False")
+
+
 def allow_inject() -> bool:
-    return (os.getenv("W7_ALLOW_INJECT") or "0").strip() not in ("0", "false", "False")
+    return _flag("W7_ALLOW_INJECT")
+
+
+def allow_probe() -> bool:
+    raw = os.getenv("W7_ENABLE_PROBE")
+    if raw is not None and raw.strip() != "":
+        return raw.strip() not in ("0", "false", "False")
+    return runtime_env() not in {"staging", "production"}
+
+
+def cors_origins() -> list[str]:
+    raw = (os.getenv("W7_CORS_ORIGINS") or "http://127.0.0.1:8027,http://localhost:8027").strip()
+    return [item.strip() for item in raw.split(",") if item.strip()]
+
+
+def runtime_env() -> str:
+    return (os.getenv("W7_ENV") or "local").strip().lower()
+
+
+def assert_runtime_secrets() -> None:
+    """Staging/production khong duoc chay bang secret mac dinh trong source."""
+    if runtime_env() not in {"staging", "production"}:
+        return
+    secret = (os.getenv("W7_JWT_SECRET") or "").strip()
+    if not secret or secret == DEFAULT_JWT_SECRET:
+        raise RuntimeError("W7_JWT_SECRET must be set for staging")
+    missing = [name for name in PASSWORD_ENVS if not (os.getenv(name) or "").strip()]
+    if missing:
+        raise RuntimeError("staging passwords must come from env: " + ", ".join(missing))
 
 
 def users() -> dict[str, dict]:

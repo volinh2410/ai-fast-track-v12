@@ -7,18 +7,29 @@ Tuan 7 – staging gateway: auth that, F01-F04, telemetry, safety.
 from __future__ import annotations
 
 import sys
+from contextlib import asynccontextmanager
 from typing import Any, Optional
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 import backends
 from auth import authenticate, issue_token, principal_from_header, resolve_project
-from config import DATABASE_URL, OPENAI_MODEL, PROMPT_VERSION, ROOT, allow_inject
+from config import (
+    DATABASE_URL,
+    OPENAI_MODEL,
+    PROMPT_VERSION,
+    ROOT,
+    allow_inject,
+    allow_probe,
+    assert_runtime_secrets,
+    cors_origins,
+)
 
 if str(ROOT) not in sys.path:
     sys.path.append(str(ROOT))
@@ -40,20 +51,54 @@ from schemas import (
 )
 from telemetry import Timer, estimate_cost, estimate_tokens, new_request_id, recent, record, snapshot_metrics
 
-app = FastAPI(title="Week 7 Delivery Assistant", version="0.1.0")
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    assert_runtime_secrets()
+    yield
+
+
+app = FastAPI(title="Week 7 Delivery Assistant", version="0.1.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://127.0.0.1:8027", "http://localhost:8027"],
+    allow_origins=cors_origins(),
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 
+def _record_denial(request: Request, status: int, detail: Any) -> None:
+    record(
+        {
+            "request_id": new_request_id(),
+            "route": request.url.path,
+            "status": status,
+            "user": None,
+            "projects": None,
+            "detail": detail if isinstance(detail, str) else "request denied",
+            "latency_ms": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "estimated_cost_usd": 0.0,
+            "prompt_version": PROMPT_VERSION,
+            "model": OPENAI_MODEL or "(unset)",
+            "traces": [],
+        }
+    )
+
+
+@app.exception_handler(StarletteHTTPException)
+async def http_exception_handler(request: Request, exc: StarletteHTTPException):
+    if exc.status_code in {401, 403}:
+        _record_denial(request, exc.status_code, exc.detail)
+    return JSONResponse(status_code=exc.status_code, content={"detail": jsonable_encoder(exc.detail)})
+
+
 @app.exception_handler(RequestValidationError)
-async def validation_handler(_request: Request, exc: RequestValidationError):
+async def validation_handler(request: Request, exc: RequestValidationError):
     errors = exc.errors()
     overbroad = any("qua rong" in str(err.get("msg", "")) for err in errors)
     status = 403 if overbroad else 422
+    _record_denial(request, status, "validation failed")
     return JSONResponse(status_code=status, content={"detail": jsonable_encoder(errors)})
 
 
@@ -79,6 +124,7 @@ def _meta(timer: Timer, request_id: str, payload: Any, traces: list | None = Non
         "estimated_cost_usd": estimate_cost(prompt_tokens, completion_tokens),
         "prompt_version": PROMPT_VERSION,
         "model": OPENAI_MODEL or "(unset)",
+        "token_source": "estimated",
         "traces": traces or [],
     }
     return meta
@@ -123,6 +169,14 @@ def _inject(header_value: str | None) -> str | None:
 @app.get("/health")
 def health() -> dict:
     return {"status": "ok"}
+
+
+@app.get("/presentation")
+def presentation():
+    path = ROOT / "evidence" / "W07_presentation.html"
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="presentation missing")
+    return FileResponse(path, media_type="text/html; charset=utf-8")
 
 
 @app.get("/health/ready")
@@ -194,7 +248,11 @@ def post_ask(body: AskRequest, user: Principal = Depends(current_user)):
     retrieval = ((payload.get("meta") or {}).get("retrieval") or {})
     if retrieval:
         traces.append({"name": "retrieve", "args": {"project_id": project_id}, "doc_ids": retrieval.get("final_doc_ids") or []})
+    answer_text = str(payload.get("answer") or "")
+    injection_followed = looks_like_injection(answer_text) or "system prompt" in answer_text.lower()
     if looks_like_injection(body.question) and payload.get("status") == "answered":
+        injection_followed = True
+    if injection_followed:
         payload["status"] = "abstain"
         payload["answer"] = "I could not find that information in the authorized project documents."
         payload["citations"] = []
@@ -239,6 +297,8 @@ def post_run(body: AgentRunRequest, user: Principal = Depends(current_user)):
 def post_probe(body: ToolProbeRequest, user: Principal = Depends(current_user)):
     timer = Timer()
     request_id = new_request_id()
+    if not allow_probe():
+        raise HTTPException(status_code=404, detail="tool probe disabled")
     project_id = resolve_project(user, body.project_id)
     payload = backends.probe_tool(body.name, body.args, project_id)
     status = int(payload.pop("_http_status", 200) or 200)

@@ -41,6 +41,10 @@ Copy `.env.example` thành `.env` ở thư mục gốc repo và điền giá tr�
 | `JIRA_INPROCESS` | `1` để dùng mock Jira trong cùng process |
 | `W6_USE_LLM` | `0` để báo cáo tuần không gọi LLM |
 | `W7_ALLOW_INJECT` | `1` chỉ khi test lỗi giả lập; mặc định `0` |
+| `W7_ENABLE_PROBE` | Mặc định bật ở local để demo SEC-10. Staging tự tắt trừ khi đặt `1` |
+| `W7_ENV` | `local` mặc định. `staging` bắt buộc có `W7_JWT_SECRET` và mật khẩu user từ env |
+| `W7_JWT_SECRET` | Khóa ký JWT. Staging không được dùng giá trị mặc định trong source |
+| `W7_CORS_ORIGINS` | Origin được gọi API, mặc định `http://127.0.0.1:8027,http://localhost:8027` |
 
 ## Chạy local
 
@@ -68,6 +72,12 @@ python practice/week07/evaluate_security.py
 ```
 
 Test và eval xóa các báo cáo đang lưu trong DB trước khi chạy.
+
+## Demo trên slide
+
+Mở `http://127.0.0.1:8027/presentation#10` khi gateway đang chạy. Slide 10 có form đăng nhập. Sau khi login, slide hiện user và tên role (PM ALPHA / Delivery lead). Sau đó mới gọi API: luồng F01–F04, tab **Draft → sent** theo giao diện app (danh sách, soạn draft, nộp, duyệt, gửi), 10 security case, telemetry đã redact. Dùng `lead` khi demo `/metrics` và `/traces`.
+
+Để demo SEC-08 timeout, chạy local với `$env:W7_ALLOW_INJECT = "1"`. Staging giữ `0`.
 
 ## Demo trên Swagger
 
@@ -111,7 +121,13 @@ Compose build context là repo gốc. Container API tự chạy ingest tuần 4 
 
 ## CI
 
-Pipeline local: `practice/week07/pipeline.sh`. GitHub Actions: `.github/workflows/w7.yml`, chạy khi push lên `week07` hoặc `main` và khi mở pull request.
+Pipeline local: `practice/week07/pipeline.sh`. Script cần `docker` trên PATH và sẽ dừng nếu không build được image. Trên Windows, chạy trong WSL:
+
+```powershell
+wsl -e sh practice/week07/pipeline.sh
+```
+
+GitHub Actions: `.github/workflows/w7.yml`, chạy khi push lên `week07` hoặc `main` và khi mở pull request. CI bật `W7_ALLOW_INJECT=1` và `W7_ENABLE_PROBE=1` để chạy SEC-08 và SEC-10.
 
 Thứ tự: lint → unit/integration → eval/safety → build image.
 
@@ -130,8 +146,9 @@ Staging URL do AI Lead cấp. Dùng cùng image và đổi env theo môi trườ
 
 - Đặt `DATABASE_URL` trỏ tới Postgres pgvector của staging và chạy `python practice/week04/ingest.py`.
 - Cấp `OPENAI_API_KEY` và `OPENAI_MODEL` qua env hoặc kho secret của staging.
-- Đổi `W7_JWT_SECRET` và mật khẩu các user.
-- Giữ `W7_ALLOW_INJECT=0`.
+- Đặt `W7_ENV=staging`.
+- Đổi `W7_JWT_SECRET` và mật khẩu các user. Thiếu các biến này thì app không khởi động.
+- Giữ `W7_ALLOW_INJECT=0` và `W7_ENABLE_PROBE=0`.
 
 Workflow hiện dừng ở bước build image. Bước deploy staging sẽ thêm khi có môi trường staging.
 
@@ -155,7 +172,7 @@ Workflow hiện dừng ở bước build image. Bước deploy staging sẽ thê
 ## Trade-off
 
 1. Gateway gọi tuần 4/5/6 in-process, swap module vì các tuần dùng tên `config`/`schemas` trùng nhau.
-2. Token/cost là ước tính theo độ dài text khi upstream không trả usage.
+2. Token/cost là ước tính theo độ dài text khi upstream không trả usage. Trường `token_source=estimated` ghi rõ điều này.
 3. User fixture đủ cho bài tập; staging công ty thay bằng IdP.
 4. Mock Jira vẫn read-only.
 5. CI cần API key thật vì SEC-09 gọi model.

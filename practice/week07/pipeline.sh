@@ -16,10 +16,10 @@ echo "== eval/safety =="
 python practice/week07/evaluate_security.py
 
 echo "== build image =="
-if command -v docker >/dev/null 2>&1; then
-  docker build -f practice/week07/Dockerfile -t delivery-assistant-w7:local .
-else
-  echo "docker not on PATH; skip image build"
+if ! command -v docker >/dev/null 2>&1; then
+  echo "docker not on PATH; image build is required"
+  exit 1
 fi
+docker build -f practice/week07/Dockerfile -t delivery-assistant-w7:local .
 
 echo "PIPELINE PASS"

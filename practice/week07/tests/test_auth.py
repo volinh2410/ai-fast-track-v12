@@ -1,5 +1,7 @@
+import pytest
 from fastapi.testclient import TestClient
 
+from config import assert_runtime_secrets
 from conftest import login
 
 
@@ -46,3 +48,20 @@ def test_cross_project_token_denied(client: TestClient):
         json={"project_id": "BETA", "sprint_id": 12, "as_of": "2026-12-12"},
     )
     assert res.status_code == 403
+
+
+def test_denied_request_is_traced(client: TestClient):
+    missing = client.post("/ask", json={"question": "What is the UAT sign-off date?"})
+    assert missing.status_code == 401
+    lead = login(client, "lead")
+    traces = client.get("/traces", headers=lead)
+    assert traces.status_code == 200
+    statuses = [row.get("status") for row in traces.json().get("items") or []]
+    assert 401 in statuses
+
+
+def test_staging_rejects_default_jwt_secret(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("W7_ENV", "staging")
+    monkeypatch.delenv("W7_JWT_SECRET", raising=False)
+    with pytest.raises(RuntimeError, match="W7_JWT_SECRET"):
+        assert_runtime_secrets()

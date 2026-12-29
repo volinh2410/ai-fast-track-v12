@@ -10,6 +10,7 @@ os.environ["JIRA_INPROCESS"] = "1"
 os.environ["W6_USE_LLM"] = "0"
 os.environ["W6_ALLOW_INJECT"] = "1"
 os.environ["W7_ALLOW_INJECT"] = "1"
+os.environ["W7_ENABLE_PROBE"] = "1"
 
 WEEK07 = Path(__file__).resolve().parents[1]
 ROOT = WEEK07.parent.parent
