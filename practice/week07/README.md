@@ -127,9 +127,9 @@ Pipeline local: `practice/week07/pipeline.sh`. Script cần `docker` trên PATH 
 wsl -e sh practice/week07/pipeline.sh
 ```
 
-GitHub Actions: `.github/workflows/w7.yml`, chạy khi push lên `week07` hoặc `main` và khi mở pull request. CI bật `W7_ALLOW_INJECT=1` và `W7_ENABLE_PROBE=1` để chạy SEC-08 và SEC-10.
+GitHub Actions: `.github/workflows/w7.yml`, chạy khi push lên `week07` hoặc `main`, khi mở pull request, và khi bấm **Run workflow**. CI bật `W7_ALLOW_INJECT=1` và `W7_ENABLE_PROBE=1` để chạy SEC-08 và SEC-10.
 
-Thứ tự: lint → unit/integration → eval/safety → build image → deploy staging khi push `week07`/`main`.
+Thứ tự: lint → unit/integration → eval/safety → build image → deploy staging khi push `week07`/`main` hoặc chạy tay.
 
 Trước khi chạy GitHub Actions, tạo repository secret tại **Settings → Secrets and variables → Actions → New repository secret**:
 
@@ -140,8 +140,9 @@ Trước khi chạy GitHub Actions, tạo repository secret tại **Settings →
 | `EC2_HOST` | Public IP staging, hiện `52.74.52.32` |
 | `EC2_USER` | `ubuntu` |
 | `EC2_SSH_KEY` | Nội dung file `infra/w7-staging.pem` |
+| `EC2_KNOWN_HOSTS` | Host key của EC2. Trên máy này `ssh-keyscan` Windows bị lỗi KEX; lấy bằng SSH: `ssh -i infra/w7-staging.pem ubuntu@52.74.52.32 "cat /etc/ssh/ssh_host_ed25519_key.pub"` rồi thêm dòng `52.74.52.32 ssh-ed25519 AAAA...` |
 
-Nếu thiếu `OPENAI_API_KEY` / `OPENAI_MODEL`, `test_sec09_missing_source_abstain` fail với `500` và thông báo `Thieu OPENAI_API_KEY trong .env`. PR chỉ chạy test, không deploy.
+Nếu thiếu `OPENAI_API_KEY` / `OPENAI_MODEL`, `test_sec09_missing_source_abstain` fail với `500` và thông báo `Thieu OPENAI_API_KEY trong .env`. PR chỉ chạy test, không deploy. Job deploy dùng GitHub Environment `staging`.
 
 ## Staging
 
@@ -157,7 +158,7 @@ Tạo máy staging: xem `infra/README.md`. Terraform dựng EC2, Docker và clon
 
 Staging hiện tại: [http://52.74.52.32:8027/docs](http://52.74.52.32:8027/docs). Health: [http://52.74.52.32:8027/health/ready](http://52.74.52.32:8027/health/ready). Mật khẩu staging nằm trong `.env` trên EC2, không commit.
 
-Sau khi CI xanh, job `deploy` SSH vào EC2, checkout đúng commit, chạy `practice/week07/deploy_staging.sh`, rồi đợi `/health/ready`.
+Sau khi CI xanh, job `deploy` checkout đúng commit trên runner, copy `deploy_staging.sh` sang EC2, fetch đúng SHA, `compose up`, rồi kiểm tra `/health/ready` cả trên máy lẫn URL public.
 
 ## Đạt khi
 

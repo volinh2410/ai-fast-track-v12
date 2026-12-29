@@ -1,7 +1,13 @@
 #!/usr/bin/env sh
-# Deploy staging tren EC2: giu .env, lay code moi, compose up, doi /health/ready.
+# Deploy staging tren EC2: giu .env, fetch dung commit, compose up, doi /health/ready.
 set -eu
-ROOT="$(CDPATH= cd -- "$(dirname "$0")/../.." && pwd)"
+
+APP_ROOT=/home/ubuntu/ai-fast-track-v12
+if [ -f "$APP_ROOT/.env" ]; then
+  ROOT="$APP_ROOT"
+else
+  ROOT="$(CDPATH= cd -- "$(dirname "$0")/../.." && pwd)"
+fi
 cd "$ROOT"
 
 if [ ! -f .env ]; then
@@ -10,7 +16,9 @@ if [ ! -f .env ]; then
 fi
 
 if [ "${DEPLOY_REF:-}" != "" ]; then
-  git fetch origin
+  git remote set-branches origin '*'
+  git fetch origin --prune
+  git fetch origin "$DEPLOY_REF"
   git checkout --force "$DEPLOY_REF"
 fi
 

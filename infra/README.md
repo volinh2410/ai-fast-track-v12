@@ -67,7 +67,19 @@ May hien tai: `http://52.74.52.32:8027`.
 
 Mo SSH cho runner: `allow_github_actions_ssh = true` (mac dinh). Auth van dung key.
 
-Tao 3 secret `EC2_HOST`, `EC2_USER`, `EC2_SSH_KEY`. Push `week07` se deploy sau khi job `harden` xanh.
+Tao secret `EC2_HOST`, `EC2_USER`, `EC2_SSH_KEY`, `EC2_KNOWN_HOSTS`.
+
+`EC2_KNOWN_HOSTS` cua may hien tai:
+
+```
+52.74.52.32 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHKq3aEATVXJY2Rm/jqm1vM+qc6rPhdaRw5ApIj0GhA7
+52.74.52.32 ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC/HRjdY/+96w6s7d23SFI4533k0ROluNl4PjiIW977amVN7mjwmboXr6bVyTE/eYPI9iGhtCt1VEk6dArf76/X3FwffbiKT4gEqVoZZcEC54nRhXsyQ2gPh44BCUl31NjXqoCiTOcUoEaZfbWTYo21DVplcJnpnqO7/u+ejRUStWMfW/cK1zXCIewHGE2WxXdDWtIxBrtaQaXu1uXkoWeXruCjO144Gr+oAZZsRnXM1rUQWLvem4LJpe8Y9a6tCcMPC4kOEAjV4ooKjV+ELyCiEHij7pYbY0vJmsKuDEJhs/hzjdVzV0vY6AwNJF2/NJBA94mPWDmICg0UULP/wCM0SWpky5qu6R7zxoF7z5ash5RrERYCEMYOV+y7TsrL4EQjIYewcWWTh1/8C6+eIxOkxcCUU1Mu9mB28KEFNoFs90WXOD13bnRgyZxC4F5rAuYDMvpMd/brvRZxteL2wTLwI5jxXVzFwXn5/xn+Nm1+tTr+hy8DEv0L9eCZ3YkVvv8=
+52.74.52.32 ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBK/nZeOCUuKmlZzqFBAFx32n0WYjxNSzzKVnIls9Z7TVacck5pO2EJsSzFeOeBachxxi/amtvJ3VEMtD9oSAqRY=
+```
+
+Neu `terraform destroy` roi tao may moi, lay lai host key. `ssh-keyscan` tren Windows may nay bi loi KEX.
+
+Push `week07` hoac **Run workflow** se deploy sau khi job `harden` xanh.
 
 ## Tat may / xoa ha tang
 
