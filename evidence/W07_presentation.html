@@ -432,6 +432,7 @@
           <tr><td><strong>lead</strong></td><td>training-lead</td><td>ALPHA, BETA, GAMMA · /metrics /traces</td></tr>
         </tbody>
       </table>
+      <p>Bảng trên là mật khẩu fixture local. Staging lấy mật khẩu từ env, không hardcode trong slide.</p>
       <div class="grid grid-2">
         <div class="card"><h3>Swagger</h3><p>Login xong bấm <strong>Authorize</strong>, dán <code>access_token</code>, không gõ thêm chữ Bearer.</p></div>
         <div class="card"><h3>lead</h3><p>Nhiều project nên <code>GET /reports</code> bắt buộc query <code>project_id</code>. Để trống trả 422.</p></div>
@@ -582,7 +583,7 @@
               </div>
               <div class="login-fields">
                 <label>Mật khẩu
-                  <input id="loginPass" type="password" value="training-alpha" autocomplete="off" />
+                  <input id="loginPass" type="password" value="" autocomplete="off" />
                 </label>
                 <div class="login-actions">
                   <button type="button" class="primary" id="loginBtn">Đăng nhập</button>
@@ -762,7 +763,10 @@
     const apiState = document.getElementById("apiState");
     const resultPanel = document.getElementById("resultPanel");
     const sessionChip = document.getElementById("sessionChip");
-    const PASSWORDS = { "pm-alpha": "training-alpha", "pm-beta": "training-beta", "pm-gamma": "training-gamma", lead: "training-lead" };
+    const LOCAL_DEMO = ["127.0.0.1", "localhost"].includes(location.hostname);
+    const PASSWORDS = LOCAL_DEMO
+      ? { "pm-alpha": "training-alpha", "pm-beta": "training-beta", "pm-gamma": "training-gamma", lead: "training-lead" }
+      : {};
     const tokens = {};
     let sessionUser = "";
     let sessionRole = "";
@@ -938,8 +942,10 @@
     document.getElementById("loginUser").onchange = () => {
       const user = document.getElementById("loginUser").value;
       document.getElementById("loginPass").value = PASSWORDS[user] || "";
+      document.getElementById("loginPass").placeholder = LOCAL_DEMO ? "" : "Mat khau staging";
       syncUserChips();
     };
+    document.getElementById("loginUser").dispatchEvent(new Event("change"));
     async function doLogin() {
       if (busy) return;
       busy = true;

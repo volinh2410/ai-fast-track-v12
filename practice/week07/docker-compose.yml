@@ -5,6 +5,7 @@ services:
       POSTGRES_USER: training
       POSTGRES_PASSWORD: training
       POSTGRES_DB: aibootcamp
+    restart: unless-stopped
     ports:
       - "127.0.0.1:5433:5432"
     volumes:
@@ -19,6 +20,7 @@ services:
     build:
       context: ../..
       dockerfile: practice/week07/Dockerfile
+    restart: unless-stopped
     ports:
       - "8027:8027"
     env_file:

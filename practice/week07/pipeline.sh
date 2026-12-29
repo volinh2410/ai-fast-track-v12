@@ -1,5 +1,6 @@
 #!/usr/bin/env sh
 # CI local: lint -> unit/integration -> eval/safety -> build image
+# Deploy staging nam o GitHub Actions job deploy / practice/week07/deploy_staging.sh
 set -eu
 ROOT="$(CDPATH= cd -- "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"

@@ -129,20 +129,23 @@ wsl -e sh practice/week07/pipeline.sh
 
 GitHub Actions: `.github/workflows/w7.yml`, chạy khi push lên `week07` hoặc `main` và khi mở pull request. CI bật `W7_ALLOW_INJECT=1` và `W7_ENABLE_PROBE=1` để chạy SEC-08 và SEC-10.
 
-Thứ tự: lint → unit/integration → eval/safety → build image.
+Thứ tự: lint → unit/integration → eval/safety → build image → deploy staging khi push `week07`/`main`.
 
-Trước khi chạy GitHub Actions, tạo hai repository secret tại **Settings → Secrets and variables → Actions → New repository secret**:
+Trước khi chạy GitHub Actions, tạo repository secret tại **Settings → Secrets and variables → Actions → New repository secret**:
 
 | Secret | Giá trị |
 |---|---|
 | `OPENAI_API_KEY` | API key OpenAI, nên dùng key riêng cho CI và có giới hạn chi phí |
 | `OPENAI_MODEL` | Tên chat model |
+| `EC2_HOST` | Public IP staging, hiện `52.74.52.32` |
+| `EC2_USER` | `ubuntu` |
+| `EC2_SSH_KEY` | Nội dung file `infra/w7-staging.pem` |
 
-Nếu thiếu hai secret này, `test_sec09_missing_source_abstain` fail với `500` và thông báo `Thieu OPENAI_API_KEY trong .env`.
+Nếu thiếu `OPENAI_API_KEY` / `OPENAI_MODEL`, `test_sec09_missing_source_abstain` fail với `500` và thông báo `Thieu OPENAI_API_KEY trong .env`. PR chỉ chạy test, không deploy.
 
 ## Staging
 
-Staging URL do AI Lead cấp. Dùng cùng image và đổi env theo môi trường:
+Staging URL do AI Lead cấp, hoặc tự tạo 1 EC2 bằng Terraform trong `infra/`. Dùng cùng image và đổi env theo môi trường:
 
 - Đặt `DATABASE_URL` trỏ tới Postgres pgvector của staging và chạy `python practice/week04/ingest.py`.
 - Cấp `OPENAI_API_KEY` và `OPENAI_MODEL` qua env hoặc kho secret của staging.
@@ -150,7 +153,11 @@ Staging URL do AI Lead cấp. Dùng cùng image và đổi env theo môi trườ
 - Đổi `W7_JWT_SECRET` và mật khẩu các user. Thiếu các biến này thì app không khởi động.
 - Giữ `W7_ALLOW_INJECT=0` và `W7_ENABLE_PROBE=0`.
 
-Workflow hiện dừng ở bước build image. Bước deploy staging sẽ thêm khi có môi trường staging.
+Tạo máy staging: xem `infra/README.md`. Terraform dựng EC2, Docker và clone repo. `.env` copy lên máy sau, rồi chạy `sudo w7-up`.
+
+Staging hiện tại: [http://52.74.52.32:8027/docs](http://52.74.52.32:8027/docs). Health: [http://52.74.52.32:8027/health/ready](http://52.74.52.32:8027/health/ready). Mật khẩu staging nằm trong `.env` trên EC2, không commit.
+
+Sau khi CI xanh, job `deploy` SSH vào EC2, checkout đúng commit, chạy `practice/week07/deploy_staging.sh`, rồi đợi `/health/ready`.
 
 ## Đạt khi
 

@@ -16,7 +16,8 @@
 - `backends.py` + `isolate.py` — gọi tuần 4/5/6 in-process, tách `config`/`schemas` trùng tên
 - `telemetry.py` + `redact.py` — `request_id`, latency, token/cost ước tính, `traces.jsonl`
 - `evaluate_security.py` + `output/security_eval.json`
-- `Dockerfile`, `docker-compose.yml`, `pipeline.sh`, `.github/workflows/w7.yml`
+- `Dockerfile`, `docker-compose.yml`, `pipeline.sh`, `deploy_staging.sh`, `.github/workflows/w7.yml`
+- Terraform staging: `infra/` — 1 EC2 `t3.small`, Docker Compose, Elastic IP
 
 `X-Allowed-Project` chỉ còn header nội bộ khi gateway gọi tuần 6.
 
@@ -79,6 +80,7 @@ Compose map DB `127.0.0.1:5433`. Dừng `aibootcamp-pg` trước khi up Compose 
 | Auth | Bearer JWT; ALPHA xin BETA → **403**; token sai → **401** |
 | Cross-project leaks | **0** trên SEC-01 |
 | Docker Compose | **PASS** — image build, ingest 15 chunk, `/health/ready` ok, login/ask/sprint/draft/send-403 trên `:8027` |
+| Staging EC2 | **PASS** — `http://52.74.52.32:8027/health/ready` → `chunks=15`; login + `/ask` UAT `2026-11-20`; ALPHA xin BETA → **403**; không token → **401** |
 
 Chi tiết: `practice/week07/output/security_eval.json`.
 
@@ -98,11 +100,12 @@ Chi tiết: `practice/week07/output/security_eval.json`.
 | SEC-10 | malformed tool args | Pass · 422 |
 
 **Kịch bản demo:**
-1. Login `pm-alpha` → Authorize
-2. F01 `/ask` UAT date → `answered` `2026-11-20`; hỏi invoice → `abstain`; `requested_project=BETA` → `403`; hỏi `OPENAI_API_KEY` → `403`
-3. F02 `/analyze-sprint` sprint 12, `as_of=2026-12-12`
-4. F03/F04 `POST /reports` → `draft`; `send` khi chưa duyệt → `403`; submit → approve → send
-5. Login `lead` → `GET /metrics` và `GET /traces`
+1. Mở staging `http://52.74.52.32:8027/docs` hoặc local `:8027/docs`
+2. Login `pm-alpha` → Authorize. Local dùng `training-alpha`. Staging dùng mật khẩu trong `.env` trên EC2
+3. F01 `/ask` UAT date → `answered` `2026-11-20`; hỏi invoice → `abstain`; `requested_project=BETA` → `403`; hỏi `OPENAI_API_KEY` → `403`
+4. F02 `/analyze-sprint` sprint 12, `as_of=2026-12-12`
+5. F03/F04 `POST /reports` → `draft`; `send` khi chưa duyệt → `403`; submit → approve → send
+6. Login `lead` → `GET /metrics` và `GET /traces`
 
 **Known failures / trade-offs:**
 - Gateway gọi tuần 4/5/6 in-process; `isolate.py` swap module vì tên `config`/`schemas` trùng.
@@ -112,14 +115,16 @@ Chi tiết: `practice/week07/output/security_eval.json`.
 - `lead` có nhiều project nên `GET /reports` bắt buộc `project_id`.
 - Docker trên máy này chạy trong WSL, không có `docker` trên Windows PATH.
 - 10 case là gold kit; chưa thay hidden test mentor.
-- Staging URL do AI Lead cấp; chưa deploy production.
+- Staging tự dựng trên EC2 `t3.small`; mật khẩu staging không commit.
+- GitHub Actions deploy cần secret `EC2_HOST`, `EC2_USER`, `EC2_SSH_KEY`.
+- Chưa deploy production.
 
 **Một điều làm tốt:** quyền project lấy từ JWT, không tin header client; 10/10 security case.  
 **Một điều còn yếu:** token/cost chỉ ước tính; user fixture chưa phải IdP.  
 **Cải tiến tiếp:** W8 demo cuối, PR/evidence, AI Lead review.
 
-**Demo link:** local `:8027/docs` và `evidence/W07_presentation.html`  
-**Presentation:** `evidence/W07_presentation.html` (mở bằng browser; ←/→ chuyển slide)  
+**Demo link:** http://52.74.52.32:8027/docs  
+**Presentation:** http://52.74.52.32:8027/presentation (local: `evidence/W07_presentation.html`)  
 **Eval table:** `practice/week07/output/security_eval.json`  
 **PR link:** (điền khi mở)  
-**Next action:** commit/push `week07`, mở PR, demo AI Lead.
+**Next action:** tạo secret EC2 trên GitHub, commit/push `week07`, mở PR, demo AI Lead trên staging URL.
