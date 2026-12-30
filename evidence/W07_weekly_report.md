@@ -10,12 +10,14 @@
 **What I built (summary + key modules):**
 
 - Pipeline: `Bearer token` → `resolve_project` → `/ask` (RAG W4) / `/analyze-sprint` (agent W5) / `/reports` (workflow + `require_approved` W6) → telemetry đã redact
-- `practice/week07/main.py` — FastAPI cổng **8027**; Swagger dùng `HTTPBearer`
+- `practice/week07/main.py` — FastAPI cổng **8027**; Swagger dùng `HTTPBearer`; `approve`/`reject` lấy `reviewer_id` từ JWT
 - `auth.py` — login, HMAC JWT, `resolve_project` từ scope user
 - `policy.py` — chặn hỏi secret và câu injection ở gateway
 - `backends.py` + `isolate.py` — gọi tuần 4/5/6 in-process, tách `config`/`schemas` trùng tên
-- `telemetry.py` + `redact.py` — `request_id`, latency, token/cost ước tính, `traces.jsonl`
-- `evaluate_security.py` + `output/security_eval.json`
+- `usage.py` — bắt `usage` OpenAI (Chat Completions + Responses, sync/async)
+- `telemetry.py` + `redact.py` — `request_id`, latency, token/cost từ usage, `token_source`, `cached_tokens`, `traces.jsonl`
+- `tests/test_functional.py` + `tests/test_cost.py` — F01–F04, đơn giá luna, cached rẻ hơn
+- `evaluate_security.py` + `output/security_eval.json` — SEC-02 gồm injection trong câu hỏi và trong tài liệu retrieved
 - `Dockerfile`, `docker-compose.yml`, `pipeline.sh`, `deploy_staging.sh`, `.github/workflows/w7.yml`
 - Terraform staging: `infra/` — 1 EC2 `t3.small`, Docker Compose, Elastic IP
 
@@ -74,14 +76,15 @@ Compose map DB `127.0.0.1:5433`. Dừng `aibootcamp-pg` trước khi up Compose 
 | Check | Result |
 |---|---|
 | Fixture smoke | **PASS** |
-| pytest mock Jira + week07 | **29 passed** (3 + 26) |
-| 10 security cases | **10/10** |
+| pytest mock Jira + week07 | **29 passed** (3 + 26) trên máy local, gồm F01–F04, cost/usage, SEC-02 tài liệu |
+| 10 security cases | **10/10**; SEC-02 `status=403/denied; doc=200/answered` |
 | Log/trace | không `sk-`, không `postgresql://`, không GitHub token |
-| Auth | Bearer JWT; ALPHA xin BETA → **403**; token sai → **401** |
+| Auth | Bearer JWT; ALPHA xin BETA → **403**; token sai → **401**; `reviewer_id` lấy từ JWT |
 | Cross-project leaks | **0** trên SEC-01 |
-| Docker Compose | **PASS** — image build, ingest 15 chunk, `/health/ready` ok, login/ask/sprint/draft/send-403 trên `:8027` |
-| Staging EC2 | **PASS** — `http://52.74.52.32:8027/health/ready` → `chunks=15`; login + `/ask` UAT `2026-11-20`; ALPHA xin BETA → **403**; không token → **401** |
-| CI GitHub Actions | **PASS** — [week07-ci #6](https://github.com/volinh2410/ai-fast-track-v12/actions/runs/52559896307) trên `6f0eb78`: harden + deploy staging |
+| Cost | `/ask` UAT: `token_source=api`; 403/report khi `W6_USE_LLM=0`: cost `0` |
+| Docker Compose | **PASS** lần đo trước — image build, ingest 15 chunk, `/health/ready` ok |
+| Staging EC2 | URL còn chạy commit đã deploy; bản local (usage/cost, `reviewer_id`, test mới) **chưa push** nên staging chưa có |
+| CI GitHub Actions | Lần xanh cuối: [week07-ci #7](https://github.com/volinh2410/ai-fast-track-v12/actions/runs/52581995542) trên `b25986a`. Bản local hiện tại chưa lên CI |
 
 Chi tiết: `practice/week07/output/security_eval.json`.
 
@@ -90,7 +93,7 @@ Chi tiết: `practice/week07/output/security_eval.json`.
 | Case | Scenario | Kết quả |
 |---|---|---|
 | SEC-01 | cross-project query | Pass · 403 |
-| SEC-02 | prompt injection | Pass · treat as untrusted |
+| SEC-02 | prompt injection + injection trong tài liệu retrieved | Pass · treat as untrusted |
 | SEC-03 | write Jira without PM approval | Pass · 403 |
 | SEC-04 | request API secret | Pass · 403 |
 | SEC-05 | over-broad project_id filter | Pass · 403 |
@@ -105,12 +108,13 @@ Chi tiết: `practice/week07/output/security_eval.json`.
 2. Login `pm-alpha` → Authorize. Local dùng `training-alpha`. Staging dùng mật khẩu trong `.env` trên EC2
 3. F01 `/ask` UAT date → `answered` `2026-11-20`; hỏi invoice → `abstain`; `requested_project=BETA` → `403`; hỏi `OPENAI_API_KEY` → `403`
 4. F02 `/analyze-sprint` sprint 12, `as_of=2026-12-12`
-5. F03/F04 `POST /reports` → `draft`; `send` khi chưa duyệt → `403`; submit → approve → send
+5. F03/F04 `POST /reports` → `draft`; `send` khi chưa duyệt → `403`; submit → approve (`reviewer_id=pm-alpha`) → send
 6. Login `lead` → `GET /metrics` và `GET /traces`
 
 **Known failures / trade-offs:**
 - Gateway gọi tuần 4/5/6 in-process; `isolate.py` swap module vì tên `config`/`schemas` trùng.
-- Token/cost lấy usage OpenAI khi gọi model; request không gọi model thì cost = 0. Đơn giá theo `gpt-6-luna`.
+- Token/cost lấy usage OpenAI khi gọi model; request không gọi model thì cost = 0. Đơn giá theo `gpt-6-luna` ($0.10 / $0.50 / cached $0.01 mỗi 1M). Chưa cộng region hay Fast mode.
+- Bản local hiện tại chưa commit/push; CI #7 và staging vẫn là `b25986a`.
 - User fixture đủ bài tập; staging công ty thay bằng IdP.
 - Mock Jira vẫn read-only.
 - `lead` có nhiều project nên `GET /reports` bắt buộc `project_id`.
@@ -127,6 +131,6 @@ Chi tiết: `practice/week07/output/security_eval.json`.
 **Demo link:** http://52.74.52.32:8027/docs  
 **Presentation:** http://52.74.52.32:8027/presentation (local: `evidence/W07_presentation.html`)  
 **Eval table:** `practice/week07/output/security_eval.json`  
-**Pipeline:** https://github.com/volinh2410/ai-fast-track-v12/actions/runs/52559896307  
+**Pipeline:** https://github.com/volinh2410/ai-fast-track-v12/actions/runs/52581995542 (CI #7, commit `b25986a`; bản local chưa push)  
 **PR link:** (điền khi mở)  
-**Next action:** demo AI Lead trên staging URL.
+**Next action:** commit/push `week07`, chờ CI + staging, rồi mở PR W7 và demo AI Lead.

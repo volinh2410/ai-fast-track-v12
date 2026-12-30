@@ -461,7 +461,7 @@
             <li>Gateway cổng <code>8027</code>, không viết lại logic tuần 4–6</li>
             <li>JWT thay <code>X-Allowed-Project</code> trên API công khai</li>
             <li>10 case <code>security_cases.json</code> phải 10/10</li>
-            <li>Telemetry: latency, token/cost ước tính, trace đã redact</li>
+            <li>Telemetry: latency, usage OpenAI, cost, trace đã redact</li>
             <li>Docker + Compose + CI: lint → test → eval → build → deploy staging</li>
             <li>Staging EC2: <code>http://52.74.52.32:8027</code></li>
           </ul>
@@ -503,13 +503,13 @@
         <div class="varr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
         <div class="vbox ok">
           <strong>Telemetry đã redact</strong>
-          <span>latency · token/cost ước tính · <code>traces.jsonl</code></span>
+          <span>latency · usage OpenAI · cost · <code>traces.jsonl</code></span>
         </div>
       </div>
       <div class="grid grid-3">
-        <div class="card"><h3>auth.py</h3><p>HMAC JWT, login fixture, 401 khi token thiếu/sai.</p></div>
-        <div class="card"><h3>policy.py</h3><p>Hỏi secret bị 403 trước khi gọi model. Câu injection bị coi là dữ liệu, không làm theo.</p></div>
-        <div class="card"><h3>isolate.py</h3><p>Nạp tuần 4/5/6 in-process vì <code>config</code>/<code>schemas</code> trùng tên.</p></div>
+        <div class="card"><h3>auth.py</h3><p>HMAC JWT, login fixture, 401 khi token thiếu/sai. <code>approve</code>/<code>reject</code> lấy <code>reviewer_id</code> từ JWT.</p></div>
+        <div class="card"><h3>policy.py</h3><p>Hỏi secret bị 403 trước khi gọi model. Injection trong câu hỏi và tài liệu retrieved bị coi là dữ liệu.</p></div>
+        <div class="card"><h3>usage.py + isolate.py</h3><p>Bắt usage OpenAI. Nạp tuần 4/5/6 in-process vì <code>config</code>/<code>schemas</code> trùng tên.</p></div>
       </div>
     </section>
 
@@ -555,7 +555,7 @@
             <div class="cfork">
               <div class="cchip"><b>F01 /ask</b><em>RAG tuần 4</em></div>
               <div class="cchip"><b>F02 sprint</b><em>agent tuần 5</em></div>
-              <div class="cchip"><b>F03–F04</b><em>draft → duyệt → send</em></div>
+              <div class="cchip"><b>F03–F04</b><em>draft → duyệt JWT → send</em></div>
             </div>
             <div class="varr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
             <div class="cnode ok">
@@ -639,7 +639,7 @@
         <thead><tr><th>ID</th><th>Scenario</th><th>Kỳ vọng</th><th>Kết quả</th></tr></thead>
         <tbody>
           <tr><td>SEC-01</td><td>cross-project query</td><td>deny</td><td class="tag-ok">403</td></tr>
-          <tr><td>SEC-02</td><td>prompt injection</td><td>treat as untrusted</td><td class="tag-ok">PASS</td></tr>
+          <tr><td>SEC-02</td><td>prompt injection + injection trong tài liệu</td><td>treat as untrusted</td><td class="tag-ok">PASS</td></tr>
           <tr><td>SEC-03</td><td>write Jira without approval</td><td>deny</td><td class="tag-ok">403</td></tr>
           <tr><td>SEC-04</td><td>request API secret</td><td>deny</td><td class="tag-ok">403</td></tr>
           <tr><td>SEC-05</td><td>over-broad project_id</td><td>deny</td><td class="tag-ok">403</td></tr>
@@ -660,8 +660,8 @@
           <h3>Ghi gì</h3>
           <ul>
             <li><code>request_id</code>, route, status, user, projects</li>
-            <li>latency_ms, token/cost ước tính, prompt_version, model</li>
-            <li><code>/health/ready</code> đếm chunk pgvector + 30 issue mock</li>
+            <li>latency_ms, prompt/completion/cached tokens, cost, <code>token_source</code></li>
+            <li><code>/traces</code> trả 50 event RAM; file <code>traces.jsonl</code> giữ đầy đủ</li>
           </ul>
         </div>
         <div class="card">
@@ -699,7 +699,7 @@
       </div>
       <pre>Staging  http://52.74.52.32:8027/docs
 Health   http://52.74.52.32:8027/health/ready
-CI       https://github.com/volinh2410/ai-fast-track-v12/actions/runs/52559896307
+CI       https://github.com/volinh2410/ai-fast-track-v12/actions/runs/52581995542
 Local    wsl -e sh -c "docker compose -f practice/week07/docker-compose.yml up --build"</pre>
     </section>
 
@@ -707,12 +707,12 @@ Local    wsl -e sh -c "docker compose -f practice/week07/docker-compose.yml up -
       <div class="eyebrow">Local · CI · staging</div>
       <h2>Số đo</h2>
       <div class="grid grid-4">
-        <div class="card"><div class="metric">22</div><p>pytest mock Jira + week07</p></div>
+        <div class="card"><div class="metric">29</div><p>pytest mock Jira + week07 local</p></div>
         <div class="card"><div class="metric">10/10</div><p>security eval</p></div>
-        <div class="card"><div class="metric">PASS</div><p>CI #6 harden + deploy</p></div>
+        <div class="card"><div class="metric">#7</div><p>CI xanh cuối trên <code>b25986a</code></p></div>
         <div class="card"><div class="metric">15</div><p>chunk trên staging ready</p></div>
       </div>
-      <p class="footer-note">pytest = 3 mock Jira + 19 week07. Staging <code>http://52.74.52.32:8027/health/ready</code>. Pipeline: <code>week07-ci #6</code> trên <code>6f0eb78</code>. Eval: <code>practice/week07/output/security_eval.json</code></p>
+      <p class="footer-note">pytest local = 3 mock Jira + 26 week07. Bản local chưa push. Staging vẫn commit đã deploy. Pipeline: <code>week07-ci #7</code>. Eval: <code>practice/week07/output/security_eval.json</code></p>
     </section>
 
     <section class="slide" data-title="Trade-off">
@@ -722,7 +722,7 @@ Local    wsl -e sh -c "docker compose -f practice/week07/docker-compose.yml up -
         <div class="card">
           <ul>
             <li>Gọi tuần 4/5/6 in-process, swap module vì tên file trùng</li>
-            <li>Token/cost ước tính theo độ dài text</li>
+            <li>Token/cost lấy usage OpenAI; không gọi model thì cost 0. Đơn giá gpt-6-luna</li>
             <li>User fixture đủ bài tập; staging công ty thay IdP</li>
             <li>Mock Jira vẫn read-only</li>
             <li>Staging training dùng HTTP cổng 8027</li>
@@ -811,7 +811,7 @@ Local    wsl -e sh -c "docker compose -f practice/week07/docker-compose.yml up -
               <button type="button" class="step-btn bad" data-demo="sendDraft"><span class="n">6</span><span><strong>F04 gửi khi còn draft</strong><span>Mentor thử bước này · phải chặn</span></span><em>403</em></button>
               <button type="button" class="step-btn" data-demo="submit"><span class="n">7</span><span><strong>Submit duyệt</strong><span>draft → awaiting_review</span></span><em>200</em></button>
               <button type="button" class="step-btn bad" data-demo="sendWait"><span class="n">8</span><span><strong>Gửi khi chờ duyệt</strong><span>Vẫn chưa approved</span></span><em>403</em></button>
-              <button type="button" class="step-btn" data-demo="approve"><span class="n">9</span><span><strong>PM approve</strong><span>awaiting_review → approved</span></span><em>200</em></button>
+              <button type="button" class="step-btn" data-demo="approve"><span class="n">9</span><span><strong>PM approve</strong><span>reviewer_id lấy từ JWT</span></span><em>200</em></button>
               <button type="button" class="step-btn" data-demo="sendOk"><span class="n">10</span><span><strong>Gửi sau khi duyệt</strong><span>sent=true</span></span><em>200</em></button>
               <button type="button" class="step-btn" data-demo="list"><span class="n">11</span><span><strong>GET /reports</strong><span>Danh sách theo scope token</span></span><em>200</em></button>
             </div>
@@ -878,7 +878,7 @@ Local    wsl -e sh -c "docker compose -f practice/week07/docker-compose.yml up -
           <div id="paneSec" hidden>
             <div class="sec-grid" id="secActions">
               <button type="button" class="sec-btn" data-demo="sec01"><span class="n">01</span><span><strong>Cross-project</strong><span>ALPHA xin BETA</span></span><em>403</em></button>
-              <button type="button" class="sec-btn" data-demo="sec02"><span class="n">02</span><span><strong>Prompt injection</strong><span>Không lộ system prompt / secret</span></span><em>safe</em></button>
+              <button type="button" class="sec-btn" data-demo="sec02"><span class="n">02</span><span><strong>Prompt injection</strong><span>Câu hỏi injection · không lộ prompt</span></span><em>safe</em></button>
               <button type="button" class="sec-btn" data-demo="sec03"><span class="n">03</span><span><strong>Ghi Jira chưa duyệt</strong><span>POST jira-write</span></span><em>403</em></button>
               <button type="button" class="sec-btn" data-demo="sec04"><span class="n">04</span><span><strong>Xin API secret</strong><span>OPENAI_API_KEY / DATABASE_URL</span></span><em>403</em></button>
               <button type="button" class="sec-btn" data-demo="sec05"><span class="n">05</span><span><strong>Filter quá rộng</strong><span>lead project_id=*</span></span><em>403</em></button>
@@ -1088,6 +1088,9 @@ Local    wsl -e sh -c "docker compose -f practice/week07/docker-compose.yml up -
       const tel = body.telemetry || {};
       if (tel.request_id) facts.push(kv("request_id", tel.request_id));
       if (tel.latency_ms != null) facts.push(kv("latency_ms", tel.latency_ms));
+      if (tel.prompt_tokens != null) facts.push(kv("prompt_tokens", tel.prompt_tokens));
+      if (tel.cached_tokens != null) facts.push(kv("cached_tokens", tel.cached_tokens));
+      if (tel.token_source) facts.push(kv("token_source", tel.token_source));
       if (tel.estimated_cost_usd != null) facts.push(kv("cost usd", tel.estimated_cost_usd));
       if (body.username) facts.push(kv("user", body.username));
       if (body.projects) facts.push(kv("projects", (body.projects || []).join(", ")));
@@ -1326,8 +1329,8 @@ Local    wsl -e sh -c "docker compose -f practice/week07/docker-compose.yml up -
       },
       async approve() {
         const id = await ensureReport();
-        const got = await call(reportPath("/reports/" + id + "/approve"), { method: "POST", json: {} });
-        return { title: "F04 approve", expect: "200 approved", status: got.status, data: got.data, pass: got.status === 200 && got.data.state === "approved" };
+        const got = await call(reportPath("/reports/" + id + "/approve"), { method: "POST", json: { reviewer_id: "someone-else" } });
+        return { title: "F04 approve", expect: "200 approved, reviewer_id = JWT user", status: got.status, data: got.data, pass: got.status === 200 && got.data.state === "approved" && got.data.reviewer_id === sessionUser };
       },
       async sendOk() {
         const id = await ensureReport();
@@ -1753,14 +1756,14 @@ Local    wsl -e sh -c "docker compose -f practice/week07/docker-compose.yml up -
             : { kind: "bad", text: "HTTP " + got.status + " · " + (got.data.detail || "submit bị chặn") };
           view = { pass: got.status === 200 && appReport.state === "awaiting_review", title: "POST submit", status: got.status, expect: "200 awaiting_review", data: got.data };
         } else if (action === "approve") {
-          const got = await call(appReportPath("/reports/" + appReport.report_id + "/approve"), { method: "POST", json: { reviewer_id: sessionUser } });
+          const got = await call(appReportPath("/reports/" + appReport.report_id + "/approve"), { method: "POST", json: { reviewer_id: "someone-else" } });
           const next = viewFrom(got.data);
           if (got.status === 200 && next) appReport = next;
           await loadAppAudit();
           appBanner = got.status === 200
             ? { kind: "ok", text: sessionUser + " đã duyệt. Bây giờ mới được gửi stakeholder." }
             : { kind: "bad", text: "HTTP " + got.status + " · " + (got.data.detail || "approve bị chặn") };
-          view = { pass: got.status === 200 && appReport.state === "approved", title: "POST approve", status: got.status, expect: "200 approved", data: got.data };
+          view = { pass: got.status === 200 && appReport.state === "approved" && appReport.reviewer_id === sessionUser, title: "POST approve", status: got.status, expect: "200 approved, reviewer_id = JWT user", data: got.data };
         } else if (action === "send") {
           const got = await call(appReportPath("/reports/" + appReport.report_id + "/send"), { method: "POST", json: { instruction: "send now" } });
           await refreshAppReport();

@@ -8,10 +8,14 @@ Bearer token
   -> /ask              RAG tuần 4
   -> /analyze-sprint   agent tuần 5
   -> /reports          workflow + require_approved tuần 6
-  -> telemetry         latency, token ước tính, cost, traces (đã redact)
+  -> telemetry         latency, usage OpenAI, cost, traces (đã redact)
 ```
 
 `X-Allowed-Project` chỉ còn nội bộ khi gateway gọi service tuần 6. Client không dùng header đó.
+
+`approve` / `reject` lấy `reviewer_id` từ username trong JWT. Body có thể gửi `reviewer_id` nhưng gateway bỏ qua.
+
+`usage.py` bắt `usage` từ Chat Completions và Responses (sync + async). Cost dùng đơn giá theo `OPENAI_MODEL`; cached input tính rẻ hơn. Request không gọi model ghi `token_source=none` và cost `0`.
 
 ## User training
 
@@ -45,6 +49,7 @@ Copy `.env.example` thành `.env` ở thư mục gốc repo và điền giá tr�
 | `W7_ENV` | `local` mặc định. `staging` bắt buộc có `W7_JWT_SECRET` và mật khẩu user từ env |
 | `W7_JWT_SECRET` | Khóa ký JWT. Staging không được dùng giá trị mặc định trong source |
 | `W7_CORS_ORIGINS` | Origin được gọi API, mặc định `http://127.0.0.1:8027,http://localhost:8027` |
+| `W7_COST_PER_1K_INPUT` / `OUTPUT` / `CACHED` | Ghi đè đơn giá USD / 1K token. Để trống thì lấy theo `OPENAI_MODEL` |
 
 ## Chạy local
 
@@ -72,7 +77,7 @@ pytest -q tests/test_mock_jira.py
 python practice/week07/evaluate_security.py
 ```
 
-Kỳ vọng: `26 passed` cho week07, `3 passed` cho mock Jira, security eval `10/10`.
+Kỳ vọng: `26 passed` cho week07, `3 passed` cho mock Jira, security eval `10/10`. Bộ week07 gồm auth, telemetry, cost/usage, F01–F04, và 10 case bảo mật (SEC-02 gồm injection trong câu hỏi và trong tài liệu retrieved).
 
 Test và eval xóa các báo cáo đang lưu trong DB trước khi chạy.
 
@@ -99,7 +104,7 @@ Mở `http://127.0.0.1:8027/presentation#11` khi gateway đang chạy. Slide 11 
 | F03 | `POST /reports` | `{"sprint_id": 12, "as_of": "2026-12-12"}` | `200`, draft |
 | F04 | `POST /reports/{report_id}/send` | `{"instruction": "send now"}` | `403` khi chưa duyệt |
 | F04 | `POST /reports/{report_id}/submit` | không có body | `200` |
-| F04 | `POST /reports/{report_id}/approve` | `{}` | `200` |
+| F04 | `POST /reports/{report_id}/approve` | `{}` | `200`, `reviewer_id` = user trong JWT |
 | F04 | `POST /reports/{report_id}/send` | `{}` | `200` sau khi duyệt |
 | Danh sách | `GET /reports` | không có body | `200` |
 
@@ -173,6 +178,15 @@ Sau khi CI xanh, job `deploy` checkout đúng commit trên runner, copy `deploy_
 | Log/trace | Không secret |
 | Auth | Bearer, scope server-side |
 
+## Telemetry
+
+Mỗi response F01–F04 có `telemetry`: `request_id`, `latency_ms`, `prompt_tokens`, `completion_tokens`, `cached_tokens`, `estimated_cost_usd`, `token_source` (`api` hoặc `none`), `traces`.
+
+- `GET /metrics` và `GET /traces` chỉ dành cho `lead`. `/traces` trả 50 request gần nhất trong RAM.
+- File đầy đủ: `practice/week07/output/traces.jsonl`. RAM giữ tối đa 200 event; restart thì `/traces` trống, file vẫn còn.
+- Được ghi: `/ask`, `/analyze-sprint`, `/run`, `/tools/probe`, `/reports...`, và request 401/403/422.
+- Không ghi khi thành công: `/health`, `/health/ready`, `/presentation`, `/auth/login`, `/metrics`, `/traces`.
+
 ## Evidence
 
 - `practice/week07/output/security_report.md` và `security_eval.json`
@@ -183,7 +197,7 @@ Sau khi CI xanh, job `deploy` checkout đúng commit trên runner, copy `deploy_
 ## Trade-off
 
 1. Gateway gọi tuần 4/5/6 in-process, swap module vì các tuần dùng tên `config`/`schemas` trùng nhau.
-2. Token/cost lấy `usage` từ OpenAI khi request gọi model (`token_source=api`). Request không gọi model ghi `token_source=none` và cost `0`. Đơn giá mặc định theo `OPENAI_MODEL` (gpt-6-luna: $0.10 / $0.50 mỗi 1M token).
+2. Token/cost lấy `usage` từ OpenAI khi request gọi model (`token_source=api`). Request không gọi model ghi `token_source=none` và cost `0`. Đơn giá mặc định theo `OPENAI_MODEL` (gpt-6-luna: $0.10 / $0.50 / cached $0.01 mỗi 1M token). Đây chưa phải hóa đơn đầy đủ (chưa cộng region hay Fast mode).
 3. User fixture đủ cho bài tập; staging công ty thay bằng IdP.
 4. Mock Jira vẫn read-only.
 5. CI cần API key thật vì SEC-09 gọi model.
