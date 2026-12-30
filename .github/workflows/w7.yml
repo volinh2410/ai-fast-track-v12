@@ -82,15 +82,39 @@ jobs:
             practice/week07/output/security_eval.json
             practice/week07/output/security_report.md
           if-no-files-found: warn
+
+  image:
+    needs: harden
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}/week07:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
       - name: Build image
-        run: docker build -f practice/week07/Dockerfile -t delivery-assistant-w7:ci .
+        run: docker build -f practice/week07/Dockerfile --label "org.opencontainers.image.source=https://github.com/${{ github.repository }}" -t "$IMAGE" .
+      - name: Push image to GHCR
+        if: (github.ref == 'refs/heads/week07' || github.ref == 'refs/heads/main') && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
+        run: |
+          set -eu
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+          docker push "$IMAGE"
 
   deploy:
-    needs: harden
+    needs: image
     if: (github.ref == 'refs/heads/week07' || github.ref == 'refs/heads/main') && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: staging
+    permissions:
+      contents: read
+      packages: read
     steps:
       - uses: actions/checkout@v5
       - name: Deploy to EC2 staging
@@ -100,6 +124,9 @@ jobs:
           EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
           EC2_KNOWN_HOSTS: ${{ secrets.EC2_KNOWN_HOSTS }}
           DEPLOY_REF: ${{ github.sha }}
+          W7_IMAGE: ghcr.io/${{ github.repository }}/week07:${{ github.sha }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
         run: |
           set -eu
           cleanup() { rm -f ~/.ssh/ec2.pem; }
@@ -116,8 +143,8 @@ jobs:
           scp -i ~/.ssh/ec2.pem -o StrictHostKeyChecking=yes \
             practice/week07/deploy_staging.sh \
             "$EC2_USER@$EC2_HOST:/tmp/w7-deploy_staging.sh"
-          ssh -i ~/.ssh/ec2.pem -o StrictHostKeyChecking=yes "$EC2_USER@$EC2_HOST" \
-            "sed -i 's/\r$//' /tmp/w7-deploy_staging.sh && DEPLOY_REF='${DEPLOY_REF}' W7_PUBLIC_HOST='${EC2_HOST}' sh /tmp/w7-deploy_staging.sh"
+          printf '%s' "$GHCR_TOKEN" | ssh -i ~/.ssh/ec2.pem -o StrictHostKeyChecking=yes "$EC2_USER@$EC2_HOST" \
+            "sed -i 's/\r$//' /tmp/w7-deploy_staging.sh && DEPLOY_REF='${DEPLOY_REF}' W7_PUBLIC_HOST='${EC2_HOST}' W7_IMAGE='${W7_IMAGE}' GHCR_USER='${GHCR_USER}' sh /tmp/w7-deploy_staging.sh"
       - name: Public health check
         env:
           EC2_HOST: ${{ secrets.EC2_HOST }}

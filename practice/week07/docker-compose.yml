@@ -17,6 +17,8 @@ services:
       retries: 10
 
   api:
+    # Staging dat W7_IMAGE = image GHCR do CI build. Local khong dat thi build tai cho.
+    image: ${W7_IMAGE:-week07-api}
     build:
       context: ../..
       dockerfile: practice/week07/Dockerfile
@@ -30,6 +32,9 @@ services:
       JIRA_INPROCESS: "1"
       W6_USE_LLM: "0"
       W7_ALLOW_INJECT: "0"
+      W7_TRACES_DIR: /data/traces
+    volumes:
+      - w7traces:/data/traces
     depends_on:
       db:
         condition: service_healthy
@@ -38,4 +43,5 @@ services:
              python -m uvicorn main:app --app-dir practice/week07 --host 0.0.0.0 --port 8027"
 
 volumes:
+  w7traces:
   w7pgdata:

@@ -93,6 +93,11 @@ resource "aws_instance" "staging" {
   })
   user_data_replace_on_change = true
 
+  # Khoa AMI: Ubuntu ra ban moi thi khong tao lai may (mat .env va du lieu Postgres).
+  lifecycle {
+    ignore_changes = [ami]
+  }
+
   metadata_options {
     http_tokens = "required"
   }

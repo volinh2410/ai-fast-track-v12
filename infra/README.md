@@ -74,7 +74,7 @@ terraform plan "-target=aws_security_group.staging"
 terraform apply "-target=aws_security_group.staging"
 ```
 
-Plan phai la `0 to add, 1 to change, 0 to destroy`. Khong chay `terraform apply` toan bo: AMI Ubuntu moi co the lam Terraform tao lai EC2 va mat `.env`.
+Plan phai la `0 to add, 1 to change, 0 to destroy`. AMI da khoa bang `ignore_changes`, nen Ubuntu ra ban moi khong lam Terraform tao lai EC2. Sua `user_data.sh` van tao lai may va mat `.env` + du lieu, nen luon doc plan truoc khi apply. Muon doi sang AMI moi: `terraform apply "-replace=aws_instance.staging"`.
 
 Khong dung `sudo w7-up` nua, vi lenh do chi chay ban HTTP va trung cong 8027 voi Caddy.
 

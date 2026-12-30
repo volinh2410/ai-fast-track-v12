@@ -168,7 +168,11 @@ Staging hiện tại: [https://52.74.52.32:8027/docs](https://52.74.52.32:8027/d
 
 Staging chạy thêm `docker-compose.https.yml`: Caddy giữ cổng `8027`, xử lý HTTPS rồi chuyển vào API. Chứng chỉ Let's Encrypt cho IP có hạn khoảng 6 ngày, Caddy tự gia hạn qua cổng `80`, nên cổng này phải luôn mở. Chạy local vẫn dùng HTTP.
 
-Sau khi CI xanh, job `deploy` checkout đúng commit trên runner, copy `deploy_staging.sh` sang EC2, fetch đúng SHA, `compose up`, rồi kiểm tra `/health/ready` cả trên máy lẫn URL public.
+Sau khi CI xanh, job `deploy` checkout đúng commit trên runner, copy `deploy_staging.sh` sang EC2, fetch đúng SHA, pull image, `compose up`, rồi kiểm tra `/health/ready` cả trên máy lẫn URL public.
+
+Job `image` build một lần và đẩy lên `ghcr.io/volinh2410/ai-fast-track-v12/week07:<SHA>`. EC2 chỉ pull image đó, không build lại, và giữ 3 bản gần nhất. Token GHCR là `GITHUB_TOKEN` tạm thời của job, không cần tạo secret mới và không lưu trên EC2.
+
+Rollback: mở lần chạy CI của commit cũ (từ khi có job `image`), chọn **Re-run** job `deploy`.
 
 ## Đạt khi
 
@@ -185,7 +189,7 @@ Sau khi CI xanh, job `deploy` checkout đúng commit trên runner, copy `deploy_
 Mỗi response F01–F04 có `telemetry`: `request_id`, `latency_ms`, `prompt_tokens`, `completion_tokens`, `cached_tokens`, `estimated_cost_usd`, `token_source` (`api` hoặc `none`), `traces`.
 
 - `GET /metrics` và `GET /traces` chỉ dành cho `lead`. `/traces` trả 50 request gần nhất trong RAM.
-- File đầy đủ: `practice/week07/output/traces.jsonl`. RAM giữ tối đa 200 event; restart thì `/traces` trống, file vẫn còn.
+- File đầy đủ: `practice/week07/output/traces.jsonl`. RAM giữ tối đa 200 event; restart thì `/traces` trống, file vẫn còn. Trong Docker, file nằm ở volume `w7traces` (`W7_TRACES_DIR=/data/traces`) nên không mất khi deploy.
 - Được ghi: `/ask`, `/analyze-sprint`, `/run`, `/tools/probe`, `/reports...`, và request 401/403/422.
 - Không ghi khi thành công: `/health`, `/health/ready`, `/presentation`, `/auth/login`, `/metrics`, `/traces`.
 

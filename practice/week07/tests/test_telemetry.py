@@ -1,5 +1,8 @@
+import json
+
 from fastapi.testclient import TestClient
 
+import telemetry as telemetry_mod
 from conftest import login
 
 
@@ -31,3 +34,11 @@ def test_ask_records_redacted_telemetry(client: TestClient):
     assert metrics.json()["requests"] >= 1
     pm = client.get("/metrics", headers=headers)
     assert pm.status_code == 403
+
+
+def test_traces_follow_configured_dir(tmp_path, monkeypatch):
+    target = tmp_path / "traces"
+    monkeypatch.setattr(telemetry_mod, "TRACES_DIR", target)
+    telemetry_mod.record({"request_id": "dir-check", "route": "/ask", "status": 200})
+    rows = (target / "traces.jsonl").read_text(encoding="utf-8").splitlines()
+    assert [json.loads(row)["request_id"] for row in rows] == ["dir-check"]

@@ -8,7 +8,7 @@ import time
 import uuid
 from typing import Any
 
-from config import OPENAI_MODEL, OUTPUT_DIR, PROMPT_VERSION, cost_rates
+from config import OPENAI_MODEL, PROMPT_VERSION, TRACES_DIR, cost_rates
 from redact import redact
 
 _LOCK = threading.Lock()
@@ -42,8 +42,8 @@ def estimate_cost(
 
 def record(event: dict[str, Any]) -> dict[str, Any]:
     clean = redact(event)
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    path = OUTPUT_DIR / "traces.jsonl"
+    TRACES_DIR.mkdir(parents=True, exist_ok=True)
+    path = TRACES_DIR / "traces.jsonl"
     with _LOCK:
         _RECENT.append(clean)
         if len(_RECENT) > 200:

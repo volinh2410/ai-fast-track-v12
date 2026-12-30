@@ -15,6 +15,9 @@ ISSUES_PATH = ROOT / "data" / "jira" / "issues.json"
 
 load_dotenv(ROOT / ".env")
 
+# Container dat W7_TRACES_DIR vao volume de traces con lai sau khi deploy.
+TRACES_DIR = Path((os.getenv("W7_TRACES_DIR") or "").strip() or OUTPUT_DIR)
+
 OPENAI_API_KEY = (os.getenv("OPENAI_API_KEY") or "").strip()
 OPENAI_MODEL = (os.getenv("OPENAI_MODEL") or "").strip()
 DATABASE_URL = (
