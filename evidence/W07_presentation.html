@@ -505,7 +505,7 @@
         <div class="step ">
           <div class="n">1</div>
           <div class="what"><strong>Đăng nhập</strong><span>Gửi username và password, nhận về một token (JWT)</span><small><code>POST /auth/login</code> · token hết hạn sau 8 giờ</small></div>
-          <div class="out bad"><b>401</b> Sai tài khoản hoặc mật khẩu</div>
+          <div class="out bad"><b>401</b> Sai tài khoản hoặc mật khẩu<br><b>429</b> Quá 10 lần/phút từ một IP</div>
         </div>
         <div class="varr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
         <div class="step ">
@@ -523,7 +523,7 @@
         <div class="step ">
           <div class="n">4</div>
           <div class="what"><strong>Chạy tính năng</strong><span>F01 Hỏi đáp · F02 Phân tích sprint · F03 Tạo draft · F04 Duyệt và gửi</span><small><code>/ask</code> · <code>/analyze-sprint</code> · <code>/reports</code></small></div>
-          <div class="out bad"><b>403</b> F04: gửi khi chưa duyệt</div>
+          <div class="out bad"><b>403</b> F04: gửi khi chưa duyệt<br><b>429</b> F01–F03: quá 20 lần/phút</div>
         </div>
         <div class="varr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
         <div class="step ok">
@@ -546,13 +546,13 @@
         <div class="varr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
         <div class="step warn">
           <div class="n">2</div>
-          <div class="what"><strong>Test tự động</strong><span>Lint, unit/integration test, 10 case bảo mật, build thử image</span><small>job <code>harden</code> · <code>security_eval.json</code></small></div>
+          <div class="what"><strong>Test tự động</strong><span>Lint, unit/integration test, 10 case bảo mật. Đạt thì build image một lần và đẩy lên GHCR</span><small>job <code>harden</code>, <code>image</code> · <code>security_eval.json</code></small></div>
           <div class="out bad"><b>Có lỗi</b> Dừng lại, không deploy</div>
         </div>
         <div class="varr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
         <div class="step ">
           <div class="n">3</div>
-          <div class="what"><strong>Deploy lên EC2</strong><span>SSH vào EC2, lấy đúng commit đã test rồi chạy Docker Compose</span><small>job <code>deploy</code> · <code>deploy_staging.sh</code></small></div>
+          <div class="what"><strong>Deploy lên EC2</strong><span>Gửi lệnh qua AWS SSM, EC2 pull đúng image CI đã build rồi chạy Docker Compose</span><small>job <code>deploy</code> · OIDC, không dùng SSH key · <code>deploy_staging.sh</code></small></div>
           <div class="out info"><b>Secret</b> Nằm trong <code>.env</code> trên EC2, không có trong image</div>
         </div>
         <div class="varr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
@@ -562,7 +562,7 @@
           <div class="out bad"><b>Không sẵn sàng</b> Job deploy báo đỏ</div>
         </div>
       </div>
-      <p class="step-note">Hạn chế hiện tại: EC2 build lại image từ cùng commit. Hướng cải tiến: đẩy image đã test lên registry để EC2 dùng lại.</p>
+      <p class="step-note">Hạn chế hiện tại: chỉ có một EC2 nên app gián đoạn ngắn khi thay container, và chưa có backup cho Postgres và <code>.env</code>.</p>
     </section>
 
     <section class="slide" data-title="Auth">
@@ -613,7 +613,7 @@
           <ul>
             <li><code>request_id</code>, route, status, user, projects</li>
             <li>latency_ms, prompt/completion/cached tokens, cost, <code>token_source</code></li>
-            <li><code>/traces</code> trả 50 event RAM; file <code>traces.jsonl</code> giữ đầy đủ</li>
+            <li><code>/traces</code> trả 50 event gần nhất từ <code>traces.jsonl</code>, restart không mất</li>
           </ul>
         </div>
         <div class="card">
@@ -637,13 +637,14 @@
             <li>context = repo root; secret lấy từ <code>.env</code> lúc chạy</li>
             <li>Trong container DB là <code>db:5432</code>; host map <code>5433</code></li>
             <li>Staging: <code>W7_ENV=staging</code>, inject/probe tắt</li>
-            <li>Terraform <code>infra/</code>: 1 EC2 <code>t3.small</code> + Elastic IP</li>
+            <li>Terraform <code>infra/</code>: 1 EC2 <code>t3.small</code> + Elastic IP, cổng 22 đóng</li>
+            <li>Compose chạy 2 worker, Caddy lo HTTPS</li>
           </ul>
         </div>
         <div class="card">
           <h3>CI</h3>
           <ul>
-            <li>lint → unit/integration → eval/safety → build → deploy</li>
+            <li>lint → unit/integration → eval/safety → image GHCR → deploy SSM</li>
             <li><code>practice/week07/pipeline.sh</code> chạy local, chưa deploy</li>
             <li><code>.github/workflows/w7.yml</code> push <code>week07</code> thì deploy EC2</li>
           </ul>
@@ -651,7 +652,7 @@
       </div>
       <pre>Staging  https://52.74.52.32:8027/docs
 Health   https://52.74.52.32:8027/health/ready
-CI       https://github.com/volinh2410/ai-fast-track-v12/actions/runs/52581995542
+CI       https://github.com/volinh2410/ai-fast-track-v12/actions/runs/52789319746
 Local    wsl -e sh -c "docker compose -f practice/week07/docker-compose.yml up --build"</pre>
     </section>
 
@@ -659,12 +660,12 @@ Local    wsl -e sh -c "docker compose -f practice/week07/docker-compose.yml up -
       <div class="eyebrow">Local · CI · staging</div>
       <h2>Số đo</h2>
       <div class="grid grid-4">
-        <div class="card"><div class="metric">29</div><p>pytest mock Jira + week07 local</p></div>
+        <div class="card"><div class="metric">35</div><p>pytest mock Jira + week07 local</p></div>
         <div class="card"><div class="metric">10/10</div><p>security eval</p></div>
-        <div class="card"><div class="metric">#7</div><p>CI xanh cuối trên <code>b25986a</code></p></div>
+        <div class="card"><div class="metric">#13</div><p>CI xanh cuối trên <code>0750aa0</code></p></div>
         <div class="card"><div class="metric">15</div><p>chunk trên staging ready</p></div>
       </div>
-      <p class="footer-note">pytest local = 3 mock Jira + 26 week07. Bản local chưa push. Staging vẫn commit đã deploy. Pipeline: <code>week07-ci #7</code>. Eval: <code>practice/week07/output/security_eval.json</code></p>
+      <p class="footer-note">pytest local = 3 mock Jira + 32 week07. 8 request <code>/ask</code> cùng lúc trong WSL: 1 worker 18,8s, 2 worker 8,0s. Staging chạy <code>0750aa0</code>, chưa có rate limit và 2 worker. Eval: <code>practice/week07/output/security_eval.json</code></p>
     </section>
 
     <section class="slide" data-title="Trade-off">
@@ -677,6 +678,7 @@ Local    wsl -e sh -c "docker compose -f practice/week07/docker-compose.yml up -
             <li>Token/cost lấy usage OpenAI; không gọi model thì cost 0. Đơn giá gpt-6-luna</li>
             <li>User fixture đủ bài tập; staging công ty thay IdP</li>
             <li>Mock Jira vẫn read-only</li>
+            <li>Mỗi worker chạy lần lượt từng request AI; 2 worker thì tối đa 2 request cùng lúc</li>
             <li>Staging training dùng HTTPS cổng 8027, chứng chỉ IP hạn 6 ngày tự gia hạn</li>
           </ul>
         </div>
@@ -684,7 +686,7 @@ Local    wsl -e sh -c "docker compose -f practice/week07/docker-compose.yml up -
           <ul>
             <li>Docker máy demo chạy trong WSL</li>
             <li>10 case là gold kit, chưa thay hidden test</li>
-            <li>Staging tự dựng EC2 <code>t3.small</code> bằng Terraform</li>
+            <li>Staging tự dựng EC2 <code>t3.small</code> bằng Terraform, chưa có backup Postgres và <code>.env</code></li>
             <li>Staging tắt inject/probe; SEC-08 và SEC-10 demo trên local hoặc CI</li>
           </ul>
         </div>

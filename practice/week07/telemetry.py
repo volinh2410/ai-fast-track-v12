@@ -12,7 +12,8 @@ from config import OPENAI_MODEL, PROMPT_VERSION, TRACES_DIR, cost_rates
 from redact import redact
 
 _LOCK = threading.Lock()
-_RECENT: list[dict[str, Any]] = []
+_KEEP = 200
+_TAIL_BYTES = 1_000_000
 
 
 def new_request_id() -> str:
@@ -43,24 +44,35 @@ def estimate_cost(
 def record(event: dict[str, Any]) -> dict[str, Any]:
     clean = redact(event)
     TRACES_DIR.mkdir(parents=True, exist_ok=True)
-    path = TRACES_DIR / "traces.jsonl"
-    with _LOCK:
-        _RECENT.append(clean)
-        if len(_RECENT) > 200:
-            del _RECENT[:-200]
-        with path.open("a", encoding="utf-8") as handle:
-            handle.write(json.dumps(clean, ensure_ascii=True) + "\n")
+    line = (json.dumps(clean, ensure_ascii=True) + "\n").encode("ascii")
+    # Ghi ca dong trong mot lan append de dong cua hai worker khong tron vao nhau.
+    with _LOCK, (TRACES_DIR / "traces.jsonl").open("ab", buffering=0) as handle:
+        handle.write(line)
     return clean
 
 
 def recent(limit: int = 50) -> list[dict[str, Any]]:
-    with _LOCK:
-        return list(_RECENT[-limit:])
+    """Doc cuoi file dung chung, nen worker nao tra loi cung ra cung ket qua."""
+    path = TRACES_DIR / "traces.jsonl"
+    if not path.exists():
+        return []
+    with path.open("rb") as handle:
+        size = handle.seek(0, 2)
+        handle.seek(max(0, size - _TAIL_BYTES))
+        lines = handle.read().splitlines()
+    if size > _TAIL_BYTES:
+        lines = lines[1:]
+    rows: list[dict[str, Any]] = []
+    for line in lines[-limit:]:
+        try:
+            rows.append(json.loads(line))
+        except ValueError:
+            continue
+    return rows
 
 
 def snapshot_metrics() -> dict[str, Any]:
-    with _LOCK:
-        rows = list(_RECENT)
+    rows = recent(_KEEP)
     if not rows:
         return {
             "requests": 0,

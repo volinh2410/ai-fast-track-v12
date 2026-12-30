@@ -72,6 +72,16 @@ def _flag(name: str, default: str = "0") -> bool:
     return (os.getenv(name) or default).strip() not in ("0", "false", "False")
 
 
+# So request moi phut: login tinh theo IP, API goi AI tinh theo user. 0 = tat.
+_RATE_LIMITS = {"login": ("W7_RATE_LOGIN_PER_MIN", 10), "ai": ("W7_RATE_AI_PER_MIN", 20)}
+
+
+def rate_limit(kind: str) -> int:
+    name, default = _RATE_LIMITS[kind]
+    raw = (os.getenv(name) or "").strip()
+    return int(raw) if raw else default
+
+
 def allow_inject() -> bool:
     return _flag("W7_ALLOW_INJECT")
 

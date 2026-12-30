@@ -40,7 +40,7 @@ services:
         condition: service_healthy
     command: >
       sh -c "python practice/week04/ingest.py &&
-             python -m uvicorn main:app --app-dir practice/week07 --host 0.0.0.0 --port 8027"
+             python -m uvicorn main:app --app-dir practice/week07 --host 0.0.0.0 --port 8027 --workers ${W7_WORKERS:-2}"
 
 volumes:
   w7traces:

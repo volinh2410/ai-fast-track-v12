@@ -50,6 +50,9 @@ Copy `.env.example` thành `.env` ở thư mục gốc repo và điền giá tr�
 | `W7_JWT_SECRET` | Khóa ký JWT. Staging không được dùng giá trị mặc định trong source |
 | `W7_CORS_ORIGINS` | Origin được gọi API, mặc định `http://127.0.0.1:8027,http://localhost:8027` |
 | `W7_COST_PER_1K_INPUT` / `OUTPUT` / `CACHED` | Ghi đè đơn giá USD / 1K token. Để trống thì lấy theo `OPENAI_MODEL` |
+| `W7_RATE_LOGIN_PER_MIN` | Số lần login mỗi phút cho một IP, mặc định `10`. `0` là tắt |
+| `W7_RATE_AI_PER_MIN` | Số request F01–F03 mỗi phút cho một user, mặc định `20`. `0` là tắt |
+| `W7_WORKERS` | Số worker uvicorn trong Compose, mặc định `2` |
 
 ## Chạy local
 
@@ -77,7 +80,7 @@ pytest -q tests/test_mock_jira.py
 python practice/week07/evaluate_security.py
 ```
 
-Kỳ vọng: `26 passed` cho week07, `3 passed` cho mock Jira, security eval `10/10`. Bộ week07 gồm auth, telemetry, cost/usage, F01–F04, và 10 case bảo mật (SEC-02 gồm injection trong câu hỏi và trong tài liệu retrieved).
+Kỳ vọng: `32 passed` cho week07, `3 passed` cho mock Jira, security eval `10/10`. Bộ week07 gồm auth, telemetry, cost/usage, rate limit, F01–F04, và 10 case bảo mật (SEC-02 gồm injection trong câu hỏi và trong tài liệu retrieved).
 
 Test và eval xóa các báo cáo đang lưu trong DB trước khi chạy.
 
@@ -126,6 +129,12 @@ wsl -e docker compose -f practice/week07/docker-compose.yml up --build
 ```
 
 Compose build context là repo gốc. Container API tự chạy ingest tuần 4 rồi mở cổng `8027`. Lần chạy đầu mất vài phút để tải dependency và model embedding. Secret lấy từ `.env` lúc chạy, không copy vào image. Trong container `DATABASE_URL` trỏ tới `db:5432`.
+
+## Rate limit và worker
+
+Login giới hạn theo IP. `/ask`, `/analyze-sprint`, `/run` và `POST /reports` dùng chung một hạn mức theo user. Vượt mức trả `429` kèm header `Retry-After`. Bộ đếm nằm trong bảng Postgres `w7_rate_limits` nên các worker dùng chung. Nếu Postgres lỗi thì request vẫn được đi qua. Test và security eval tự tắt giới hạn này.
+
+Compose chạy 2 worker. Mỗi worker xử lý F01–F04 lần lượt vì `isolate.py` giữ khóa trong suốt request, nên tối đa 2 request AI chạy cùng lúc. Nộp, duyệt và gửi cùng một báo cáo được khóa trong Postgres, nên hai lệnh gửi đồng thời chỉ có một lệnh thành công.
 
 ## CI
 
@@ -186,9 +195,9 @@ Rollback: mở lần chạy CI của commit cũ (từ khi deploy qua SSM), chọ
 
 Mỗi response F01–F04 có `telemetry`: `request_id`, `latency_ms`, `prompt_tokens`, `completion_tokens`, `cached_tokens`, `estimated_cost_usd`, `token_source` (`api` hoặc `none`), `traces`.
 
-- `GET /metrics` và `GET /traces` chỉ dành cho `lead`. `/traces` trả 50 request gần nhất trong RAM.
-- File đầy đủ: `practice/week07/output/traces.jsonl`. RAM giữ tối đa 200 event; restart thì `/traces` trống, file vẫn còn. Trong Docker, file nằm ở volume `w7traces` (`W7_TRACES_DIR=/data/traces`) nên không mất khi deploy.
-- Được ghi: `/ask`, `/analyze-sprint`, `/run`, `/tools/probe`, `/reports...`, và request 401/403/422.
+- `GET /metrics` và `GET /traces` chỉ dành cho `lead`. `/traces` trả 50 request gần nhất, `/metrics` tính trên 200 request gần nhất.
+- Cả hai đọc từ `practice/week07/output/traces.jsonl`, nên các worker cho cùng kết quả và restart không mất dữ liệu. Trong Docker, file nằm ở volume `w7traces` (`W7_TRACES_DIR=/data/traces`) nên không mất khi deploy.
+- Được ghi: `/ask`, `/analyze-sprint`, `/run`, `/tools/probe`, `/reports...`, và request 401/403/422/429.
 - Không ghi khi thành công: `/health`, `/health/ready`, `/presentation`, `/auth/login`, `/metrics`, `/traces`.
 
 ## Evidence
@@ -205,3 +214,5 @@ Mỗi response F01–F04 có `telemetry`: `request_id`, `latency_ms`, `prompt_to
 3. User fixture đủ cho bài tập; staging công ty thay bằng IdP.
 4. Mock Jira vẫn read-only.
 5. CI cần API key thật vì SEC-09 gọi model.
+6. Mỗi worker chỉ chạy một request F01–F04 tại một thời điểm; thêm worker thì tốn thêm RAM.
+7. Staging chưa có backup cho Postgres và `.env`.

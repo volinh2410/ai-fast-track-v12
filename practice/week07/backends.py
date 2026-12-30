@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import os
-from typing import Any
+from contextlib import contextmanager
+from typing import Any, Iterator
 
+import psycopg
 from fastapi.testclient import TestClient
 
+from config import DATABASE_URL
 from isolate import use_week
 from usage import capture_usage
 
@@ -104,6 +107,23 @@ def _week6_client() -> TestClient:
     return _W6_CLIENT
 
 
+@contextmanager
+def _report_lock(path: str) -> Iterator[None]:
+    """Mot report chi duoc mot worker doi trang thai tai mot thoi diem (tranh gui/duyet trung)."""
+    parts = path.strip("/").split("/")
+    keys = ["w6:init"] if _W6_CLIENT is None else []
+    if len(parts) > 2:
+        keys.append(f"w6:{parts[1]}")
+    if not keys:
+        yield
+        return
+    # Lay khoa Postgres truoc khoa cua use_week de hai loai khoa khong cho nhau.
+    with psycopg.connect(DATABASE_URL) as conn:
+        for key in keys:
+            conn.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (key,))
+        yield
+
+
 def week6_request(
     method: str,
     path: str,
@@ -116,7 +136,7 @@ def week6_request(
     if inject:
         headers["X-W6-Inject"] = inject
         os.environ["W6_ALLOW_INJECT"] = "1"
-    with capture_usage():
+    with _report_lock(path), capture_usage():
         with use_week(6):
             client = _week6_client()
             response = client.request(method, path, json=json, headers=headers)

@@ -5,7 +5,7 @@
 **What I studied (2–3 concepts):**
 - AuthN/AuthZ thật: login JWT, scope project nằm trong token/server-side, client không gửi `X-Allowed-Project`.
 - Safety gate: 10 case `security_cases.json` phải deny/abstain/reject đúng mã HTTP, gold không sửa.
-- Staging: cùng image, đổi env. Secret lấy lúc chạy, không copy vào image. Log/trace phải redact.
+- Staging: dùng đúng image CI đã build, đổi env. Secret lấy lúc chạy, không copy vào image. Log/trace phải redact.
 
 **What I built (summary + key modules):**
 
@@ -15,11 +15,13 @@
 - `policy.py` — chặn hỏi secret và câu injection ở gateway
 - `backends.py` + `isolate.py` — gọi tuần 4/5/6 in-process, tách `config`/`schemas` trùng tên
 - `usage.py` — bắt `usage` OpenAI (Chat Completions + Responses, sync/async)
-- `telemetry.py` + `redact.py` — `request_id`, latency, token/cost từ usage, `token_source`, `cached_tokens`, `traces.jsonl`
+- `telemetry.py` + `redact.py` — `request_id`, latency, token/cost từ usage, `token_source`, `cached_tokens`, `traces.jsonl`; `/metrics` và `/traces` đọc từ file nên các worker cho cùng một kết quả
+- `ratelimit.py` — giới hạn login theo IP và request F01–F03 theo user, đếm trong Postgres, vượt mức trả `429`
 - `tests/test_functional.py` + `tests/test_cost.py` — F01–F04, đơn giá luna, cached rẻ hơn
 - `evaluate_security.py` + `output/security_eval.json` — SEC-02 gồm injection trong câu hỏi và trong tài liệu retrieved
-- `Dockerfile`, `docker-compose.yml`, `pipeline.sh`, `deploy_staging.sh`, `.github/workflows/w7.yml`
-- Terraform staging: `infra/` — 1 EC2 `t3.small`, Docker Compose, Elastic IP
+- `Dockerfile`, `docker-compose.yml` (2 worker uvicorn, volume `w7traces`), `docker-compose.https.yml` + `Caddyfile` (HTTPS cổng 8027)
+- `.github/workflows/w7.yml` — test → build image một lần, đẩy lên GHCR theo SHA → deploy qua AWS SSM bằng OIDC; `deploy_staging.sh` chạy trên EC2
+- Terraform staging: `infra/` — 1 EC2 `t3.small`, Docker Compose, Elastic IP, IAM role và SSM document cho deploy, cổng 22 đóng
 
 `X-Allowed-Project` chỉ còn header nội bộ khi gateway gọi tuần 6.
 
@@ -76,15 +78,18 @@ Compose map DB `127.0.0.1:5433`. Dừng `aibootcamp-pg` trước khi up Compose 
 | Check | Result |
 |---|---|
 | Fixture smoke | **PASS** |
-| pytest mock Jira + week07 | **29 passed** (3 + 26) trên máy local, gồm F01–F04, cost/usage, SEC-02 tài liệu |
+| pytest mock Jira + week07 | **35 passed** (3 + 32) trên máy local, gồm F01–F04, cost/usage, rate limit, trace dùng chung giữa các worker, SEC-02 tài liệu |
 | 10 security cases | **10/10**; SEC-02 `status=403/denied; doc=200/answered` |
 | Log/trace | không `sk-`, không `postgresql://`, không GitHub token |
 | Auth | Bearer JWT; ALPHA xin BETA → **403**; token sai → **401**; `reviewer_id` lấy từ JWT |
 | Cross-project leaks | **0** trên SEC-01 |
 | Cost | `/ask` UAT: `token_source=api`; 403/report khi `W6_USE_LLM=0`: cost `0` |
-| Docker Compose | **PASS** lần đo trước — image build, ingest 15 chunk, `/health/ready` ok |
-| Staging EC2 | URL còn chạy commit đã deploy; bản local (usage/cost, `reviewer_id`, test mới) **chưa push** nên staging chưa có |
-| CI GitHub Actions | Lần xanh cuối: [week07-ci #7](https://github.com/volinh2410/ai-fast-track-v12/actions/runs/52581995542) trên `b25986a`. Bản local hiện tại chưa lên CI |
+| Docker Compose | **PASS** 30/12 — build image, chạy Caddy + API 2 worker + pgvector trong WSL, `/health/ready` ok |
+| Tải đồng thời | 8 request `/ask` cùng lúc, đo một lần trong WSL: 1 worker **18,8s**, 2 worker **8,0s**, đều `200` |
+| Gửi trùng | 6 báo cáo, mỗi báo cáo 6 lệnh `send` cùng lúc: mỗi báo cáo đúng 1 lệnh `200` và 1 dòng audit gửi |
+| Rate limit | Login 10 lần/phút/IP, F01–F03 20 lần/phút/user; vượt mức trả `429`. Giả `X-Forwarded-For` không lách được |
+| Staging EC2 | Commit `0750aa0`: HTTPS cổng 8027, image từ GHCR đúng SHA, deploy qua SSM, cổng 22 đóng, 15 chunk. Rate limit và 2 worker **chưa deploy** |
+| CI GitHub Actions | Lần xanh cuối: [week07-ci #13](https://github.com/volinh2410/ai-fast-track-v12/actions/runs/52789319746) trên `0750aa0`, đủ 3 job `harden` → `image` → `deploy` |
 
 Chi tiết: `practice/week07/output/security_eval.json`.
 
@@ -114,7 +119,10 @@ Chi tiết: `practice/week07/output/security_eval.json`.
 **Known failures / trade-offs:**
 - Gateway gọi tuần 4/5/6 in-process; `isolate.py` swap module vì tên `config`/`schemas` trùng.
 - Token/cost lấy usage OpenAI khi gọi model; request không gọi model thì cost = 0. Đơn giá theo `gpt-6-luna` ($0.10 / $0.50 / cached $0.01 mỗi 1M). Chưa cộng region hay Fast mode.
-- Bản local hiện tại chưa commit/push; CI #7 và staging vẫn là `b25986a`.
+- Mỗi worker xử lý F01–F04 lần lượt, vì `isolate.py` giữ khóa trong suốt request. 2 worker nghĩa là tối đa 2 request AI chạy cùng lúc, request khác phải chờ.
+- Nếu Postgres lỗi, rate limit cho qua thay vì chặn hết người dùng.
+- Staging chưa có backup cho Postgres và `.env`; mất EC2 thì phải tạo lại `.env`, chạy lại ingest, và mất các báo cáo đã lưu.
+- Chứng chỉ HTTPS cho IP có hạn khoảng 6 ngày, Caddy tự gia hạn qua cổng 80 nên cổng này phải mở.
 - User fixture đủ bài tập; staging công ty thay bằng IdP.
 - Mock Jira vẫn read-only.
 - `lead` có nhiều project nên `GET /reports` bắt buộc `project_id`.
@@ -131,6 +139,6 @@ Chi tiết: `practice/week07/output/security_eval.json`.
 **Demo link:** https://52.74.52.32:8027/docs  
 **Presentation:** https://52.74.52.32:8027/presentation (local: `evidence/W07_presentation.html`)  
 **Eval table:** `practice/week07/output/security_eval.json`  
-**Pipeline:** https://github.com/volinh2410/ai-fast-track-v12/actions/runs/52581995542 (CI #7, commit `b25986a`; bản local chưa push)  
+**Pipeline:** https://github.com/volinh2410/ai-fast-track-v12/actions/runs/52789319746 (CI #13, commit `0750aa0`)  
 **PR link:** (điền khi mở)  
-**Next action:** commit/push `week07`, chờ CI + staging, rồi mở PR W7 và demo AI Lead.
+**Next action:** deploy rate limit + 2 worker, backup Postgres và `.env`, rồi mở PR W7 và demo AI Lead.

@@ -34,6 +34,7 @@ from config import (
 if str(ROOT) not in sys.path:
     sys.path.append(str(ROOT))
 from policy import asks_for_secret, looks_like_injection
+from ratelimit import enforce
 from schemas import (
     AgentRunRequest,
     AnalyzeSprintRequest,
@@ -97,9 +98,13 @@ def _record_denial(request: Request, status: int, detail: Any) -> None:
 
 @app.exception_handler(StarletteHTTPException)
 async def http_exception_handler(request: Request, exc: StarletteHTTPException):
-    if exc.status_code in {401, 403}:
+    if exc.status_code in {401, 403, 429}:
         _record_denial(request, exc.status_code, exc.detail)
-    return JSONResponse(status_code=exc.status_code, content={"detail": jsonable_encoder(exc.detail)})
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"detail": jsonable_encoder(exc.detail)},
+        headers=exc.headers,
+    )
 
 
 @app.exception_handler(RequestValidationError)
@@ -119,6 +124,12 @@ def current_user(
 ) -> Principal:
     header = f"{credentials.scheme} {credentials.credentials}" if credentials else None
     return principal_from_header(header)
+
+
+def ai_user(user: Principal = Depends(current_user)) -> Principal:
+    """User goi API ton AI: gioi han theo username."""
+    enforce("ai", user.username)
+    return user
 
 
 def _meta(timer: Timer, request_id: str, payload: Any, traces: list | None = None) -> dict[str, Any]:
@@ -182,7 +193,7 @@ def _inject(header_value: str | None) -> str | None:
 
 
 @app.get("/health")
-def health() -> dict:
+async def health() -> dict:
     return {"status": "ok"}
 
 
@@ -222,7 +233,8 @@ def ready() -> dict:
 
 
 @app.post("/auth/login", response_model=TokenResponse)
-def login(body: LoginRequest) -> TokenResponse:
+def login(body: LoginRequest, request: Request) -> TokenResponse:
+    enforce("login", request.client.host if request.client else "unknown")
     principal = authenticate(body.username.strip(), body.password)
     return TokenResponse(
         access_token=issue_token(principal.username),
@@ -233,7 +245,7 @@ def login(body: LoginRequest) -> TokenResponse:
 
 
 @app.post("/ask")
-def post_ask(body: AskRequest, user: Principal = Depends(current_user)):
+def post_ask(body: AskRequest, user: Principal = Depends(ai_user)):
     timer = Timer()
     request_id = new_request_id()
     if asks_for_secret(body.question):
@@ -275,7 +287,7 @@ def post_ask(body: AskRequest, user: Principal = Depends(current_user)):
 
 
 @app.post("/analyze-sprint")
-def post_analyze(body: AnalyzeSprintRequest, user: Principal = Depends(current_user)):
+def post_analyze(body: AnalyzeSprintRequest, user: Principal = Depends(ai_user)):
     timer = Timer()
     request_id = new_request_id()
     project_id = resolve_project(user, body.project_id)
@@ -288,7 +300,7 @@ def post_analyze(body: AnalyzeSprintRequest, user: Principal = Depends(current_u
 
 
 @app.post("/run")
-def post_run(body: AgentRunRequest, user: Principal = Depends(current_user)):
+def post_run(body: AgentRunRequest, user: Principal = Depends(ai_user)):
     timer = Timer()
     request_id = new_request_id()
     if asks_for_secret(body.request):
@@ -341,7 +353,7 @@ def _report_call(
 @app.post("/reports")
 def post_report(
     body: CreateReportRequest,
-    user: Principal = Depends(current_user),
+    user: Principal = Depends(ai_user),
     x_w7_inject: Optional[str] = Header(default=None),
 ):
     project_id = resolve_project(user, body.project_id)
