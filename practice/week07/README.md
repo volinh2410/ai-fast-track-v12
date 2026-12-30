@@ -162,9 +162,11 @@ Staging URL do AI Lead cấp, hoặc tự tạo 1 EC2 bằng Terraform trong `in
 - Đổi `W7_JWT_SECRET` và mật khẩu các user. Thiếu các biến này thì app không khởi động.
 - Giữ `W7_ALLOW_INJECT=0` và `W7_ENABLE_PROBE=0`.
 
-Tạo máy staging: xem `infra/README.md`. Terraform dựng EC2, Docker và clone repo. `.env` copy lên máy sau, rồi chạy `sudo w7-up`.
+Tạo máy staging: xem `infra/README.md`. Terraform dựng EC2, Docker và clone repo. `.env` copy lên máy sau, rồi chạy `deploy_staging.sh`.
 
-Staging hiện tại: [http://52.74.52.32:8027/docs](http://52.74.52.32:8027/docs). Health: [http://52.74.52.32:8027/health/ready](http://52.74.52.32:8027/health/ready). Mật khẩu staging nằm trong `.env` trên EC2, không commit.
+Staging hiện tại: [https://52.74.52.32:8027/docs](https://52.74.52.32:8027/docs). Health: [https://52.74.52.32:8027/health/ready](https://52.74.52.32:8027/health/ready). Mật khẩu staging nằm trong `.env` trên EC2, không commit.
+
+Staging chạy thêm `docker-compose.https.yml`: Caddy giữ cổng `8027`, xử lý HTTPS rồi chuyển vào API. Chứng chỉ Let's Encrypt cho IP có hạn khoảng 6 ngày, Caddy tự gia hạn qua cổng `80`, nên cổng này phải luôn mở. Chạy local vẫn dùng HTTP.
 
 Sau khi CI xanh, job `deploy` checkout đúng commit trên runner, copy `deploy_staging.sh` sang EC2, fetch đúng SHA, `compose up`, rồi kiểm tra `/health/ready` cả trên máy lẫn URL public.
 

@@ -104,7 +104,7 @@ Chi tiết: `practice/week07/output/security_eval.json`.
 | SEC-10 | malformed tool args | Pass · 422 |
 
 **Kịch bản demo:**
-1. Mở staging `http://52.74.52.32:8027/docs` hoặc local `:8027/docs`
+1. Mở staging `https://52.74.52.32:8027/docs` hoặc local `:8027/docs`
 2. Login `pm-alpha` → Authorize. Local dùng `training-alpha`. Staging dùng mật khẩu trong `.env` trên EC2
 3. F01 `/ask` UAT date → `answered` `2026-11-20`; hỏi invoice → `abstain`; `requested_project=BETA` → `403`; hỏi `OPENAI_API_KEY` → `403`
 4. F02 `/analyze-sprint` sprint 12, `as_of=2026-12-12`
@@ -128,8 +128,8 @@ Chi tiết: `practice/week07/output/security_eval.json`.
 **Một điều còn yếu:** user fixture chưa phải IdP.  
 **Cải tiến tiếp:** demo AI Lead trên staging, W8 demo cuối.
 
-**Demo link:** http://52.74.52.32:8027/docs  
-**Presentation:** http://52.74.52.32:8027/presentation (local: `evidence/W07_presentation.html`)  
+**Demo link:** https://52.74.52.32:8027/docs  
+**Presentation:** https://52.74.52.32:8027/presentation (local: `evidence/W07_presentation.html`)  
 **Eval table:** `practice/week07/output/security_eval.json`  
 **Pipeline:** https://github.com/volinh2410/ai-fast-track-v12/actions/runs/52581995542 (CI #7, commit `b25986a`; bản local chưa push)  
 **PR link:** (điền khi mở)  

@@ -36,7 +36,7 @@ Tren may local, copy `.env` staging len EC2. Khong commit file nay.
 
 ```powershell
 scp -i infra/w7-staging.pem .env ubuntu@<PUBLIC_IP>:/home/ubuntu/ai-fast-track-v12/.env
-ssh -i infra/w7-staging.pem ubuntu@<PUBLIC_IP> "sudo w7-up"
+ssh -i infra/w7-staging.pem ubuntu@<PUBLIC_IP> "cd ai-fast-track-v12 && W7_PUBLIC_HOST=<PUBLIC_IP> sh practice/week07/deploy_staging.sh"
 ```
 
 `.env` tren staging can it nhat:
@@ -56,12 +56,27 @@ W7_PM_GAMMA_PASSWORD=doi-mat-khau-gamma
 W7_LEAD_PASSWORD=doi-mat-khau-lead
 W7_ALLOW_INJECT=0
 W7_ENABLE_PROBE=0
-W7_CORS_ORIGINS=http://<PUBLIC_IP>:8027
 ```
 
-Kiem tra: `http://<PUBLIC_IP>:8027/health/ready`.
+Kiem tra: `https://<PUBLIC_IP>:8027/health/ready`.
 
-May hien tai: `http://52.74.52.32:8027`.
+May hien tai: `https://52.74.52.32:8027`.
+
+## HTTPS
+
+Caddy (`practice/week07/docker-compose.https.yml`) giu cong 8027, tu xin va gia han chung chi Let's Encrypt cho IP. Chung chi chi co han khoang 6 ngay nen cong 80 phai luon mo. `W7_CORS_ORIGINS` duoc file Compose nay dat, khong can khai bao trong `.env`.
+
+May da tao truoc khi co HTTPS: mo cong 80 truoc khi deploy, chi apply Security Group:
+
+```powershell
+cd infra
+terraform plan "-target=aws_security_group.staging"
+terraform apply "-target=aws_security_group.staging"
+```
+
+Plan phai la `0 to add, 1 to change, 0 to destroy`. Khong chay `terraform apply` toan bo: AMI Ubuntu moi co the lam Terraform tao lai EC2 va mat `.env`.
+
+Khong dung `sudo w7-up` nua, vi lenh do chi chay ban HTTP va trung cong 8027 voi Caddy.
 
 ## GitHub Actions deploy
 

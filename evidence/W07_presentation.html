@@ -432,7 +432,7 @@
         <span class="pill">F01 / F02 / F03–F04</span><span class="arrow">→</span>
         <span class="pill warn">Trace redact</span>
       </div>
-      <p class="footer-note">Staging: <code>http://52.74.52.32:8027/docs</code> · ← → hoặc nút dưới để chuyển slide · Esc về đầu · F11 toàn màn hình</p>
+      <p class="footer-note">Staging: <code>https://52.74.52.32:8027/docs</code> · ← → hoặc nút dưới để chuyển slide · Esc về đầu · F11 toàn màn hình</p>
     </section>
 
     <section class="slide" data-title="Tuần 7 làm gì">
@@ -447,7 +447,7 @@
             <li>10 case <code>security_cases.json</code> phải 10/10</li>
             <li>Telemetry: latency, usage OpenAI, cost, trace đã redact</li>
             <li>Docker + Compose + CI: lint → test → eval → build → deploy staging</li>
-            <li>Staging EC2: <code>http://52.74.52.32:8027</code></li>
+            <li>Staging EC2: <code>https://52.74.52.32:8027</code></li>
           </ul>
         </div>
         <div class="card">
@@ -649,8 +649,8 @@
           </ul>
         </div>
       </div>
-      <pre>Staging  http://52.74.52.32:8027/docs
-Health   http://52.74.52.32:8027/health/ready
+      <pre>Staging  https://52.74.52.32:8027/docs
+Health   https://52.74.52.32:8027/health/ready
 CI       https://github.com/volinh2410/ai-fast-track-v12/actions/runs/52581995542
 Local    wsl -e sh -c "docker compose -f practice/week07/docker-compose.yml up --build"</pre>
     </section>
@@ -677,7 +677,7 @@ Local    wsl -e sh -c "docker compose -f practice/week07/docker-compose.yml up -
             <li>Token/cost lấy usage OpenAI; không gọi model thì cost 0. Đơn giá gpt-6-luna</li>
             <li>User fixture đủ bài tập; staging công ty thay IdP</li>
             <li>Mock Jira vẫn read-only</li>
-            <li>Staging training dùng HTTP cổng 8027</li>
+            <li>Staging training dùng HTTPS cổng 8027, chứng chỉ IP hạn 6 ngày tự gia hạn</li>
           </ul>
         </div>
         <div class="card">
@@ -874,7 +874,7 @@ Local    wsl -e sh -c "docker compose -f practice/week07/docker-compose.yml up -
         <span class="pill">CI deploy</span>
         <span class="pill">Staging</span>
       </div>
-      <p class="footer-note">Demo: <code>http://52.74.52.32:8027/presentation</code> · Tiếp theo: AI Lead review, W8 demo cuối</p>
+      <p class="footer-note">Demo: <code>https://52.74.52.32:8027/presentation</code> · Tiếp theo: AI Lead review, W8 demo cuối</p>
     </section>
   </div>
 

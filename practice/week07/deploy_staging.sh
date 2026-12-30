@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Deploy staging tren EC2: giu .env, fetch dung commit, compose up, doi /health/ready.
+# Deploy staging tren EC2: giu .env, fetch dung commit, compose up, doi /health/ready qua HTTPS.
 set -eu
 
 APP_ROOT=/home/ubuntu/ai-fast-track-v12
@@ -22,11 +22,20 @@ if [ "${DEPLOY_REF:-}" != "" ]; then
   git checkout --force "$DEPLOY_REF"
 fi
 
-sudo docker compose -f practice/week07/docker-compose.yml up -d --build
+W7_PUBLIC_HOST="${W7_PUBLIC_HOST:-52.74.52.32}"
+compose() {
+  sudo env W7_PUBLIC_HOST="$W7_PUBLIC_HOST" docker compose \
+    -f practice/week07/docker-compose.yml \
+    -f practice/week07/docker-compose.https.yml "$@"
+}
+
+compose up -d --build
+# Nap lai Caddyfile neu commit moi co sua. Chung chi nam trong volume nen khong xin lai.
+compose restart caddy
 
 i=1
 while [ "$i" -le 18 ]; do
-  if curl -fsS http://127.0.0.1:8027/health/ready; then
+  if curl -fsS --connect-to "$W7_PUBLIC_HOST:8027:127.0.0.1:8027" "https://$W7_PUBLIC_HOST:8027/health/ready"; then
     echo
     echo "DEPLOY PASS"
     exit 0
@@ -35,6 +44,6 @@ while [ "$i" -le 18 ]; do
   sleep 10
 done
 
-sudo docker compose -f practice/week07/docker-compose.yml logs --tail=80
-echo "DEPLOY FAIL: /health/ready not ready" >&2
+compose logs --tail=80
+echo "DEPLOY FAIL: https /health/ready not ready" >&2
 exit 1

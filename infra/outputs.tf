@@ -7,11 +7,11 @@ output "public_ip" {
 }
 
 output "staging_url" {
-  value = "http://${aws_eip.staging.public_ip}:${var.app_port}"
+  value = "https://${aws_eip.staging.public_ip}:${var.app_port}"
 }
 
 output "health_url" {
-  value = "http://${aws_eip.staging.public_ip}:${var.app_port}/health/ready"
+  value = "https://${aws_eip.staging.public_ip}:${var.app_port}/health/ready"
 }
 
 output "ssh_command" {

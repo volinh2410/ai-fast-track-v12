@@ -1,0 +1,26 @@
+# HTTPS cho staging: https://<IP>:8027 -> api:8027.
+{
+	# Trinh duyet khong gui SNI khi URL la IP, nen phai chi dinh chung chi mac dinh.
+	default_sni {$W7_PUBLIC_HOST}
+
+	servers :8027 {
+		protocols h1 h2
+		# Link http://<IP>:8027 cu duoc chuyen sang https:// tren cung cong.
+		listener_wrappers {
+			http_redirect
+			tls
+		}
+	}
+}
+
+https://{$W7_PUBLIC_HOST}:8027 {
+	tls {
+		issuer acme {
+			# Let's Encrypt chi cap chung chi IP voi profile shortlived (~6 ngay).
+			profile shortlived
+			# Xac thuc bang HTTP-01, can cong 80 luon mo de gia han.
+			disable_tlsalpn_challenge
+		}
+	}
+	reverse_proxy api:8027
+}

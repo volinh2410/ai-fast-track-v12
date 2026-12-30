@@ -117,13 +117,13 @@ jobs:
             practice/week07/deploy_staging.sh \
             "$EC2_USER@$EC2_HOST:/tmp/w7-deploy_staging.sh"
           ssh -i ~/.ssh/ec2.pem -o StrictHostKeyChecking=yes "$EC2_USER@$EC2_HOST" \
-            "sed -i 's/\r$//' /tmp/w7-deploy_staging.sh && DEPLOY_REF='${DEPLOY_REF}' sh /tmp/w7-deploy_staging.sh"
+            "sed -i 's/\r$//' /tmp/w7-deploy_staging.sh && DEPLOY_REF='${DEPLOY_REF}' W7_PUBLIC_HOST='${EC2_HOST}' sh /tmp/w7-deploy_staging.sh"
       - name: Public health check
         env:
           EC2_HOST: ${{ secrets.EC2_HOST }}
         run: |
           set -eu
-          url="http://${EC2_HOST}:8027/health/ready"
+          url="https://${EC2_HOST}:8027/health/ready"
           for i in 1 2 3 4 5 6; do
             if curl -fsS "$url"; then
               echo
