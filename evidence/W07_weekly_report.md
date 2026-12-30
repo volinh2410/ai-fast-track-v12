@@ -88,8 +88,8 @@ Compose map DB `127.0.0.1:5433`. Dừng `aibootcamp-pg` trước khi up Compose 
 | Tải đồng thời | 8 request `/ask` cùng lúc, đo một lần trong WSL: 1 worker **18,8s**, 2 worker **8,0s**, đều `200` |
 | Gửi trùng | 6 báo cáo, mỗi báo cáo 6 lệnh `send` cùng lúc: mỗi báo cáo đúng 1 lệnh `200` và 1 dòng audit gửi |
 | Rate limit | Login 10 lần/phút/IP, F01–F03 20 lần/phút/user; vượt mức trả `429`. Giả `X-Forwarded-For` không lách được |
-| Staging EC2 | Commit `0750aa0`: HTTPS cổng 8027, image từ GHCR đúng SHA, deploy qua SSM, cổng 22 đóng, 15 chunk. Rate limit và 2 worker **chưa deploy** |
-| CI GitHub Actions | Lần xanh cuối: [week07-ci #13](https://github.com/volinh2410/ai-fast-track-v12/actions/runs/52789319746) trên `0750aa0`, đủ 3 job `harden` → `image` → `deploy` |
+| Staging EC2 | Commit `0ac5ca1`, kiểm tra 30/12: HTTPS cổng 8027, image từ GHCR đúng SHA, deploy qua SSM, cổng 22 đóng, 15 chunk, 2 worker. Login sai liên tiếp: 10 lần đầu `401`, từ lần 11 `429` |
+| CI GitHub Actions | Lần xanh cuối: [week07-ci #14](https://github.com/volinh2410/ai-fast-track-v12/actions/runs/52793053413) trên `0ac5ca1`, đủ 3 job `harden` → `image` → `deploy` |
 
 Chi tiết: `practice/week07/output/security_eval.json`.
 
@@ -139,6 +139,6 @@ Chi tiết: `practice/week07/output/security_eval.json`.
 **Demo link:** https://52.74.52.32:8027/docs  
 **Presentation:** https://52.74.52.32:8027/presentation (local: `evidence/W07_presentation.html`)  
 **Eval table:** `practice/week07/output/security_eval.json`  
-**Pipeline:** https://github.com/volinh2410/ai-fast-track-v12/actions/runs/52789319746 (CI #13, commit `0750aa0`)  
+**Pipeline:** https://github.com/volinh2410/ai-fast-track-v12/actions/runs/52793053413 (CI #14, commit `0ac5ca1`)  
 **PR link:** (điền khi mở)  
-**Next action:** deploy rate limit + 2 worker, backup Postgres và `.env`, rồi mở PR W7 và demo AI Lead.
+**Next action:** backup Postgres và `.env`, rồi mở PR W7 và demo AI Lead.
