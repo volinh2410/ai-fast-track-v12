@@ -14,8 +14,13 @@ output "health_url" {
   value = "https://${aws_eip.staging.public_ip}:${var.app_port}/health/ready"
 }
 
-output "ssh_command" {
-  value = "ssh -i infra/${var.name_prefix}.pem ubuntu@${aws_eip.staging.public_ip}"
+output "shell_command" {
+  value = "aws ssm start-session --region ${var.aws_region} --target ${aws_instance.staging.id}"
+}
+
+output "github_deploy_role_arn" {
+  description = "Value for the GitHub secret AWS_DEPLOY_ROLE_ARN."
+  value       = aws_iam_role.github_deploy.arn
 }
 
 output "private_key_path" {

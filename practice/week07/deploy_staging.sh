@@ -15,12 +15,6 @@ if [ ! -f .env ]; then
   exit 1
 fi
 
-# CI gui token GHCR tam thoi qua stdin; dang xuat ngay khi script ket thuc.
-if [ "${GHCR_USER:-}" != "" ]; then
-  trap 'sudo docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
-  sudo docker login ghcr.io -u "$GHCR_USER" --password-stdin
-fi
-
 if [ "${DEPLOY_REF:-}" != "" ]; then
   git remote set-branches origin '*'
   git fetch origin --prune

@@ -8,7 +8,7 @@ Can AWS CLI da login va Terraform.
 
 ```powershell
 Copy-Item infra/terraform.tfvars.example infra/terraform.tfvars
-# Sua ssh_allowed_cidrs thanh IP public cua ban, vi du ["1.2.3.4/32"]
+# May moi: tam dat ssh_allowed_cidrs = ["<IP public cua ban>/32"] de copy .env
 
 cd infra
 terraform init
@@ -58,6 +58,8 @@ W7_ALLOW_INJECT=0
 W7_ENABLE_PROBE=0
 ```
 
+Copy xong thi dat lai `ssh_allowed_cidrs = []` va `terraform apply` de dong cong 22.
+
 Kiem tra: `https://<PUBLIC_IP>:8027/health/ready`.
 
 May hien tai: `https://52.74.52.32:8027`.
@@ -78,23 +80,30 @@ Plan phai la `0 to add, 1 to change, 0 to destroy`. AMI da khoa bang `ignore_cha
 
 Khong dung `sudo w7-up` nua, vi lenh do chi chay ban HTTP va trung cong 8027 voi Caddy.
 
+## Quan tri qua SSM
+
+Cong 22 dong. Mo shell tren EC2 bang AWS Console: **EC2 -> Connect -> Session Manager**, hoac bang CLI (can cai Session Manager plugin):
+
+```powershell
+aws ssm start-session --region ap-southeast-1 --target <INSTANCE_ID>
+```
+
+Session vao bang user `ssm-user`. Sua `.env`: `sudo nano /home/ubuntu/ai-fast-track-v12/.env`, roi deploy lai.
+
+Can `scp` thi tam dat `ssh_allowed_cidrs` thanh IP cua ban, apply, dung xong dat lai `[]`.
+
 ## GitHub Actions deploy
 
-Mo SSH cho runner: `allow_github_actions_ssh = true` (mac dinh). Auth van dung key.
+CI dang nhap AWS bang OIDC, khong luu access key. Role chi chay duoc document `w7-staging-deploy` voi mot commit SHA tren dung EC2 nay, va chi tin job dung environment `staging` cua repo nay (`github_oidc_subjects`).
 
-Tao secret `EC2_HOST`, `EC2_USER`, `EC2_SSH_KEY`, `EC2_KNOWN_HOSTS`.
+Tao 2 secret:
 
-`EC2_KNOWN_HOSTS` cua may hien tai:
+- `AWS_DEPLOY_ROLE_ARN`: lay bang `terraform -chdir=infra output -raw github_deploy_role_arn`
+- `EC2_HOST`: IP public
 
-```
-52.74.52.32 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHKq3aEATVXJY2Rm/jqm1vM+qc6rPhdaRw5ApIj0GhA7
-52.74.52.32 ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC/HRjdY/+96w6s7d23SFI4533k0ROluNl4PjiIW977amVN7mjwmboXr6bVyTE/eYPI9iGhtCt1VEk6dArf76/X3FwffbiKT4gEqVoZZcEC54nRhXsyQ2gPh44BCUl31NjXqoCiTOcUoEaZfbWTYo21DVplcJnpnqO7/u+ejRUStWMfW/cK1zXCIewHGE2WxXdDWtIxBrtaQaXu1uXkoWeXruCjO144Gr+oAZZsRnXM1rUQWLvem4LJpe8Y9a6tCcMPC4kOEAjV4ooKjV+ELyCiEHij7pYbY0vJmsKuDEJhs/hzjdVzV0vY6AwNJF2/NJBA94mPWDmICg0UULP/wCM0SWpky5qu6R7zxoF7z5ash5RrERYCEMYOV+y7TsrL4EQjIYewcWWTh1/8C6+eIxOkxcCUU1Mu9mB28KEFNoFs90WXOD13bnRgyZxC4F5rAuYDMvpMd/brvRZxteL2wTLwI5jxXVzFwXn5/xn+Nm1+tTr+hy8DEv0L9eCZ3YkVvv8=
-52.74.52.32 ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBK/nZeOCUuKmlZzqFBAFx32n0WYjxNSzzKVnIls9Z7TVacck5pO2EJsSzFeOeBachxxi/amtvJ3VEMtD9oSAqRY=
-```
+EC2 phai dang bat khi deploy. Neu dang tat, job bao `EC2 w7-staging is not running`; bat may roi re-run job `deploy`.
 
-Neu `terraform destroy` roi tao may moi, lay lai host key. `ssh-keyscan` tren Windows may nay bi loi KEX.
-
-Push `week07` hoac **Run workflow** se deploy sau khi job `harden` xanh.
+Neu gan role cho may dang chay ma SSM chua `Online`, restart agent: `sudo snap restart amazon-ssm-agent`.
 
 ## Tat may / xoa ha tang
 

@@ -44,12 +44,16 @@ resource "aws_security_group" "staging" {
   description = "W7 staging: SSH from allowlist, API on app port."
   vpc_id      = data.aws_vpc.default.id
 
-  ingress {
-    description = "SSH"
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
-    cidr_blocks = var.allow_github_actions_ssh ? distinct(concat(var.ssh_allowed_cidrs, ["0.0.0.0/0"])) : var.ssh_allowed_cidrs
+  # Mac dinh khong mo cong 22; quan tri va deploy qua SSM.
+  dynamic "ingress" {
+    for_each = length(var.ssh_allowed_cidrs) > 0 ? [1] : []
+    content {
+      description = "SSH"
+      from_port   = 22
+      to_port     = 22
+      protocol    = "tcp"
+      cidr_blocks = var.ssh_allowed_cidrs
+    }
   }
 
   ingress {
@@ -87,6 +91,7 @@ resource "aws_instance" "staging" {
   vpc_security_group_ids      = [aws_security_group.staging.id]
   key_name                    = aws_key_pair.staging.key_name
   associate_public_ip_address = true
+  iam_instance_profile        = aws_iam_instance_profile.instance.name
   user_data = templatefile("${path.module}/user_data.sh", {
     repo_url    = var.repo_url
     repo_branch = var.repo_branch
@@ -100,6 +105,8 @@ resource "aws_instance" "staging" {
 
   metadata_options {
     http_tokens = "required"
+    # 1 hop: container khong lay duoc quyen cua IAM role gan vao may.
+    http_put_response_hop_limit = 1
   }
 
   root_block_device {

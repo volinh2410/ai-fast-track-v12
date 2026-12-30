@@ -30,19 +30,26 @@ variable "root_volume_gb" {
 
 variable "ssh_allowed_cidrs" {
   type        = list(string)
-  description = "CIDR blocks allowed to SSH. Use your public IP /32."
-}
-
-variable "allow_github_actions_ssh" {
-  type        = bool
-  description = "Open SSH to GitHub-hosted runners so Actions can deploy. Key-only auth still required."
-  default     = true
+  description = "CIDR blocks allowed to SSH. Empty keeps port 22 closed; set your public IP /32 only while you need it."
+  default     = []
 }
 
 variable "app_port" {
   type        = number
   description = "Public FastAPI port."
   default     = 8027
+}
+
+variable "image_repository" {
+  type        = string
+  description = "GHCR image CI pushes, without tag."
+  default     = "ghcr.io/volinh2410/ai-fast-track-v12/week07"
+}
+
+variable "github_oidc_subjects" {
+  type        = list(string)
+  description = "GitHub OIDC sub claims allowed to deploy. Repo and owner IDs are part of the claim."
+  default     = ["repo:volinh2410@43195761/ai-fast-track-v12@1456415775:environment:staging"]
 }
 
 variable "repo_url" {

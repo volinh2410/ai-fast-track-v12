@@ -121,7 +121,7 @@ Chi tiết: `practice/week07/output/security_eval.json`.
 - Docker trên máy này chạy trong WSL, không có `docker` trên Windows PATH.
 - 10 case là gold kit; chưa thay hidden test mentor.
 - Staging tự dựng trên EC2 `t3.small`; mật khẩu staging không commit.
-- GitHub Actions deploy cần secret `EC2_HOST`, `EC2_USER`, `EC2_SSH_KEY`, `EC2_KNOWN_HOSTS`.
+- GitHub Actions deploy qua AWS SSM, cần secret `EC2_HOST` và `AWS_DEPLOY_ROLE_ARN`.
 - Chưa deploy production.
 
 **Một điều làm tốt:** quyền project lấy từ JWT, không tin header client; 10/10 security case.  

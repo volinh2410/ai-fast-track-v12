@@ -146,9 +146,7 @@ Trước khi chạy GitHub Actions, tạo repository secret tại **Settings →
 | `OPENAI_API_KEY` | API key OpenAI, nên dùng key riêng cho CI và có giới hạn chi phí |
 | `OPENAI_MODEL` | Tên chat model |
 | `EC2_HOST` | Public IP staging, hiện `52.74.52.32` |
-| `EC2_USER` | `ubuntu` |
-| `EC2_SSH_KEY` | Nội dung file `infra/w7-staging.pem` |
-| `EC2_KNOWN_HOSTS` | Host key của EC2. Trên máy này `ssh-keyscan` Windows bị lỗi KEX; lấy bằng SSH: `ssh -i infra/w7-staging.pem ubuntu@52.74.52.32 "cat /etc/ssh/ssh_host_ed25519_key.pub"` rồi thêm dòng `52.74.52.32 ssh-ed25519 AAAA...` |
+| `AWS_DEPLOY_ROLE_ARN` | IAM role để CI deploy qua SSM. Lấy bằng `terraform -chdir=infra output -raw github_deploy_role_arn` |
 
 Nếu thiếu `OPENAI_API_KEY` / `OPENAI_MODEL`, `test_sec09_missing_source_abstain` fail với `500` và thông báo `Thieu OPENAI_API_KEY trong .env`. PR chỉ chạy test, không deploy. Job deploy dùng GitHub Environment `staging`.
 
@@ -168,11 +166,11 @@ Staging hiện tại: [https://52.74.52.32:8027/docs](https://52.74.52.32:8027/d
 
 Staging chạy thêm `docker-compose.https.yml`: Caddy giữ cổng `8027`, xử lý HTTPS rồi chuyển vào API. Chứng chỉ Let's Encrypt cho IP có hạn khoảng 6 ngày, Caddy tự gia hạn qua cổng `80`, nên cổng này phải luôn mở. Chạy local vẫn dùng HTTP.
 
-Sau khi CI xanh, job `deploy` checkout đúng commit trên runner, copy `deploy_staging.sh` sang EC2, fetch đúng SHA, pull image, `compose up`, rồi kiểm tra `/health/ready` cả trên máy lẫn URL public.
+Sau khi CI xanh, job `deploy` đăng nhập AWS bằng OIDC và gửi SHA cho SSM document `w7-staging-deploy`, không dùng SSH. EC2 fetch đúng SHA, chạy `deploy_staging.sh` của commit đó, pull image, `compose up`, rồi kiểm tra `/health/ready` cả trên máy lẫn URL public.
 
-Job `image` build một lần và đẩy lên `ghcr.io/volinh2410/ai-fast-track-v12/week07:<SHA>`. EC2 chỉ pull image đó, không build lại, và giữ 3 bản gần nhất. Token GHCR là `GITHUB_TOKEN` tạm thời của job, không cần tạo secret mới và không lưu trên EC2.
+Job `image` build một lần và đẩy lên `ghcr.io/volinh2410/ai-fast-track-v12/week07:<SHA>`. EC2 chỉ pull image đó, không build lại, và giữ 3 bản gần nhất. Package GHCR để public nên EC2 pull không cần đăng nhập.
 
-Rollback: mở lần chạy CI của commit cũ (từ khi có job `image`), chọn **Re-run** job `deploy`.
+Rollback: mở lần chạy CI của commit cũ (từ khi deploy qua SSM), chọn **Re-run** job `deploy`.
 
 ## Đạt khi
 
