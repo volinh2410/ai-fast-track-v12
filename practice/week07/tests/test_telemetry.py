@@ -17,6 +17,9 @@ def test_ask_records_redacted_telemetry(client: TestClient):
     telemetry = res.json()["telemetry"]
     assert telemetry["request_id"]
     assert telemetry["latency_ms"] >= 0
+    assert telemetry["token_source"] == "none"
+    assert telemetry["prompt_tokens"] == 0
+    assert telemetry["estimated_cost_usd"] == 0
     lead = login(client, "lead")
     traces = client.get("/traces", headers=lead)
     assert traces.status_code == 200

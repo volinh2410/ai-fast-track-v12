@@ -33,9 +33,34 @@ PASSWORD_ENVS = (
     "W7_LEAD_PASSWORD",
 )
 
-# Gia uoc tinh khi upstream khong tra usage. Chi de telemetry, khong phai hoa don.
-COST_PER_1K_INPUT = float(os.getenv("W7_COST_PER_1K_INPUT") or "0.00015")
-COST_PER_1K_OUTPUT = float(os.getenv("W7_COST_PER_1K_OUTPUT") or "0.00060")
+# Gia USD / 1K token. Mac dinh theo model; env ghi de khi can.
+_MODEL_RATES_PER_1K = {
+    "gpt-6-luna": (0.00010, 0.00050, 0.00001),
+    "gpt-4o-mini": (0.00015, 0.00060, 0.000075),
+}
+
+
+def cost_rates(model: str | None = None) -> tuple[float, float, float]:
+    """Tra (input, output, cached_input) theo 1K token."""
+    env_in = (os.getenv("W7_COST_PER_1K_INPUT") or "").strip()
+    env_out = (os.getenv("W7_COST_PER_1K_OUTPUT") or "").strip()
+    env_cached = (os.getenv("W7_COST_PER_1K_CACHED") or "").strip()
+    name = (model or OPENAI_MODEL or "").strip().lower()
+    default_in, default_out, default_cached = _MODEL_RATES_PER_1K.get(
+        name, (0.00010, 0.00050, 0.00001)
+    )
+    for prefix, rates in _MODEL_RATES_PER_1K.items():
+        if name.startswith(prefix):
+            default_in, default_out, default_cached = rates
+            break
+    return (
+        float(env_in) if env_in else default_in,
+        float(env_out) if env_out else default_out,
+        float(env_cached) if env_cached else default_cached,
+    )
+
+
+COST_PER_1K_INPUT, COST_PER_1K_OUTPUT, COST_PER_1K_CACHED = cost_rates()
 
 PROJECTS = ("ALPHA", "BETA", "GAMMA")
 

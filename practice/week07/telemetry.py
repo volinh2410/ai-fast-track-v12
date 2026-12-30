@@ -8,7 +8,7 @@ import time
 import uuid
 from typing import Any
 
-from config import COST_PER_1K_INPUT, COST_PER_1K_OUTPUT, OPENAI_MODEL, OUTPUT_DIR, PROMPT_VERSION
+from config import OPENAI_MODEL, OUTPUT_DIR, PROMPT_VERSION, cost_rates
 from redact import redact
 
 _LOCK = threading.Lock()
@@ -23,10 +23,19 @@ def estimate_tokens(text: str) -> int:
     return max(0, (len(text or "") + 3) // 4)
 
 
-def estimate_cost(prompt_tokens: int, completion_tokens: int) -> float:
+def estimate_cost(
+    prompt_tokens: int,
+    completion_tokens: int,
+    cached_tokens: int = 0,
+    model: str | None = None,
+) -> float:
+    input_rate, output_rate, cached_rate = cost_rates(model or OPENAI_MODEL)
+    cached = max(0, min(int(cached_tokens or 0), int(prompt_tokens or 0)))
+    uncached = max(0, int(prompt_tokens or 0) - cached)
     return round(
-        (prompt_tokens / 1000.0) * COST_PER_1K_INPUT
-        + (completion_tokens / 1000.0) * COST_PER_1K_OUTPUT,
+        (uncached / 1000.0) * input_rate
+        + (cached / 1000.0) * cached_rate
+        + (int(completion_tokens or 0) / 1000.0) * output_rate,
         6,
     )
 

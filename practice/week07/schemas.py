@@ -150,9 +150,11 @@ class TelemetryMeta(BaseModel):
     latency_ms: float
     prompt_tokens: int = 0
     completion_tokens: int = 0
+    cached_tokens: int = 0
     estimated_cost_usd: float = 0.0
     prompt_version: str
     model: str
+    token_source: str = "none"
     traces: list[dict[str, Any]] = []
 
 

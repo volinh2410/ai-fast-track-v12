@@ -72,7 +72,7 @@ pytest -q tests/test_mock_jira.py
 python practice/week07/evaluate_security.py
 ```
 
-Kỳ vọng: `19 passed` cho week07, `3 passed` cho mock Jira, security eval `10/10`.
+Kỳ vọng: `26 passed` cho week07, `3 passed` cho mock Jira, security eval `10/10`.
 
 Test và eval xóa các báo cáo đang lưu trong DB trước khi chạy.
 
@@ -183,7 +183,7 @@ Sau khi CI xanh, job `deploy` checkout đúng commit trên runner, copy `deploy_
 ## Trade-off
 
 1. Gateway gọi tuần 4/5/6 in-process, swap module vì các tuần dùng tên `config`/`schemas` trùng nhau.
-2. Token/cost là ước tính theo độ dài text khi upstream không trả usage. Trường `token_source=estimated` ghi rõ điều này.
+2. Token/cost lấy `usage` từ OpenAI khi request gọi model (`token_source=api`). Request không gọi model ghi `token_source=none` và cost `0`. Đơn giá mặc định theo `OPENAI_MODEL` (gpt-6-luna: $0.10 / $0.50 mỗi 1M token).
 3. User fixture đủ cho bài tập; staging công ty thay bằng IdP.
 4. Mock Jira vẫn read-only.
 5. CI cần API key thật vì SEC-09 gọi model.

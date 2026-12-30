@@ -74,7 +74,7 @@ Compose map DB `127.0.0.1:5433`. Dừng `aibootcamp-pg` trước khi up Compose 
 | Check | Result |
 |---|---|
 | Fixture smoke | **PASS** |
-| pytest mock Jira + week07 | **22 passed** (3 + 19) |
+| pytest mock Jira + week07 | **29 passed** (3 + 26) |
 | 10 security cases | **10/10** |
 | Log/trace | không `sk-`, không `postgresql://`, không GitHub token |
 | Auth | Bearer JWT; ALPHA xin BETA → **403**; token sai → **401** |
@@ -110,7 +110,7 @@ Chi tiết: `practice/week07/output/security_eval.json`.
 
 **Known failures / trade-offs:**
 - Gateway gọi tuần 4/5/6 in-process; `isolate.py` swap module vì tên `config`/`schemas` trùng.
-- Token/cost là ước tính theo độ dài text khi upstream không trả usage.
+- Token/cost lấy usage OpenAI khi gọi model; request không gọi model thì cost = 0. Đơn giá theo `gpt-6-luna`.
 - User fixture đủ bài tập; staging công ty thay bằng IdP.
 - Mock Jira vẫn read-only.
 - `lead` có nhiều project nên `GET /reports` bắt buộc `project_id`.
@@ -121,7 +121,7 @@ Chi tiết: `practice/week07/output/security_eval.json`.
 - Chưa deploy production.
 
 **Một điều làm tốt:** quyền project lấy từ JWT, không tin header client; 10/10 security case.  
-**Một điều còn yếu:** token/cost chỉ ước tính; user fixture chưa phải IdP.  
+**Một điều còn yếu:** user fixture chưa phải IdP.  
 **Cải tiến tiếp:** demo AI Lead trên staging, W8 demo cuối.
 
 **Demo link:** http://52.74.52.32:8027/docs  

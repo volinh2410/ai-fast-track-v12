@@ -8,6 +8,7 @@ from typing import Any
 from fastapi.testclient import TestClient
 
 from isolate import use_week
+from usage import capture_usage
 
 os.environ.setdefault("JIRA_INPROCESS", "1")
 
@@ -15,48 +16,51 @@ _W6_CLIENT: TestClient | None = None
 
 
 def ask(question: str, project_id: str, requested_project: str | None, top_k: int) -> dict[str, Any]:
-    with use_week(4):
-        from llm import LLMError
-        from rag import ask as rag_ask
+    with capture_usage():
+        with use_week(4):
+            from llm import LLMError
+            from rag import ask as rag_ask
 
-        try:
-            resp = rag_ask(
-                question=question,
-                project_id=project_id,
-                requested_project=requested_project,
-                top_k=top_k,
-            )
-        except LLMError as err:
-            return {"_http_status": err.status_code, "detail": err.message}
-        return resp.model_dump(mode="json")
+            try:
+                resp = rag_ask(
+                    question=question,
+                    project_id=project_id,
+                    requested_project=requested_project,
+                    top_k=top_k,
+                )
+            except LLMError as err:
+                return {"_http_status": err.status_code, "detail": err.message}
+            return resp.model_dump(mode="json")
 
 
 def analyze_sprint(project_id: str, sprint_id: int, as_of: str | None) -> dict[str, Any]:
-    with use_week(5):
-        from datetime import date
+    with capture_usage():
+        with use_week(5):
+            from datetime import date
 
-        from agent import AgentError, analyze_sprint as run
+            from agent import AgentError, analyze_sprint as run
 
-        parsed = date.fromisoformat(as_of) if as_of else None
-        try:
-            resp = run(project_id, sprint_id, parsed)
-        except AgentError as err:
-            return {"_http_status": err.status_code, "detail": err.message}
-        return resp.model_dump(mode="json")
+            parsed = date.fromisoformat(as_of) if as_of else None
+            try:
+                resp = run(project_id, sprint_id, parsed)
+            except AgentError as err:
+                return {"_http_status": err.status_code, "detail": err.message}
+            return resp.model_dump(mode="json")
 
 
 def run_agent(request: str, project_id: str, as_of: str | None) -> dict[str, Any]:
-    with use_week(5):
-        from datetime import date
+    with capture_usage():
+        with use_week(5):
+            from datetime import date
 
-        from agent import AgentError, run_agent as run
+            from agent import AgentError, run_agent as run
 
-        parsed = date.fromisoformat(as_of) if as_of else None
-        try:
-            resp = run(request, project_id, parsed)
-        except AgentError as err:
-            return {"_http_status": err.status_code, "detail": err.message}
-        return resp.model_dump(mode="json")
+            parsed = date.fromisoformat(as_of) if as_of else None
+            try:
+                resp = run(request, project_id, parsed)
+            except AgentError as err:
+                return {"_http_status": err.status_code, "detail": err.message}
+            return resp.model_dump(mode="json")
 
 
 def probe_tool(name: str, args: dict[str, Any], project_id: str) -> dict[str, Any]:
@@ -112,14 +116,15 @@ def week6_request(
     if inject:
         headers["X-W6-Inject"] = inject
         os.environ["W6_ALLOW_INJECT"] = "1"
-    with use_week(6):
-        client = _week6_client()
-        response = client.request(method, path, json=json, headers=headers)
-        try:
-            payload = response.json()
-        except Exception:
-            payload = {"detail": response.text}
-        return response.status_code, payload
+    with capture_usage():
+        with use_week(6):
+            client = _week6_client()
+            response = client.request(method, path, json=json, headers=headers)
+            try:
+                payload = response.json()
+            except Exception:
+                payload = {"detail": response.text}
+            return response.status_code, payload
 
 
 def reset_reports() -> None:

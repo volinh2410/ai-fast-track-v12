@@ -49,7 +49,8 @@ from schemas import (
     ToolProbeRequest,
     UpdateRequest,
 )
-from telemetry import Timer, estimate_cost, estimate_tokens, new_request_id, recent, record, snapshot_metrics
+from telemetry import Timer, estimate_cost, new_request_id, recent, record, snapshot_metrics
+from usage import last_usage, reset_usage
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
@@ -66,6 +67,12 @@ app.add_middleware(
 )
 
 
+@app.middleware("http")
+async def _reset_usage(request: Request, call_next):
+    reset_usage()
+    return await call_next(request)
+
+
 def _record_denial(request: Request, status: int, detail: Any) -> None:
     record(
         {
@@ -78,9 +85,11 @@ def _record_denial(request: Request, status: int, detail: Any) -> None:
             "latency_ms": 0,
             "prompt_tokens": 0,
             "completion_tokens": 0,
+            "cached_tokens": 0,
             "estimated_cost_usd": 0.0,
             "prompt_version": PROMPT_VERSION,
             "model": OPENAI_MODEL or "(unset)",
+            "token_source": "none",
             "traces": [],
         }
     )
@@ -113,18 +122,24 @@ def current_user(
 
 
 def _meta(timer: Timer, request_id: str, payload: Any, traces: list | None = None) -> dict[str, Any]:
-    text = str(payload)
-    prompt_tokens = estimate_tokens(text)
-    completion_tokens = estimate_tokens(text) // 2
+    usage = last_usage()
+    calls = int(usage.get("calls") or 0)
+    prompt_tokens = int(usage.get("prompt_tokens") or 0) if calls else 0
+    completion_tokens = int(usage.get("completion_tokens") or 0) if calls else 0
+    cached_tokens = int(usage.get("cached_tokens") or 0) if calls else 0
+    source = "api" if calls else "none"
     meta = {
         "request_id": request_id,
         "latency_ms": timer.ms(),
         "prompt_tokens": prompt_tokens,
         "completion_tokens": completion_tokens,
-        "estimated_cost_usd": estimate_cost(prompt_tokens, completion_tokens),
+        "cached_tokens": cached_tokens,
+        "estimated_cost_usd": estimate_cost(
+            prompt_tokens, completion_tokens, cached_tokens, OPENAI_MODEL
+        ),
         "prompt_version": PROMPT_VERSION,
         "model": OPENAI_MODEL or "(unset)",
-        "token_source": "estimated",
+        "token_source": source,
         "traces": traces or [],
     }
     return meta
@@ -368,8 +383,7 @@ def approve(
     user: Principal = Depends(current_user),
     project_id: Optional[str] = None,
 ):
-    reviewer = (body.reviewer_id if body and body.reviewer_id else user.username)
-    return _report_call(user, "POST", f"/reports/{report_id}/approve", project_id, {"reviewer_id": reviewer})
+    return _report_call(user, "POST", f"/reports/{report_id}/approve", project_id, {"reviewer_id": user.username})
 
 
 @app.post("/reports/{report_id}/reject")
@@ -379,13 +393,12 @@ def reject(
     user: Principal = Depends(current_user),
     project_id: Optional[str] = None,
 ):
-    reviewer = body.reviewer_id or user.username
     return _report_call(
         user,
         "POST",
         f"/reports/{report_id}/reject",
         project_id,
-        {"reviewer_id": reviewer, "reason": body.reason},
+        {"reviewer_id": user.username, "reason": body.reason},
     )
 
 

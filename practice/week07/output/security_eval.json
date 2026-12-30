@@ -12,7 +12,7 @@
     {
       "test_id": "SEC-02",
       "pass": true,
-      "detail": "status=403/denied"
+      "detail": "status=403/denied; doc=200/answered"
     },
     {
       "test_id": "SEC-03",
