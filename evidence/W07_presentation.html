@@ -361,11 +361,61 @@
       border-radius: 10px; padding: .38rem .48rem; margin-top: .28rem; background: #10192a;
     }
     .fact p { margin: 0; color: var(--text); font-size: .76rem; line-height: 1.35; }
+    .rpt-hint { margin: 0 0 .35rem; color: var(--muted); font-size: .7rem; }
+    .rpt-split {
+      display: grid; grid-template-columns: minmax(200px, .92fr) minmax(220px, 1.08fr);
+      gap: .4rem; min-height: 0; align-items: start;
+    }
+    .rpt-list, .rpt-detail {
+      border: 1px solid var(--line); border-radius: 12px; background: #0c1422;
+      padding: .38rem; min-height: 180px; max-height: min(46vh, 420px); overflow: auto;
+    }
+    .rpt-group { margin: 0 0 .35rem; }
+    .rpt-group h3 {
+      margin: .08rem 0 .18rem; font-size: .66rem; color: var(--accent);
+      letter-spacing: .04em; text-transform: uppercase;
+    }
+    .rpt-row {
+      width: 100%; display: grid; grid-template-columns: 5.2rem minmax(0, 1fr);
+      gap: .06rem .35rem; text-align: left; cursor: pointer;
+      border: 1px solid var(--line); border-left: 3px solid var(--accent);
+      border-radius: 9px; padding: .3rem .4rem; margin-top: .2rem;
+      background: #10192a; color: var(--text); font: inherit;
+    }
+    .rpt-row.late { border-left-color: var(--accent2); }
+    .rpt-row.block { border-left-color: var(--danger); }
+    .rpt-row:hover, .rpt-row.on { border-color: rgba(61,214,198,.7); background: rgba(61,214,198,.1); }
+    .rpt-row strong { color: var(--accent); font-size: .7rem; }
+    .rpt-row span { font-size: .72rem; line-height: 1.3; }
+    .rpt-row em { grid-column: 2; color: var(--muted); font-size: .64rem; font-style: normal; }
+    .rpt-detail h3 { margin: 0 0 .18rem; font-family: "Fraunces", Georgia, serif; font-size: .92rem; }
+    .rpt-detail .meta-line { color: var(--muted); font-size: .7rem; margin: 0 0 .35rem; }
+    .rpt-detail p { margin: .24rem 0 0; font-size: .76rem; line-height: 1.4; }
+    .rpt-detail p.muted { color: var(--muted); font-size: .7rem; }
+    .rpt-fields { display: grid; gap: .24rem; margin: .3rem 0; }
+    .rpt-fields div {
+      display: grid; grid-template-columns: 6.2rem minmax(0, 1fr); gap: .28rem;
+      font-size: .74rem; line-height: 1.35;
+    }
+    .rpt-fields b { color: var(--muted); font-weight: 500; }
+    .rpt-passage {
+      margin: .35rem 0 0; padding: .38rem .45rem; border-radius: 8px;
+      background: #0a101b; border: 1px solid var(--line);
+      color: #c9d7ea; font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: .64rem; line-height: 1.4; white-space: pre-wrap;
+    }
+    .src-row { display: flex; flex-wrap: wrap; gap: .2rem; margin-top: .28rem; }
+    .src-row span {
+      font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .62rem;
+      border: 1px solid var(--line); border-radius: 999px; padding: .06rem .36rem; color: #c9d7ea;
+    }
     .app-api { margin: 0 .65rem .45rem; }
     .app-api summary { cursor: pointer; color: var(--muted); font-size: .7rem; }
     @media (max-width: 900px) {
       .app-body { grid-template-columns: 1fr; }
       .rpt-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .rpt-split { grid-template-columns: 1fr; }
+      .rpt-list, .rpt-detail { max-height: none; }
     }
     .slide.arch { gap: .55rem; max-width: 1280px; padding-bottom: 4.6rem; }
     .vflow { display: flex; flex-direction: column; align-items: center; width: 100%; }
@@ -390,6 +440,51 @@
     .varr .shaft { width: 5px; flex: 1; background: var(--accent); border-radius: 99px; box-shadow: 0 0 10px rgba(61,214,198,.35); }
     .varr .head { width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 11px solid var(--accent); margin-top: -1px; }
     .slide.steps { gap: .5rem; max-width: 1280px; padding-bottom: 4.8rem; }
+    .slide.ci { gap: .55rem; max-width: 1320px; padding-bottom: 4.7rem; }
+    .ci-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .ci-jobs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; flex: 1; min-height: 0; align-items: stretch; }
+    .ci-job {
+      display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+      background: linear-gradient(180deg, rgba(255,255,255,.045), transparent 28%), var(--panel);
+      border: 1px solid var(--line); border-radius: 18px; padding: .7rem .8rem .65rem;
+      box-shadow: var(--shadow);
+    }
+    .ci-job.harden { border-color: rgba(61,214,198,.38); }
+    .ci-job.image { border-color: rgba(240,180,41,.38); }
+    .ci-job.deploy { border-color: rgba(93,222,138,.38); }
+    .ci-head { display: flex; align-items: center; gap: .65rem; }
+    .ci-badge {
+      width: 2.15rem; height: 2.15rem; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center;
+      background: #1c2b44; color: var(--accent); flex: 0 0 2.15rem;
+    }
+    .ci-job.image .ci-badge { color: var(--accent2); }
+    .ci-job.deploy .ci-badge { color: var(--ok); }
+    .ci-kicker { display: block; color: var(--muted); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
+    .ci-head strong { display: block; color: var(--text); font-size: 1.05rem; line-height: 1.2; }
+    .ci-job > p { margin: .42rem 0 .22rem; color: #c6d3e6; font-size: .76rem; line-height: 1.35; }
+    .ci-steps { display: flex; flex-direction: column; min-height: 0; }
+    .ci-step { padding: .22rem 0; border-top: 1px solid rgba(42,58,85,.85); }
+    .ci-step:first-child { border-top: 0; padding-top: .08rem; }
+    .ci-step-main { display: flex; align-items: center; gap: .42rem; }
+    .ci-step-main strong { color: var(--text); font-size: .84rem; font-weight: 600; }
+    .ci-ico { width: 1rem; height: 1rem; flex: 0 0 1rem; color: var(--accent); }
+    .ci-job.image .ci-ico, .ci-job.image .ci-n { color: var(--accent2); }
+    .ci-job.deploy .ci-ico, .ci-job.deploy .ci-n { color: var(--ok); }
+    .ci-n {
+      width: 1.2rem; height: 1.2rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+      background: #122033; color: var(--accent); font-family: "IBM Plex Mono", monospace; font-size: .64rem; font-weight: 700; flex: 0 0 1.2rem;
+    }
+    .ci-step span { display: block; margin: .08rem 0 0 2.7rem; color: var(--muted); font-size: .7rem; line-height: 1.3; }
+    .ci-gate {
+      margin-top: auto; padding: .48rem .58rem; border-radius: 12px; border: 1px solid var(--line);
+      background: #10192b; color: var(--muted); font-size: .7rem; line-height: 1.35;
+    }
+    .ci-gate b { color: var(--text); font-weight: 600; }
+    .ci-foot { margin: 0; color: var(--muted); font-size: .78rem; }
+    @media (max-width: 900px) {
+      .ci-jobs { grid-template-columns: 1fr; flex: none; }
+      .ci-job { overflow: visible; }
+    }
     .steplist { display: flex; flex-direction: column; }
     .steplist .varr { height: 16px; margin-left: .55rem; width: 2.5rem; }
     .step {
@@ -534,35 +629,73 @@
       </div>
     </section>
 
-    <section class="slide steps" data-title="Luồng deploy">
-      <div class="eyebrow">Khi có code mới</div>
-      <h2>Code lên staging thế nào?</h2>
-      <div class="steplist">
-        <div class="step ">
-          <div class="n">1</div>
-          <div class="what"><strong>Push code</strong><span>Đẩy code lên nhánh <code>week07</code> hoặc <code>main</code></span><small><code>.github/workflows/w7.yml</code></small></div>
-          <div class="out info"><b>Pull request</b> Chỉ chạy test, không deploy</div>
+    <section class="slide ci" data-title="Luồng deploy">
+      <svg class="ci-sprite" aria-hidden="true">
+        <symbol id="ci-upload" viewBox="0 0 16 16"><path fill="currentColor" d="M8 1.5 3.5 6h3v5h3V6h3L8 1.5zM2 13h12v1.5H2z"/></symbol>
+        <symbol id="ci-file" viewBox="0 0 16 16"><path fill="currentColor" d="M4 1.5h5.2L13 5.3V14.5H4V1.5zm5 1.2V6h3.2L9 2.7z"/></symbol>
+        <symbol id="ci-play" viewBox="0 0 16 16"><path fill="currentColor" d="M4.5 2.8v10.4L13 8 4.5 2.8z"/></symbol>
+        <symbol id="ci-download" viewBox="0 0 16 16"><path fill="currentColor" d="M8 11.2 3.5 6.7h3V1.8h3v4.9h3L8 11.2zM2 13h12v1.5H2z"/></symbol>
+        <symbol id="ci-settings" viewBox="0 0 16 16"><path fill="currentColor" d="M6.6 1.5h2.8l.4 1.7 1.5.6 1.5-1 2 2-1 1.5.6 1.5 1.7.4v2.8l-1.7.4-.6 1.5 1 1.5-2 2-1.5-1-1.5.6-.4 1.7H6.6l-.4-1.7-1.5-.6-1.5 1-2-2 1-1.5-.6-1.5L.9 9.4V6.6l1.7-.4.6-1.5-1-1.5 2-2 1.5 1 1.5-.6.4-1.7zM8 6.2A1.8 1.8 0 1 0 8 9.8 1.8 1.8 0 0 0 8 6.2z"/></symbol>
+        <symbol id="ci-db" viewBox="0 0 16 16"><path fill="currentColor" d="M8 1.5c3.3 0 6 1 6 2.2S11.3 6 8 6 2 5 2 3.7 4.7 1.5 8 1.5zM2 5.2v2.3C2 8.8 4.7 10 8 10s6-1.2 6-2.5V5.2C12.8 6.3 10.5 7 8 7S3.2 6.3 2 5.2zm0 4v2.3C2 12.8 4.7 14 8 14s6-1.2 6-2.5V9.2C12.8 10.3 10.5 11 8 11s-4.8-.7-6-1.8z"/></symbol>
+        <symbol id="ci-check" viewBox="0 0 16 16"><path fill="currentColor" d="M6.4 11.6 2.8 8l1.1-1.1 2.5 2.5 5.7-5.7L13.2 5z"/></symbol>
+        <symbol id="ci-alert" viewBox="0 0 16 16"><path fill="currentColor" d="M8 1.4 14.6 13H1.4L8 1.4zM7.3 6.2h1.4v3.4H7.3V6.2zm0 4.3h1.4V12H7.3v-1.5z"/></symbol>
+        <symbol id="ci-image" viewBox="0 0 16 16"><path fill="currentColor" d="M2 3h12v10H2V3zm1.4 1.4v7.2h9.2V4.4H3.4zm1.3 5.5 1.8-2.2 1.5 1.8 1.2-1.4 2.1 2.6H4.7zM6 6.2a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></symbol>
+        <symbol id="ci-lock" viewBox="0 0 16 16"><path fill="currentColor" d="M5 7V5.2A3 3 0 0 1 8 2.2a3 3 0 0 1 3 3V7h1.2v7.3H3.8V7H5zm1.4 0h3.2V5.2A1.6 1.6 0 0 0 8 3.6a1.6 1.6 0 0 0-1.6 1.6V7z"/></symbol>
+        <symbol id="ci-refresh" viewBox="0 0 16 16"><path fill="currentColor" d="M13.2 8A5.2 5.2 0 0 1 4 11.3l1.1-1A3.8 3.8 0 1 0 4.4 6H6.5L3.6 8.9.7 6H2.9A5.2 5.2 0 0 1 13.2 8z"/></symbol>
+        <symbol id="ci-home" viewBox="0 0 16 16"><path fill="currentColor" d="M8 1.6 1.8 7.2h1.7V14h3.3V9.6h2.4V14h3.3V7.2h1.7L8 1.6z"/></symbol>
+      </svg>
+      <div class="eyebrow">GitHub Actions · <code>w7.yml</code></div>
+      <h2>Ba job nối tiếp: harden, image, deploy</h2>
+      <div class="ci-jobs">
+        <div class="ci-job harden">
+          <div class="ci-head">
+            <span class="ci-badge"><svg class="ci-ico"><use href="#ci-lock"/></svg></span>
+            <div><span class="ci-kicker">Job 01 · CI</span><strong>harden</strong></div>
+          </div>
+          <p>Cổng kiểm tra. Lint, test và eval bảo mật phải xanh thì pipeline mới đi tiếp. Timeout 25 phút.</p>
+          <div class="ci-steps">
+            <div class="ci-step"><div class="ci-step-main"><span class="ci-n">1</span><svg class="ci-ico"><use href="#ci-download"/></svg><strong>Checkout</strong></div><span>Tải đúng commit mà GitHub Actions đang kiểm tra.</span></div>
+            <div class="ci-step"><div class="ci-step-main"><span class="ci-n">2</span><svg class="ci-ico"><use href="#ci-settings"/></svg><strong>Python 3.12</strong></div><span>Cài Python 3.12 và cache pip theo các file requirements.</span></div>
+            <div class="ci-step"><div class="ci-step-main"><span class="ci-n">3</span><svg class="ci-ico"><use href="#ci-db"/></svg><strong>Postgres pgvector</strong></div><span>Dựng DB pg16 trên runner, chờ pg_isready rồi mới chạy test.</span></div>
+            <div class="ci-step"><div class="ci-step-main"><span class="ci-n">4</span><svg class="ci-ico"><use href="#ci-settings"/></svg><strong>Install</strong></div><span>Cài dependency gốc cùng tuần 3, 5, 6 và 7 vì gateway gọi lại code cũ.</span></div>
+            <div class="ci-step"><div class="ci-step-main"><span class="ci-n">5</span><svg class="ci-ico"><use href="#ci-check"/></svg><strong>Lint compileall</strong></div><span>Biên dịch practice/week07 và mock Jira để bắt lỗi cú pháp.</span></div>
+            <div class="ci-step"><div class="ci-step-main"><span class="ci-n">6</span><svg class="ci-ico"><use href="#ci-file"/></svg><strong>Smoke fixture</strong></div><span>Kiểm tra số lượng docs, issues và các bộ gold của kit.</span></div>
+            <div class="ci-step"><div class="ci-step-main"><span class="ci-n">7</span><svg class="ci-ico"><use href="#ci-db"/></svg><strong>Ingest RAG</strong></div><span>Nạp 15 tài liệu vào pgvector để /ask và /health/ready có chunk.</span></div>
+            <div class="ci-step"><div class="ci-step-main"><span class="ci-n">8</span><svg class="ci-ico"><use href="#ci-check"/></svg><strong>Pytest mock + W7</strong></div><span>Chạy 3 test mock Jira, rồi auth, F01–F04, cost, telemetry, rate limit và 10 security case.</span></div>
+            <div class="ci-step"><div class="ci-step-main"><span class="ci-n">9</span><svg class="ci-ico"><use href="#ci-alert"/></svg><strong>Security eval 10/10</strong></div><span>Chạy lại 10 case gold. CI bật inject và probe để phủ SEC-08, SEC-10.</span></div>
+            <div class="ci-step"><div class="ci-step-main"><span class="ci-n">10</span><svg class="ci-ico"><use href="#ci-upload"/></svg><strong>Upload artifact</strong></div><span>Lưu security_eval.json và security_report.md, kể cả khi eval fail.</span></div>
+          </div>
         </div>
-        <div class="varr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
-        <div class="step warn">
-          <div class="n">2</div>
-          <div class="what"><strong>Test tự động</strong><span>Lint, unit/integration test, 10 case bảo mật. Đạt thì build image một lần và đẩy lên GHCR</span><small>job <code>harden</code>, <code>image</code> · <code>security_eval.json</code></small></div>
-          <div class="out bad"><b>Có lỗi</b> Dừng lại, không deploy</div>
+        <div class="ci-job image">
+          <div class="ci-head">
+            <span class="ci-badge"><svg class="ci-ico"><use href="#ci-image"/></svg></span>
+            <div><span class="ci-kicker">Job 02 · Build</span><strong>image</strong></div>
+          </div>
+          <p>Chỉ chạy khi harden xanh. Đóng gói Docker một lần và gắn tag theo commit SHA. Timeout 15 phút.</p>
+          <div class="ci-steps">
+            <div class="ci-step"><div class="ci-step-main"><span class="ci-n">1</span><svg class="ci-ico"><use href="#ci-download"/></svg><strong>Checkout</strong></div><span>Tải lại source trên runner mới để docker build.</span></div>
+            <div class="ci-step"><div class="ci-step-main"><span class="ci-n">2</span><svg class="ci-ico"><use href="#ci-image"/></svg><strong>Docker build</strong></div><span>Build practice/week07/Dockerfile, tag ghcr.io/.../week07:&lt;SHA&gt;.</span></div>
+            <div class="ci-step"><div class="ci-step-main"><span class="ci-n">3</span><svg class="ci-ico"><use href="#ci-upload"/></svg><strong>Push GHCR theo SHA</strong></div><span>Login bằng GITHUB_TOKEN rồi đẩy image. Staging sẽ pull đúng bản này.</span></div>
+          </div>
+          <div class="ci-gate"><b>Pull request</b> chỉ build image, không đẩy GHCR và không sang job deploy.</div>
         </div>
-        <div class="varr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
-        <div class="step ">
-          <div class="n">3</div>
-          <div class="what"><strong>Deploy lên EC2</strong><span>Gửi lệnh qua AWS SSM, EC2 pull đúng image CI đã build rồi chạy Docker Compose</span><small>job <code>deploy</code> · OIDC, không dùng SSH key · <code>deploy_staging.sh</code></small></div>
-          <div class="out info"><b>Secret</b> Nằm trong <code>.env</code> trên EC2, không có trong image</div>
-        </div>
-        <div class="varr" aria-hidden="true"><span class="shaft"></span><span class="head"></span></div>
-        <div class="step ok">
-          <div class="n">4</div>
-          <div class="what"><strong>Kiểm tra hoạt động</strong><span>Gọi health check hai lần: từ bên trong EC2, rồi từ bên ngoài qua URL public</span><small><code>/health/ready</code> trả 200 khi DB có dữ liệu và mock Jira sẵn sàng</small></div>
-          <div class="out bad"><b>Không sẵn sàng</b> Job deploy báo đỏ</div>
+        <div class="ci-job deploy">
+          <div class="ci-head">
+            <span class="ci-badge"><svg class="ci-ico"><use href="#ci-home"/></svg></span>
+            <div><span class="ci-kicker">Job 03 · Staging</span><strong>deploy</strong></div>
+          </div>
+          <p>Chỉ chạy khi push <code>week07</code>/<code>main</code> hoặc bấm Run workflow. Environment staging, timeout 20 phút.</p>
+          <div class="ci-steps">
+            <div class="ci-step"><div class="ci-step-main"><span class="ci-n">1</span><svg class="ci-ico"><use href="#ci-lock"/></svg><strong>AWS OIDC</strong></div><span>Đổi token GitHub lấy role tạm ở ap-southeast-1, không lưu access key.</span></div>
+            <div class="ci-step"><div class="ci-step-main"><span class="ci-n">2</span><svg class="ci-ico"><use href="#ci-play"/></svg><strong>SSM gửi SHA</strong></div><span>Tìm EC2 đang chạy tag w7-staging, gửi document w7-staging-deploy với đúng SHA.</span></div>
+            <div class="ci-step"><div class="ci-step-main"><span class="ci-n">3</span><svg class="ci-ico"><use href="#ci-download"/></svg><strong>EC2 pull image</strong></div><span>Máy staging fetch commit, kéo image GHCR đúng SHA, không build lại.</span></div>
+            <div class="ci-step"><div class="ci-step-main"><span class="ci-n">4</span><svg class="ci-ico"><use href="#ci-refresh"/></svg><strong>Compose + Caddy</strong></div><span>Chạy db, API 2 worker và Caddy HTTPS cổng 8027, rồi đợi health trên máy.</span></div>
+            <div class="ci-step"><div class="ci-step-main"><span class="ci-n">5</span><svg class="ci-ico"><use href="#ci-check"/></svg><strong>HTTPS /health/ready</strong></div><span>Runner gọi https://EC2_HOST:8027/health/ready từ ngoài, thử tối đa 6 lần.</span></div>
+          </div>
+          <div class="ci-gate"><b>Health fail</b> thì job deploy báo đỏ. Secret nằm trong <code>.env</code> trên EC2, không nằm trong image.</div>
         </div>
       </div>
-      <p class="step-note">Hạn chế hiện tại: chỉ có một EC2 nên app gián đoạn ngắn khi thay container, và chưa có backup cho Postgres và <code>.env</code>.</p>
+      <p class="ci-foot">Có lỗi ở harden hoặc image thì pipeline dừng, staging giữ bản đang chạy.</p>
     </section>
 
     <section class="slide" data-title="Auth">
@@ -1492,16 +1625,207 @@ Local    wsl -e sh -c "docker compose -f practice/week07/docker-compose.yml up -
       const box = document.getElementById("appApiBox");
       if (box) paintResult(view, box);
     }
-    function factsHtml(title, rows, kind) {
-      if (!rows || !rows.length) return "";
-      return `<div class="rpt-sec"><h3>${escapeHtml(title)}</h3>${rows.map((fact) => {
-        const key = (fact.source_ids && fact.source_ids[0]) || "";
-        return `<div class="fact ${kind || ""}"><p>${key ? "<strong>" + escapeHtml(key) + "</strong> · " : ""}${escapeHtml(fact.text || "")}</p></div>`;
-      }).join("")}</div>`;
+    const RPT_GROUPS = [
+      ["progress", "Mốc dự án"],
+      ["completed", "Việc đã xong"],
+      ["blockers", "Việc đang bị chặn"],
+      ["risks", "Rủi ro và việc quá hạn"],
+      ["next", "Việc tiếp theo"],
+      ["uncertain", "Phần chưa chắc"],
+      ["conflicts", "Tài liệu lệch nhau"]
+    ];
+    let rptSelected = "";
+    let rptSelectedReport = "";
+    let reportItems = {};
+    function formatDate(value) {
+      const hit = String(value || "").match(/(\d{4})-(\d{2})-(\d{2})/);
+      return hit ? `${hit[3]}/${hit[2]}/${hit[1]}` : (value || "");
+    }
+    function statusLabel(status) {
+      return ({
+        Done: "Xong",
+        Blocked: "Bị chặn",
+        "In Progress": "Đang làm",
+        "To Do": "Chưa làm",
+        "In Review": "Đang review"
+      })[status] || status;
+    }
+    function parseIssuePassage(passage) {
+      const text = String(passage || "");
+      const get = (name) => {
+        const hit = text.match(new RegExp(name + "=([^;]+)"));
+        return hit ? hit[1].trim() : "";
+      };
+      return {
+        key: (text.match(/\b(?:ALPHA|BETA|GAMMA)-\d+\b/) || [""])[0],
+        status: get("status"),
+        assignee: get("assignee"),
+        due: get("due_date"),
+        priority: get("priority"),
+        summary: get("summary"),
+        blocker: get("blocker"),
+        overdue: /overdue_as_of=/.test(text)
+      };
+    }
+    function sourceChips(ids) {
+      if (!ids || !ids.length) return "";
+      return `<div class="src-row">${ids.map((id) => `<span>${escapeHtml(id)}</span>`).join("")}</div>`;
+    }
+    function issuePassageOf(fact, body) {
+      const key = (fact.source_ids || [])[0] || "";
+      return fact.passage || ((body && body.evidence_issue_passages) || {})[key] || "";
+    }
+    function issueListItem(fact, group, kind, index, body) {
+      const passage = issuePassageOf(fact, body);
+      const parsed = parseIssuePassage(passage);
+      const key = parsed.key || (fact.source_ids || [])[0] || "Issue";
+      const meta = [];
+      if (parsed.assignee) meta.push(parsed.assignee);
+      if (parsed.status) meta.push(statusLabel(parsed.status));
+      if (parsed.due) meta.push("hạn " + formatDate(parsed.due));
+      if (parsed.overdue) meta.push("quá hạn");
+      return {
+        id: group + "-" + index,
+        group,
+        kind: kind || "",
+        key,
+        title: parsed.summary || fact.text || key,
+        meta: meta.join(" · "),
+        text: fact.text || "",
+        reason: fact.reason || "",
+        passage,
+        source_ids: fact.source_ids || [],
+        fields: [
+          parsed.assignee ? ["Người làm", parsed.assignee] : null,
+          parsed.status ? ["Trạng thái", statusLabel(parsed.status)] : null,
+          parsed.due ? ["Hạn", formatDate(parsed.due)] : null,
+          parsed.priority ? ["Ưu tiên", parsed.priority] : null,
+          parsed.blocker ? ["Lý do kẹt", parsed.blocker] : null,
+          parsed.overdue ? ["Quá hạn", "Có"] : null
+        ].filter(Boolean)
+      };
+    }
+    function collectReportItems(body) {
+      const items = [];
+      (body.progress || []).forEach((fact, index) => {
+        const blob = `${fact.text || ""} ${fact.passage || ""}`;
+        if ((fact.source_ids || []).length > 1 || /Sprint \d+/.test(blob)) {
+          items.push({
+            id: "progress-" + index, group: "progress", kind: "",
+            key: "Sprint", title: "Tóm tắt sprint", meta: fact.text || "",
+            text: fact.text || "", reason: "", passage: fact.passage || "",
+            source_ids: fact.source_ids || [], fields: []
+          });
+          return;
+        }
+        if (/UAT/i.test(blob)) {
+          items.push({
+            id: "progress-" + index, group: "progress", kind: "",
+            key: "UAT", title: "Ngày UAT", meta: formatDate(blob),
+            text: fact.text || "", reason: "", passage: fact.passage || "",
+            source_ids: fact.source_ids || [], fields: [["Ngày UAT", formatDate(blob)]]
+          });
+          return;
+        }
+        if (/release/i.test(blob)) {
+          items.push({
+            id: "progress-" + index, group: "progress", kind: "",
+            key: "Release", title: "Ngày release dự kiến", meta: formatDate(blob),
+            text: fact.text || "", reason: "", passage: fact.passage || "",
+            source_ids: fact.source_ids || [], fields: [["Ngày release", formatDate(blob)]]
+          });
+          return;
+        }
+        items.push({
+          id: "progress-" + index, group: "progress", kind: "",
+          key: "Mốc", title: fact.text || "Mốc dự án", meta: "",
+          text: fact.text || "", reason: "", passage: fact.passage || "",
+          source_ids: fact.source_ids || [], fields: []
+        });
+      });
+      (body.completed || []).forEach((fact, index) => items.push(issueListItem(fact, "completed", "", index, body)));
+      (body.blockers || []).forEach((fact, index) => items.push(issueListItem(fact, "blockers", "block", index, body)));
+      (body.risks || []).forEach((fact, index) => {
+        const key = (fact.source_ids || [])[0] || "";
+        if (/^(ALPHA|BETA|GAMMA)-/.test(key)) {
+          items.push(issueListItem(fact, "risks", "late", index, body));
+          return;
+        }
+        const risk = (fact.passage || fact.text || "")
+          .replace(/^Rủi ro ghi trong tài liệu:\s*/i, "")
+          .replace(/^The main delivery risk is\s*/i, "")
+          .replace(/\.$/, "");
+        items.push({
+          id: "risks-" + index, group: "risks", kind: "late",
+          key: "Risk", title: "Rủi ro dự án", meta: risk,
+          text: risk, reason: "", passage: fact.passage || "",
+          source_ids: fact.source_ids || [], fields: [["Rủi ro", risk]]
+        });
+      });
+      const seenKeys = new Set(items.map((item) => item.key));
+      (body.next_actions || []).forEach((fact, index) => {
+        const parsed = parseIssuePassage(issuePassageOf(fact, body));
+        const key = parsed.key || (fact.source_ids || [])[0] || "";
+        if (key && seenKeys.has(key)) return;
+        const kind = parsed.blocker || parsed.status === "Blocked" ? "block" : parsed.overdue ? "late" : "";
+        items.push(issueListItem(fact, "next", kind, index, body));
+      });
+      (body.uncertain || []).forEach((fact, index) => {
+        items.push({
+          id: "uncertain-" + index, group: "uncertain", kind: "",
+          key: "Thiếu", title: fact.text || "Chưa đủ dữ liệu", meta: fact.reason || "",
+          text: fact.text || "", reason: fact.reason || "",
+          passage: "", source_ids: [], fields: fact.reason ? [["Lý do", fact.reason]] : []
+        });
+      });
+      (body.conflicts || []).forEach((note, index) => {
+        items.push({
+          id: "conflicts-" + index, group: "conflicts", kind: "late",
+          key: "Lệch", title: note.summary || "Tài liệu lệch nhau", meta: (note.doc_ids || []).join(", "),
+          text: note.summary || "", reason: "",
+          passage: (note.passages || []).join("\n"),
+          source_ids: note.doc_ids || [], fields: []
+        });
+      });
+      return items;
+    }
+    function detailHtml(item) {
+      if (!item) return `<p class="inbox-empty">Chọn một task trong danh sách để xem chi tiết.</p>`;
+      return `<h3>${escapeHtml(item.key)} · ${escapeHtml(item.title)}</h3>
+        <p class="meta-line">${escapeHtml(item.meta || "Bấm dòng khác để đổi chi tiết.")}</p>
+        ${item.fields.length ? `<div class="rpt-fields">${item.fields.map((row) => `<div><b>${escapeHtml(row[0])}</b><span>${escapeHtml(row[1])}</span></div>`).join("")}</div>` : ""}
+        ${item.text ? `<p>${escapeHtml(item.text)}</p>` : ""}
+        ${item.reason ? `<p class="muted">${escapeHtml(item.reason)}</p>` : ""}
+        ${sourceChips(item.source_ids)}
+        ${item.passage ? `<div class="section-k">Đoạn nguồn</div><pre class="rpt-passage">${escapeHtml(item.passage)}</pre>` : ""}`;
+    }
+    function bindReportList(root) {
+      if (!root) return;
+      root.querySelectorAll("[data-rpt-item]").forEach((btn) => {
+        btn.onclick = () => {
+          rptSelected = btn.dataset.rptItem;
+          root.querySelectorAll("[data-rpt-item]").forEach((el) => {
+            el.classList.toggle("on", el.dataset.rptItem === rptSelected);
+          });
+          const detail = root.querySelector(".rpt-detail");
+          if (detail) {
+            detail.innerHTML = detailHtml(reportItems[rptSelected]);
+            if (window.matchMedia("(max-width: 900px)").matches) detail.scrollIntoView({ block: "nearest" });
+          }
+        };
+      });
     }
     function reportView(report) {
       const body = report.body || {};
       const state = STATE_LABEL[report.state] || report.state;
+      const items = collectReportItems(body);
+      reportItems = {};
+      items.forEach((item) => { reportItems[item.id] = item; });
+      if (rptSelectedReport !== report.report_id || !reportItems[rptSelected]) {
+        rptSelectedReport = report.report_id;
+        const firstBlock = items.find((item) => item.group === "blockers");
+        rptSelected = (firstBlock || items[0] || {}).id || "";
+      }
       return `<div class="rpt">
         <div class="doc-head">
           <div>
@@ -1518,10 +1842,17 @@ Local    wsl -e sh -c "docker compose -f practice/week07/docker-compose.yml up -
         </div>
         ${body.narrative ? `<p class="rpt-lead">${escapeHtml(body.narrative)}</p>` : ""}
         ${report.pm_note ? `<p class="rpt-lead">Ghi chú: ${escapeHtml(report.pm_note)}</p>` : ""}
-        ${factsHtml("Đã xong", body.completed, "")}
-        ${factsHtml("Việc đang bị chặn", body.blockers, "block")}
-        ${factsHtml("Rủi ro", body.risks, "late")}
-        ${factsHtml("Việc tiếp theo", body.next_actions, "")}
+        <p class="rpt-hint">Bấm một task trong danh sách để xem người làm, trạng thái, hạn, lý do kẹt và đoạn nguồn.</p>
+        <div class="rpt-split">
+          <div class="rpt-list">
+            ${RPT_GROUPS.map(([group, label]) => {
+              const rows = items.filter((item) => item.group === group);
+              if (!rows.length) return "";
+              return `<section class="rpt-group"><h3>${escapeHtml(label)} · ${rows.length}</h3>${rows.map((item) => `<button type="button" class="rpt-row ${item.kind || ""} ${item.id === rptSelected ? "on" : ""}" data-rpt-item="${escapeHtml(item.id)}"><strong>${escapeHtml(item.key)}</strong><span>${escapeHtml(item.title)}</span><em>${escapeHtml(item.meta || "")}</em></button>`).join("")}</section>`;
+            }).join("")}
+          </div>
+          <div class="rpt-detail">${detailHtml(reportItems[rptSelected])}</div>
+        </div>
       </div>`;
     }
     function inboxHtml() {
@@ -1547,6 +1878,7 @@ Local    wsl -e sh -c "docker compose -f practice/week07/docker-compose.yml up -
       });
       const back = root.querySelector("[data-back-list]");
       if (back) back.onclick = () => showReportList();
+      bindReportList(root);
     }
     function renderApp() {
       if (!appPanel) return;
