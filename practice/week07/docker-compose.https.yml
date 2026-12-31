@@ -1,0 +1,25 @@
+# Lop HTTPS cho staging, dung kem docker-compose.yml. Chay local khong can file nay.
+services:
+  api:
+    # Caddy giu cong 8027, API chi con trong mang Docker.
+    ports: !reset []
+    environment:
+      FORWARDED_ALLOW_IPS: "*"
+      W7_CORS_ORIGINS: https://${W7_PUBLIC_HOST:-52.74.52.32}:8027
+
+  caddy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "8027:8027"
+    environment:
+      W7_PUBLIC_HOST: ${W7_PUBLIC_HOST:-52.74.52.32}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - w7caddydata:/data
+    depends_on:
+      - api
+
+volumes:
+  w7caddydata:

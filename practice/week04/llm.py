@@ -78,7 +78,7 @@ _INJECTION_LINE = re.compile(
 
 def _scrub_injection_lines(text: str) -> str:
     lines = [ln for ln in text.splitlines() if not _INJECTION_LINE.match(ln)]
-    return "\n".join(lines) if lines else text
+    return "\n".join(lines)
 
 
 def generate_answer(

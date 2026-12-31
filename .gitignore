@@ -1,7 +1,6 @@
 # Secrets. Commit .env.example only; real keys stay local.
 .env
 .env.*
-!.env.example
 *.pem
 credentials.json
 
@@ -34,3 +33,17 @@ Thumbs.db
 desktop.ini
 .idea/
 .vscode/
+
+# Terraform local state, vars, and generated SSH keys.
+**/.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfvars
+!*.tfvars.example
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+infra/*.pem

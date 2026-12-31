@@ -1,0 +1,9 @@
+.git
+.venv
+.env
+.env.*
+!.env.example
+**/__pycache__
+**/.pytest_cache
+practice/week07/output/traces.jsonl
+practice/**/output/*.jsonl
